@@ -1,0 +1,675 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.js"></script>
+<link href="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+
+<script>
+
+    $(document).ready(function () {
+
+    
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            LoadSR();
+
+
+            $('#chkDeliveryDate').attr('disabled', true);
+            $('#DeliveryDate').attr('disabled', true);
+
+
+            $('#chkInvoiceDate').attr('disabled', false);
+            $("#chkInvoiceDate").prop('checked', true);
+            $("#chkSR").prop('checked', true);
+
+            $(':checkbox[readonly="readonly"]').click(function () {
+                return false;
+            });
+            $('input[name="rdbName"]').change(function () {
+                var Graph = $('input[name="rdbName"]:checked').val();          
+
+                
+    
+                if (Graph == "DateWiseInvoicePOS6x8") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+               
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+                
+
+                 
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+             
+                }
+               else if (Graph == "DateWiseInvoicePOSIssueTp6x8") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+               
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+                
+
+                 
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+             
+                }
+                 else if (Graph == "DateWiseInvoicePOSIssueTpLQ6x8") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+         
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+             
+                }
+                    
+                
+                else if (Graph == "DateWiseChallanPOS6x8") {
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+
+
+        
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+                }
+                else if (Graph == "DateWiseChallanSummaryLandscape") {
+
+                    $('#chkInvoiceDate').attr('disabled', true);
+                    $('#InvoiceDate').attr('disabled', true);
+                    $('#chkInvoiceNo').attr('disabled', true);
+                    $('#InvoiceNo').attr('disabled', true);
+
+                    $('#chkFromInvoice').attr('disabled', true);
+                    $('#ddlFromInvoiceNo').attr('disabled', true);
+                    $('#ddlToInvoiceNo').attr('disabled', true);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+                    $('#chkDeliveryDate').attr('disabled', false);
+                    $('#DeliveryDate').attr('disabled', false);
+
+
+                    $("#chkInvoiceDate").prop('checked', false);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', true);
+                }
+                else if (Graph == "DateWiseChallanSummary") {
+
+                    $('#chkInvoiceDate').attr('disabled', true);
+                    $('#InvoiceDate').attr('disabled', true);
+                    $('#chkInvoiceNo').attr('disabled', true);
+                    $('#InvoiceNo').attr('disabled', true);
+
+                    $('#chkFromInvoice').attr('disabled', true);
+                    $('#ddlFromInvoiceNo').attr('disabled', true);
+                    $('#ddlToInvoiceNo').attr('disabled', true);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+                    $('#chkDeliveryDate').attr('disabled', false);
+                    $('#DeliveryDate').attr('disabled', false);
+
+
+                    $("#chkInvoiceDate").prop('checked', false);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', true);
+                }
+                //
+                /*created By Ashiq*/
+                else if (Graph == "InvoiceDeliverySummary") {
+
+                    $('#chkInvoiceDate').attr('disabled', true);
+                    $('#InvoiceDate').attr('disabled', true);
+                    $('#chkInvoiceNo').attr('disabled', true);
+                    $('#InvoiceNo').attr('disabled', true);
+
+                    $('#chkFromInvoice').attr('disabled', true);
+                    $('#ddlFromInvoiceNo').attr('disabled', true);
+                    $('#ddlToInvoiceNo').attr('disabled', true);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+                    $('#chkDeliveryDate').attr('disabled', false);
+                    $('#DeliveryDate').attr('disabled', false);
+
+
+                    $("#chkInvoiceDate").prop('checked', false);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', true);
+                }
+                //
+
+                if (Graph == "DateWiseInvoicePOSLQ6x8" || Graph == "DateWiseInvoicePOSLQ6x8_Normal" || Graph == "DateWiseInvoicePOSLQ6x8_Replacement") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+
+
+         
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+                }
+                
+                else if (Graph == "DateWiseChallanPOSLQ6x8") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+
+
+            
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+                }
+                else if (Graph == "DateWiseInvoiceForPOSLQ310M6x8") {
+
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+
+
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+
+
+
+
+                    $("#chkInvoiceDate").prop('checked', true);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', true);
+                    $("#chkDeliveryDate").prop('checked', false);
+
+                }
+                else if (Graph == "TradeProgramWiseInvoice6x8") {
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+                    $("#chkInvoiceDate").prop('checked', false);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', false);
+                    $("#chkDeliveryDate").prop('checked', false);
+
+                    PopupWindow.open();
+                    $.ajax({
+                        type: "POST",
+                        url: '/InvoiceReport/TradeProgram',
+                        data: JSON.stringify({ }),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+                            $("#PopupWindowGrid").data("kendoGrid").dataSource.data(data);
+                        },
+                        error: function () {
+                            alert("Failed to load Product !!");
+                        }
+                    });
+                }
+
+                else if (Graph == "TradeProgramWiseInvoiceLandscape") {
+                    $('#chkInvoiceDate').attr('disabled', false);
+                    $('#InvoiceDate').attr('disabled', false);
+                    $('#chkInvoiceNo').attr('disabled', false);
+                    $('#InvoiceNo').attr('disabled', false);
+                    $('#chkFromInvoice').attr('disabled', false);
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                    $('#chkSR').attr('disabled', false);
+                    $('#ddlSR').attr('disabled', false);
+                    $('#chkDeliveryDate').attr('disabled', true);
+                    $('#DeliveryDate').attr('disabled', true);
+                    $("#chkInvoiceDate").prop('checked', false);
+                    $("#chkInvoiceNo").prop('checked', false);
+                    $("#chkFromInvoice").prop('checked', false);
+                    $("#chkSR").prop('checked', false);
+                    $("#chkDeliveryDate").prop('checked', false);
+
+                    PopupWindow.open();
+                    $.ajax({
+                        type: "POST",
+                        url: '/InvoiceReport/TradeProgram',
+                        data: JSON.stringify({}),
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        success: function (data) {
+                            $("#PopupWindowGrid").data("kendoGrid").dataSource.data(data);
+                        },
+                        error: function () {
+                            alert("Failed to load Product !!");
+                        }
+                    });
+                }
+            });
+            
+           
+            //Active attribute
+            $('#chkInvoiceDate').click(function () {                              
+                if (this.checked)
+                {              
+                    GetFromInvoiceNo();
+                    GetToInvoiceNo();
+                }
+                
+            });
+
+
+
+
+            var PopupWindow = $("#PopupWindow").kendoWindow({
+                width: "70%",
+                height: "50%",
+                draggable: true,
+                modal: true,
+                title: "List Of Values."
+            }).data("kendoWindow").center();
+
+            var PopupGrid = $('#PopupWindowGrid').kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    schema: {
+                        model: {
+                            id: "ProgramNo",
+                            fields: {
+                                ProgramNo: { type: "string", editable: false },
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                }),
+                pageable: {
+                    //refresh: true,
+                    pageSizes: true, buttonCount: 5
+                },
+                scrollable: true,
+                sortable: true,
+                filterable: true,
+                editable: false,
+                selectable: "row",
+                //selectable: "multiple",
+                toolbar: [{ template: "<input type='text' id='txtPopupInput'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+                navigatable: true,
+                height: 370,
+                // groupable: true,
+                groupable: { messages: { empty: "Custom message text" } },
+                columnMenu: true,
+                reorderable: true,
+                resizable: true,
+                columns: [
+                    { field: "ProgramNo", title: "ProgramNo", width: 100 },
+                    { field: "ProgramTitle", title: "ProgramTitle", width: 200 },
+                    { field: "TypeCode", title: "TypeCode", width: 100 },
+                    { field: "TypeName", title: "TypeName", width: 200 },
+                    { field: "FromDate", title: "FromDate", width: 150 },
+                    { field: "ToDate", title: "ToDate", width: 150 }
+                ]
+            });
+        //Produc Name twise Filter table row
+            $("#txtPopupInput").keyup(function () {
+                var val = $(this).val();
+                $("#PopupWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "ProgramNo", operator: "contains", value: val },
+                         { field: "ProgramTitle", operator: "contains", value: val },
+                         { field: "TypeCode", operator: "contains", value: val },
+                         { field: "TypeName", operator: "contains", value: val },
+                         { field: "FromDate", operator: "contains", value: val },
+                         { field: "ToDate", operator: "contains", value: val },
+
+                    ]
+                });
+            });
+            function SetMasterData(data) {
+                $.each(data, function (key, value) {
+                    $('#' + key).val(value);
+
+                });
+
+            }
+
+            $('#PopupWindowGrid').dblclick(function () {
+               
+                var gridData = $("#PopupWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row  
+                SetMasterData(selectedItem);
+                PopupWindow.close();
+               // MasterGridEventForSelected(Mode);
+            });
+            //$('input[type=radio][name=InvoiceReturnType]').change(function () {
+
+            //});
+            $('#InvoiceDate').change(function () {
+                GetFromInvoiceNo();
+                GetToInvoiceNo();
+            });
+
+            function GetFromInvoiceNo() {
+                var InvoiceDate = $('#InvoiceDate').val();
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("GetFromInvoiceNo", "InvoiceReport")',
+                    data: JSON.stringify({ InvoiceDate: InvoiceDate }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        $('#ddlFromInvoiceNo').empty();
+                        $.each(data, function (i, item) {
+                            $('#ddlFromInvoiceNo').append($('<option>', { value: item.FromInvoiceNo, html: item.FromInvoiceNo }, '<option/>'));
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to load Product !!");
+                    }
+                });
+            }
+            function GetToInvoiceNo() {
+                var InvoiceDate = $('#InvoiceDate').val();
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("GetToInvoiceNo", "InvoiceReport")',
+                    data: JSON.stringify({ InvoiceDate: InvoiceDate }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        $('#ddlToInvoiceNo').empty();
+                        $.each(data, function (i, item) {
+                            $('#ddlToInvoiceNo').append($('<option>', { value: item.ToInvoiceNo, html: item.ToInvoiceNo }, '<option/>'));
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to load Product !!");
+                    }
+                });
+            }
+
+
+            function LoadSR() {
+                $.ajax({
+                    url: '@Url.Action("GetSR", "DispatchInfo")',
+                    type: 'GET',
+                    dataType: 'JSON',
+                    data: "{}",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $('#ddlSR').append($('<option>', { value: item.EMPLOYEE_CODE, html: item.EMPLOYEE_NAME }, '<option/>'));
+                        });
+                    },
+
+                    error: function () {
+                        alert("Failed to load SR !!");
+                    }
+                });
+            }
+
+
+        });
+
+</script>
+
+
+<div class="box-header with-border">
+    <form class="form" action="/InvoiceReport/RV" id="R1Form" method="post" name="H1Form" target="_blank">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <div class="btn-group">
+                                <label class="btn btn-default blue">
+                                    <input type="radio" id="rptPDF" name="ReportType" checked="checked" value="PDF" /> PDF
+                                </label>
+                                <label class="btn btn-default blue">
+                                    <input type="radio" id="rptExcel" name="ReportType" value="EXCEL" />EXCEL
+                                </label>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                    <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+                        <div style="text-align:right;">
+                            <button id="btnPreview" class="btn btn-primary btn-lg" type="submit"><i class="glyphicon glyphicon-search"></i>View</button>
+                        </div>
+                    </div>
+                </div>
+        </div>
+
+
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">  
+                                                 
+                                <label> <input type="checkbox" id="chkInvoiceDate" name="chkInvoiceDate" readonly value="chkTrue"> Invoice Date:</label>
+                            </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="InvoiceDate" name="InvoiceDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div> 
+                        </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><label> <input type="checkbox" id="chkInvoiceNo" name="chkInvoiceNo" class="checkbox-primary" value="chkTrue"> Invoice No:    </label> </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="InvoiceNo" name="InvoiceNo" class="RequiredField form-control" value="" /></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label> <input type="checkbox" value="chkTrue" name="chkFromInvoice" id="chkFromInvoice" /> From Invoice:</label> </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><select id="ddlFromInvoiceNo" name="FromInvoiceNo" class="RequiredField form-control">@*<option value="">----Select----</option>*@</select></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">To Invoice:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><select id="ddlToInvoiceNo" name="ToInvoiceNo" class="RequiredField form-control">@*<option value="">----Select----</option>*@</select></div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label> <input type="checkbox" value="chkTrue" name="ChkSR" id="chkSR" /> SR Name:    </label> </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><select id="ddlSR" name="EMPLOYEE_CODE" class="RequiredField form-control"></select></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><label> <input type="checkbox" readonly value="chkTrue" name="chkDeliveryDate" id="chkDeliveryDate" /> Delivery Date:    </label> </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="DeliveryDate" name="DeliveryDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div> 
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><input type="hidden" id="ProgramNo" readonly="readonly" name="ProgramNo" class="RequiredField form-control" value="" /></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="hidden" id="TypeCode" readonly="readonly" name="TypeCode" class="RequiredField form-control" value="" /></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"></div>
+                    </div>
+                </div>
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <div class="btn-group-vertical">
+                                @*<label class="control-label">
+                                    <input type="radio" id="rdbDateWiseInvoicePOS6x8" name="rdbName"  value="DateWiseInvoicePOS6x8" /> Date Wise Invoice Dotmatrix(8.5x5.5)
+                                </label><br />*@
+                          
+                                @*<label class="control-label">
+                                    <input type="radio" id="rdbDateWiseChallanSummaryLandscape" name="rdbName" value="DateWiseChallanSummaryLandscape" /> Date Wise Challan Summary Dotmatrix(8.5x5.5)
+                                </label><br />*@
+                                <label class="control-label">
+                                    <input type="radio" id="rdbDateWiseChallanSummary" name="rdbName" value="DateWiseChallanSummary" /> Date Wise Challan Summary(A4)
+                                </label><br />
+
+
+
+                                <label class="control-label" style="color:green">
+                                    <input type="radio" id="rdbDateWiseInvoiceDS" name="rdbName" checked="checked" value="DateWiseInvoiceDS" /> Date Wise All Invoice(6x8, LQ 310 format)
+                                </label><br />
+
+                                @*<label class="control-label">
+                                    <input type="radio" id="rdbDateWiseInvoicePOSLQ6x8" name="rdbName" value="DateWiseInvoicePOSLQ6x8" /> Date Wise All Invoice(6x8, LQ 310 format)
+                                </label><br />*@
+
+                                <label class="control-label" style="color:green">
+                                    <input type="radio" id="rdbDateWiseInvoicePOSLQ6x8_Normal" name="rdbName" value="DateWiseInvoicePOSLQ6x8_Normal" /> Date Wise Normal Invoice(6x8, LQ 310 format)
+                                </label><br />
+                                <label class="control-label">
+                                    <input type="radio" id="rdbDateWiseInvoicePOSLQ6x8_Replacement" name="rdbName" value="DateWiseInvoicePOSLQ6x8_Replacement" /> Date Wise Replacement Invoice(6x8, LQ 310 format)
+                                </label><br />
+
+                                <label class="control-label">
+                                    <input type="radio" id="rdbTradeProgramWiseInvoice6x8" name="rdbName" value="TradeProgramWiseInvoice6x8" />Trade Program Wise Invoice(6x8)
+                                </label><br />
+
+                                <label class="control-label">
+                                    <input type="radio" id="rdbTradeProgramWiseInvoiceLandscape" name="rdbName" value="TradeProgramWiseInvoiceLandscape" />Trade Program Wise Invoice Dotmatrix(8.5x5.5)
+                                </label><br />
+
+                                @*<label class="control-label">
+                                    <input type="radio" id="rdbInvoiceDeliverySummary" name="rdbName" value="InvoiceDeliverySummary" />Route Wise Challan Summary(8.5x5.5)
+                                </label><br />*@
+                         
+                                <label class="control-label">
+                                    <input type="radio" id="DateWiseInvoicePOSIssueTp6x8" name="rdbName"  value="DateWiseInvoicePOSIssueTp6x8" /> Date Wise Invoice Dotmatrix((8.5x5.5) (with Issue TP))
+                                </label><br />
+                                @*<label class="control-label">
+                                    <input type="radio" id="rdbDateWiseInvoicePOSIssueTpLQ6x8" name="rdbName" value="DateWiseInvoicePOSIssueTpLQ6x8" /> Date Wise Invoice(6x8, LQ 310 format(with Issue TP))
+                                </label><br />*@
+
+
+
+                                <label class="control-label">
+                                    <input type="radio" id="rdbTest" name="rdbName" value="Test" /> Test
+                                </label><br />
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+<div class="row">
+    <div id="PopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="PopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>

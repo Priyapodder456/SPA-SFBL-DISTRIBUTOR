@@ -1,0 +1,1258 @@
+﻿
+@{
+  
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CSS-only tabs, a :target demo</title>
+    <title>@ViewBag.formTiltle</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/RowAddToGrid.js"></script>
+    <script type="text/javascript">
+
+        var isTrue = true;
+        var saveStatus = 0;
+        var ZStatus = "Active";
+        var AStatus = "Active";
+        var BStatus = "Active";
+        var TStatus = "Active";
+        var MStatus = "Active";
+        var linkValue = 0;
+        var ZoneOk = 0;
+        var AreaOk = 0;
+        var BeltOk = 0;
+        var TerritoryeOk = 0;
+        var MarketOk = 0;
+        var RouteOk = 0;
+     
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+         
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "Code",
+                        fields: {
+                            Code: { editable: false },
+                            Name: { editable: false },
+                            Address: { editable: false },
+                            Remarks: { editable: false },
+                            Status: { editable: false }
+                        }
+                    }
+                },
+               // pageSize: 10
+                //transport: {
+                //    read: {
+                //        url: "/ZABTMR/ZoneList",
+                //        type: "GET",
+                //        dataType: "JSON"
+                //    }
+                //}
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListZoneWindowGrid').kendoGrid({
+                dataSource: DS,
+               // pageable: true,
+               // editable: true,
+                selectable: "row",            
+              //  navigatable: true,
+               // filterable: true,
+                sortable: true,
+                height: 250,
+                columns: [
+                    { field: "Code", title: "Code",  attributes: { "class": "Code" }, width: 50 },
+                    { field: "Name", title: "Name",  attributes: { "class": "Name" }, width: 100 },
+                    { field: "Address", title: "Address",  attributes: { "class": "Address" }, width: 150 },
+                    { field: "Remarks", title: "Remarks",  attributes: { "class": "Remarks" }, width: 150 },
+                    { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 50 }  ]
+            }).data('kendoGrid');
+           
+
+            // Click Event Search Button         
+            // Click Event Reset Button
+            $("#btnZoneReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();               
+            });
+            $("#btnZoneSearch").click(function () {
+                ZoneOk = 1;
+                AreaOk = 0;
+                BeltOk = 0;
+                TerritoryeOk = 0;
+                MarketOk = 0;
+                RouteOk = 0;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Zone", $("#txtItemCode").val());
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+            $("#btnZoneSave").click(function () {
+                ZoneSave();
+            });
+
+            //******************************************************************************************************************************       
+            
+            //Produc Name twise Filter table row 
+            $("#txtItemCode").keyup(function () {
+                //alert('afd');
+                $("#ListZoneWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListZoneWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            function ItemList(RequestedURL,Mode,Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode,"Code":Code },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListZoneWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSingleRow(data, Mode);                          
+                            zoneWindow.close();
+                        }
+                    }
+                });
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow(data, Mode) {
+
+                if (Mode == "Zone") {
+                    $("#ZoneCode").val(selectedItem.Code);
+                    $("#ZoneName").val(selectedItem.Name);
+                    $("#ZAddress").val(selectedItem.Address);
+                    $("#ZRemarks").val(selectedItem.Remarks);
+                   // $("#ZStatus").val(selectedItem.Status);                  
+                    if (selectedItem.Status == "A") {
+                        $('input[name=ZStatus]').filter("[value='Active']").prop('checked', true);                       
+                    }
+                    else {
+                        $('input[name=ZStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Area") {
+                    $("#AreaCode").val(selectedItem.Code);
+                    $("#AreaName").val(selectedItem.Name);
+                    $("#AAddress").val(selectedItem.Address);
+                    $("#ARemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=AStatus]').filter("[value='Active']").prop('checked', true);
+                      
+                    }
+                    else {
+                        $('input[name=AStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Belt") {
+                    $("#BeltCode").val(selectedItem.Code);
+                    $("#BeltName").val(selectedItem.Name);
+                    $("#BAddress").val(selectedItem.Address);
+                    $("#BRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=BStatus]').filter("[value='Active']").prop('checked', true);
+                       
+                    }
+                    else {
+                        $('input[name=BStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Territory") {
+                    $("#TerritoryCode").val(selectedItem.Code);
+                    $("#TerritoryName").val(selectedItem.Name);
+                    $("#TAddress").val(selectedItem.Address);
+                    $("#TRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=TStatus]').filter("[value='Active']").prop('checked', true);
+                      
+                    }
+                    else {
+                        $('input[name=TStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Market") {
+                    $("#MarketCode").val(selectedItem.Code);
+                    $("#MarketName").val(selectedItem.Name);
+                    $("#MAddress").val(selectedItem.Address);
+                    $("#MRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=MStatus]').filter("[value='Active']").prop('checked', true);
+                       
+                    }
+                    else {
+                        $('input[name=MStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Route") {
+                    $("#RouteCode").val(selectedItem.Code);
+                    $("#RouteName").val(selectedItem.Name);
+                    $("#RAddress").val(selectedItem.Address);
+                    $("#RRemarks").val(selectedItem.Remarks);
+                }
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected(Mode) {
+                var gridData = $("#ListZoneWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                if (Mode == "Zone") {
+                    $("#ZoneCode").val(selectedItem.Code);
+                    $("#ZoneName").val(selectedItem.Name);
+                    $("#ZAddress").val(selectedItem.Address);
+                    $("#ZRemarks").val(selectedItem.Remarks);
+
+                    if (selectedItem.Status == "A") {                     
+                        $('input[name=ZStatus]').filter("[value='Active']").prop('checked', true);                       
+                    }
+                    else {
+                        $('input[name=ZStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Area") {
+                    $("#AreaCode").val(selectedItem.Code);
+                    $("#AreaName").val(selectedItem.Name);
+                    $("#AAddress").val(selectedItem.Address);
+                    $("#ARemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=AStatus]').filter("[value='Active']").prop('checked', true);
+                    }
+                    else {
+                        $('input[name=Atatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Belt") {
+                    $("#BeltCode").val(selectedItem.Code);
+                    $("#BeltName").val(selectedItem.Name);
+                    $("#BAddress").val(selectedItem.Address);
+                    $("#BRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=BStatus]').filter("[value='Active']").prop('checked', true);
+                    }
+                    else {
+                        $('input[name=BStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Territory") {
+                    $("#TerritoryCode").val(selectedItem.Code);
+                    $("#TerritoryName").val(selectedItem.Name);
+                    $("#TAddress").val(selectedItem.Address);
+                    $("#TRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=TStatus]').filter("[value='Active']").prop('checked', true);
+                    }
+                    else {
+                        $('input[name=TStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Market") {
+                    $("#MarketCode").val(selectedItem.Code);
+                    $("#MarketName").val(selectedItem.Name);
+                    $("#MAddress").val(selectedItem.Address);
+                    $("#MRemarks").val(selectedItem.Remarks);
+                    if (selectedItem.Status == "A") {
+                        $('input[name=MStatus]').filter("[value='Active']").prop('checked', true);
+                    }
+                    else {
+                        $('input[name=MStatus]').filter("[value='Inactive']").prop('checked', true);
+                    }
+                }
+                if (Mode == "Route") {
+                    $("#RouteCode").val(selectedItem.Code);
+                    $("#RouteName").val(selectedItem.Name);
+                    $("#RAddress").val(selectedItem.Address);
+                    $("#RRemarks").val(selectedItem.Remarks);
+                }
+
+            }
+
+            //********End*********
+
+            // Search by Item Name in Item search Window
+            //var dataSourceForAutoComplete = new kendo.data.DataSource({
+            //    transport: {
+            //        read: {
+            //            url: '/ZABTMR/ListDataForZone',
+            //            type: "GET"
+            //        }
+            //    }
+            //});
+
+            //$("#txtItemCode").kendoAutoComplete({
+            //    dataSource: dataSourceForAutoComplete,
+            //    filter: "startswith",
+            //    filter: "contains",
+            //    placeholder: "Search Items..."
+            //});
+            
+            $("#txtItemCode").keyup(function (event) {
+             
+                var SerachItem = $("#txtItemCode").val();
+                        if (SerachItem.length > 1)
+                        {
+                            alter("dd");
+                            //var match = $('#ListZoneWindowGrid tbody tr:contains("' + SerachItem + '")');
+                            //var nomatch = $('#ListZoneWindowGrid tbody tr:not(:contains("' + SerachItem + '"))');
+                            //match.addClass('selected');
+                            //nomatch.css("display", "none");
+                        }
+                
+            });// Search by Item Name in Item search Window end
+            
+
+
+            ////Filter table row
+            //$("#txtItemCode").keyup(function () {
+            //    var searchterm = $(this).val().toUpperCase();
+            //    if (searchterm.length > 2) {
+            //        var match = $('#tblProduct tbody tr:contains("' + searchterm + '")');
+            //        var nomatch = $('#tblProduct tbody tr:not(:contains("' + searchterm + '"))');
+            //        match.addClass('selected');
+            //        nomatch.css("display", "none");
+            //    }
+            //    else {
+            //        $('#tblProduct tbody tr').css("display", "");
+            //        $('#tblProduct tbody tr').removeClass('selected');
+            //    }
+            //});
+            // AutoComplete start end
+            $("#btnItemGridSearch").click(function () {
+                if (ZoneOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Zone", $("#txtItemCode").val());
+                    GridEventForSelected("Zone");
+                    zoneWindow.close();
+                    
+                }             
+                if (AreaOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Area", $("#txtItemCode").val());
+                    GridEventForSelected("Area");
+                    zoneWindow.close();
+                }
+                if (BeltOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Belt", $("#txtItemCode").val());
+                    GridEventForSelected("Belt");
+                    zoneWindow.close();
+                }
+                if (TerritoryOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Territory", $("#txtItemCode").val());
+                    GridEventForSelected("Territory");
+                    zoneWindow.close();
+                }
+                if (MarketOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Market", $("#txtItemCode").val());
+                    GridEventForSelected("Market");
+                    zoneWindow.close();
+                }
+                if (RouteOk == 1) {
+                    ItemList("/ZABTMR/ListData", "Route", $("#txtItemCode").val());
+                    GridEventForSelected("Route");
+                    zoneWindow.close();
+                 
+                }
+              
+            });
+            //Handling Yes button click for grid row Selection
+            $('#btnListZoneWindowOK').click(function () {               
+                if (ZoneOk == 1) {                    
+                    GridEventForSelected("Zone");
+                    zoneWindow.close();
+                }
+                if (AreaOk == 1) {
+                    GridEventForSelected("Area");
+                    zoneWindow.close();
+                }
+                if (BeltOk == 1) {
+                    GridEventForSelected("Belt");
+                    zoneWindow.close();
+                }
+                if (TerritoryOk == 1) {
+                    GridEventForSelected("Territory");
+                    zoneWindow.close();
+                }
+                if (MarketOk == 1) {
+                    GridEventForSelected("Market");
+                    zoneWindow.close();
+                }
+                if (RouteOk == 1) {
+                    GridEventForSelected("Route");
+                    zoneWindow.close();
+                }
+               
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListZoneWindowCancel').click(function () {              
+                zoneWindow.close();               
+            });           
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListZoneWindow").dblclick(function () {
+                if (ZoneOk == 1) {
+                    GridEventForSelected("Zone");
+                    zoneWindow.close();
+                }
+                if (AreaOk == 1) {
+                    GridEventForSelected("Area");
+                    zoneWindow.close();
+                }
+                if (BeltOk == 1) {
+                    GridEventForSelected("Belt");
+                    zoneWindow.close();
+                }
+                if (TerritoryOk == 1) {
+                    GridEventForSelected("Territory");
+                    zoneWindow.close();
+                }
+                if (MarketOk == 1) {
+                    GridEventForSelected("Market");
+                    zoneWindow.close();
+                }
+                if (RouteOk == 1) {
+                    GridEventForSelected("Route");
+                    zoneWindow.close();
+                }
+              
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListZoneWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    if (ZoneOk == 1) {
+                        GridEventForSelected("Zone");
+                        zoneWindow.close();
+                    }
+                    if (AreaOk == 1) {
+                        GridEventForSelected("Area");
+                        zoneWindow.close();
+                    }
+                    if (BeltOk == 1) {
+                        GridEventForSelected("Belt");
+                        zoneWindow.close();
+                    }
+                    if (TerritoryOk == 1) {
+                        GridEventForSelected("Territory");
+                        zoneWindow.close();
+                    }
+                    if (MarketOk == 1) {
+                        GridEventForSelected("Market");
+                        zoneWindow.close();
+                    }
+                    if (RouteOk == 1) {
+                        GridEventForSelected("Route");
+                        zoneWindow.close();
+                    }
+                   
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    zoneWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+      
+
+            var zoneWindow = $('#ListZoneWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+           
+
+            $(".tabs").on("click", function () {
+                 linkValue = $("a", this).attr('href');             
+                 linkValue = linkValue.substr(1);           
+            });
+          
+            //************************************************************************************************************************************************************
+            //*****AREA Info**********************************************************************************************************************************************
+            //************************************************************************************************************************************************************
+            $("#btnAreaSearch").click(function () {
+                ZoneOk = 0;
+                AreaOk = 1;
+                BeltOk = 0;
+                TerritoryeOk = 0;
+                MarketOk = 0;
+                RouteOk = 0;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Area");
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+
+            $("#btnAreaSave").click(function () {
+                AreaSave();
+            });
+
+            $("#btnAreaReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+            });
+
+            //************************************************************************************************************************************************************
+            //*****BELT Info**********************************************************************************************************************************************
+            //************************************************************************************************************************************************************
+            $("#btnBeltSearch").click(function () {
+                ZoneOk = 0;
+                AreaOk = 0;
+                BeltOk = 1;
+                TerritoryeOk = 0;
+                MarketOk = 0;
+                RouteOk = 0;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Belt");
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+
+            $("#btnBeltSave").click(function () {
+                BeltSave();
+            });
+
+            $("#btnBeltReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+            });
+
+          
+            //************************************************************************************************************************************************************
+            //*****Territory Info**********************************************************************************************************************************************
+            //************************************************************************************************************************************************************
+            $("#btnTerritorySearch").click(function () {
+                ZoneOk = 0;
+                AreaOk = 0;
+                BeltOk = 0;
+                TerritoryOk = 1;
+                MarketOk = 0;
+                RouteOk = 0;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Territory");
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+
+            $("#btnTerritorySave").click(function () {
+                TerritorySave();
+            });
+
+            $("#btnTerritoryReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+            });
+
+            
+
+            //************************************************************************************************************************************************************
+            //*****MARKET Info**********************************************************************************************************************************************
+            //************************************************************************************************************************************************************
+            $("#btnMarketSearch").click(function () {
+                ZoneOk = 0;
+                AreaOk = 0;
+                BeltOk = 0;
+                TerritoryOk = 0;
+                MarketOk = 1;
+                RouteOk = 0;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Market");
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+
+            $("#btnMarketSave").click(function () {
+                MarketSave();
+            });
+
+            $("#btnMarketReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+            });
+
+            //*************************************************************************************************************************************************************
+            //*****ROUTE Info**********************************************************************************************************************************************
+            //*************************************************************************************************************************************************************
+            $("#btnRouteSearch").click(function () {
+                ZoneOk = 0;
+                AreaOk = 0;
+                BeltOk = 0;
+                TerritoryOk = 0;
+                MarketOk = 0;
+                RouteOk = 1;
+                $("#txtItemCode").val('');
+                ItemList("/ZABTMR/ListData", "Route");
+                zoneWindow.open();
+                zoneWindow.center();
+            });
+
+            $("#btnRouteSave").click(function () {
+                RouteSave();
+            });
+
+            $("#btnRouteReset").click(function () {
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+            });
+
+            $('input[type=radio][name=ZStatus]').change(function () {
+                ZStatus = this.value;
+               
+            });
+            $('input[type=radio][name=AStatus]').change(function () {
+                AStatus = this.value;
+
+            });
+
+            $('input[type=radio][name=BStatus]').change(function () {
+                BStatus = this.value;
+
+            });
+            $('input[type=radio][name=TStatus]').change(function () {
+                TStatus = this.value;
+
+            });
+
+            $('input[type=radio][name=MStatus]').change(function () {
+                MStatus = this.value;
+
+            });
+            
+        });  //****** end document .ready*****//
+        //*******************************************************************************************
+        //*******************************************************************************************
+       
+        var master = { "Code": "", "Name": "", "Address": "", "Remarks": "", "Status": "", "DataMode": "" };
+        // Click Event Search Button
+       
+        function ZoneSave() {
+            InputRequired('ZoneCode'); 
+            InputRequired('ZoneName'); 
+          
+            if  (saveStatus == 0) {
+           
+                master.Code = $("#ZoneCode").val();
+                master.Name = $("#ZoneName").val();
+                master.Address = $("#ZAddress").val();
+                master.Remarks = $("#ZRemarks").val();
+               // master.Status = $("#ZStatus").val();
+                master.Status = ZStatus;
+                master.DataMode = "Zone";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#ZoneCode").val(response.maxID);
+                            $("#txtMsgZone").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgZone").css("color", "green");
+                        }
+                        else {                          
+                            $("#txtMsgZone").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else
+            {
+                $("#txtMsgZone").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgZone").css("color", "Red");
+            }
+        }
+
+      
+        function AreaSave() {
+            InputRequired('AreaName');
+
+            if (saveStatus == 0) {
+                master.Code = $("#AreaCode").val();
+                master.Name = $("#AreaName").val();
+                master.Address = $("#AAddress").val();
+                master.Remarks = $("#ARemarks").val();
+                // master.Status = $("#AStatus").val();
+                master.Status = AStatus;
+                master.DataMode = "Area";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#AreaCode").val(response.maxID);
+                            $("#txtMsgArea").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgArea").css("color", "green");                           
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                $("#txtMsgArea").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgArea").css("color", "Red");
+            }
+        }
+
+
+        function BeltSave() {         
+            InputRequired('BeltName');
+
+            if (saveStatus == 0) {
+                master.Code = $("#BeltCode").val();
+                master.Name = $("#BeltName").val();               
+                master.Address = $("#BAddress").val();
+                master.Remarks = $("#BRemarks").val();
+                // master.Status = $("#BStatus").val();
+                master.Status = BStatus;
+                master.DataMode = "Belt";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#BeltCode").val(response.maxID);
+                            $("#txtMsgBelt").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgBelt").css("color", "green");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                $("#txtMsgBelt").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgBelt").css("color", "Red");
+            }
+        }
+
+        function TerritorySave() {
+            InputRequired('TerritoryName');
+
+            if (saveStatus == 0) {
+                master.Code = $("#TerritoryCode").val();
+                master.Name = $("#TerritoryName").val();
+                master.Address = $("#TAddress").val();
+                master.Remarks = $("#TRemarks").val();
+                //master.Status = $("#TStatus").val();
+                master.Status = TStatus;
+                master.DataMode = "Territory";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#TerritoryCode").val(response.maxID);
+                            $("#txtMsgTerritory").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgTerritory").css("color", "green");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                $("#txtMsgTerritory").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgTerritory").css("color", "Red");
+            }
+        }
+        function MarketSave() {
+            InputRequired('MarketName');
+
+            if (saveStatus == 0) {
+                master.Code = $("#MarketCode").val();
+                master.Name = $("#MarketName").val();
+                master.Address = $("#MAddress").val();
+                master.Remarks = $("#MRemarks").val();
+                // master.Status = $("#MStatus").val();
+                master.Status = MStatus;
+                master.DataMode = "Market";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MarketCode").val(response.maxID);
+                            $("#txtMsgMarket").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgMarket").css("color", "green");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                $("#txtMsgMarket").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgMarket").css("color", "Red");
+            }
+        }
+        function RouteSave() {
+            InputRequired('RouteName');
+
+            if (saveStatus == 0) {
+                master.Code = $("#RouteCode").val();
+                master.Name = $("#RouteName").val();
+                master.Address = $("#RAddress").val();
+                master.Remarks = $("#RRemarks").val();               
+                master.DataMode = "Route";
+                $.ajax({
+                    url: '/ZABTMR/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#RouteCode").val(response.maxID);
+                            $("#txtMsgRoute").show(500).css("margin", "0 1px 20px 0", "color", "grren").html("Command Execute successfully.").delay(800).fadeOut(10000);
+                            $("#txtMsgRoute").css("color", "green");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                $("#txtMsgRoute").show(500).css("margin", "0 1px 20px 0").html("Value Required!.").delay(800).fadeOut(10000);
+                $("#txtMsgRoute").css("color", "Red");
+            }
+        }
+
+
+    </script>
+        <style type="text/css">
+
+            div.tabbed {
+            position: absolute;
+            top: 70px;
+            left: 200px;
+            }
+
+            div.tabs a {
+                text-decoration:none;
+                font-family: Verdana, Arial, Helvetica, sans-serif;
+                font-size: smaller;
+                /*color: #e0e0e0;
+                background-color: #404040;*/
+                color: green;
+                background-color:white;
+                /*border: thin solid black;*/
+                border: outset;
+                margin-right: 2px;
+                padding: 0px 2px;
+                -moz-border-radius: 5px 5px 0px 0px;
+            }
+
+            div.tab {
+                display: none;
+                height: 400px;
+                width: auto;
+                border: 2px solid green;
+                -moz-border-radius: 0px 0px 5px 5px;
+                text-align: center;
+                border-style: outset;
+            }
+
+        div.tab:target {
+            display: block;
+        }
+
+        :target div.tab {
+            display: block;
+        }
+
+        :target div.tab + div.tab {
+            display: none;
+        }
+
+
+        </style>
+    </head>
+    <body>
+        <div id="FormHeader">
+            <fieldset id="FormHeaderFieldSet">
+                <div id="FormTitlePannel">
+                    <div id="FormTitle">@ViewBag.formTitle</div>
+                </div>
+                <div id="MessageText"></div>
+                <div id="ButtonPanel"> </div>
+            </fieldset>
+        </div>
+       
+        <div class="tabbed" style=" margin-top: 40px;">
+            <div class="tabs"><a href="#Zone">Division Information</a><a href="#Area">Region Information</a><a href="#Belt">Area Information</a><a href="#Territory">Territory Information</a><a href="#Market">Market Information</a><a href="#Route">Route Information</a></div>
+            <div id="Zone" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Division Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgZone"> </div> </td>
+                        <td> <input type="button" id="btnZoneReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnZoneSearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnZoneSave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">DivisionCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="ZoneCode" class="RequiredTextBox SetFocus" name="ZoneCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">DivisionName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="ZoneName" class="RequiredTextBox" name="ZoneName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="ZAddress" name="Address" style="width: 100%;" tabindex="3" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="ZRemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Status:</td>
+                        <td class="tdTextBox">
+                            <input type="radio" id="rdbActive" name="ZStatus" value="Active" checked="checked" style="float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                            <input type="radio" id="rdbInactive" name="ZStatus" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div id="Area" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Region Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgArea"> </div> </td>
+                        <td> <input type="button" id="btnAreaReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnAreaSearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnAreaSave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">RegionCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="AreaCode" readonly="true" class="ReadOnlyTextbox" name="AreaCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">RegionName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="AreaName" class="RequiredTextBox" name="AreaName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="AAddress" name="Address" style="width: 100%;" tabindex="3" />
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="ARemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Status:</td>
+                        <td class="tdTextBox">
+                            <input type="radio" id="rdbActive" name="AStatus" value="Active" checked="checked" style="float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                            <input type="radio" id="rdbInactive" name="AStatus" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div id="Belt" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Area Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgBelt"> </div> </td>
+                        <td> <input type="button" id="btnBeltReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnBeltSearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnBeltSave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">AreaCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="BeltCode" readonly="true" class="ReadOnlyTextbox" name="BeltCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">AreaName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="BeltName" class="RequiredTextBox" name="BeltName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="BAddress" name="Address" style="width: 100%;" tabindex="3" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="BRemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Status:</td>
+                        <td class="tdTextBox">
+                            <input type="radio" id="rdbActive" name="BStatus" value="Active" checked="checked" style="float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                            <input type="radio" id="rdbInactive" name="BStatus" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+
+
+
+            <div id="Territory" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Territory Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgTerritory"> </div> </td>
+                        <td> <input type="button" id="btnTerritoryReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnTerritorySearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnTerritorySave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">TerritoryCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="TerritoryCode" readonly="true" class="ReadOnlyTextbox" name="TerritoryCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">TerritoryName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="TerritoryName" class="RequiredTextBox" name="TerritoryName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="TAddress" name="Address" style="width: 100%;" tabindex="3" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="TRemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Status:</td>
+                        <td class="tdTextBox">
+                            <input type="radio" id="rdbActive" name="TStatus" value="Active" checked="checked" style="float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                            <input type="radio" id="rdbInactive" name="TStatus" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div id="Market" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Market Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgMarket"> </div> </td>
+                        <td> <input type="button" id="btnMarketReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnMarketSearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnMarketSave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">MarketCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="MarketCode" readonly="true" class="ReadOnlyTextbox" name="MarketCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">MarketName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="MarketName" class="RequiredTextBox" name="MarketName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="MAddress" name="Address" style="width: 100%;" tabindex="3" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="MRemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Status:</td>
+                        <td class="tdTextBox">
+
+                            <input type="radio" id="rdbActive" name="MStatus" value="Active" checked="checked" style="float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                            <input type="radio" id="rdbInactive" name="MStatus" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div id="Route" class="tab">
+                <table>
+                    <tr>
+                        <td>  </td>
+                        <td> </td>
+                        <td> </td>
+                        <td> </td>
+                        <td>Route Information</td>
+                    </tr>
+                    <tr>
+                        <td> <div id="txtMsgRoute"> </div> </td>
+                        <td> <input type="button" id="btnRouteReset" class="Button" value="Reset" /> </td>
+                        <td><input type="button" id="btnRouteSearch" class="Button" value="Search" />  </td>
+                        <td><input type="button" id="btnRouteSave" class="Button" value="Save" /> </td>
+                        <td> </td>
+                    </tr>
+                </table>
+                <table>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">RouteCode:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="RouteCode" readonly="true" class="ReadOnlyTextbox" name="RouteCode" style="width: 100%;" tabindex="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">RouteName:<label class="RequiredSymbol">*</label></td>
+                        <td class="tdTextBox">
+                            <input type="text" id="RouteName" class="RequiredTextBox" name="RouteName" style="width: 100%;" tabindex="2" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Address:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="RAddress" name="Address" style="width: 100%;" tabindex="3" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel" style="width: 150PX;">Remarks:</td>
+                        <td class="tdTextBox">
+                            <input type="text" id="RRemarks" name="Remarks" style="width: 100%;" tabindex="4" />
+
+                        </td>
+                    </tr>
+
+                </table>
+            </div>
+
+            <div id="ListZoneWindow" style="display: none;">
+                <div class="row" style="width: 596px;">
+                    <label style="margin-left: 20px;">Item :</label>
+                    <input type="text" id="txtItemCode" style="width: 250px;" /><input type="button" id="btnItemGridSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+                </div>
+                <div id="ListZoneWindowGrid" class="PopUpGrid"></div>
+                <input type="button" id="btnListZoneWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+                <input type="button" id="btnListZoneWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+            </div>
+        </div>
+        <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+            <p style="position: absolute; top: 50%; left: 50%; color: White;">
+                <img src="~/Content/Images/ajax-loader.gif" />
+            </p>
+        </div>
+      
+</body>
+    </html>

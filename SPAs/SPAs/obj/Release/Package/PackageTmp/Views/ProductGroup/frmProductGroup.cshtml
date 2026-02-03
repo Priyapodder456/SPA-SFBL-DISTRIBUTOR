@@ -1,0 +1,588 @@
+﻿@model SPAs.Models.ProductGroupModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>@ViewBag.Title</title>
+
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/POPUPGrid.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script type="text/javascript">
+        var saveStatus = 0;
+
+        ///*************Start Documnet Ready*************************//
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            // Setting the focus to the first text box.
+            //$(".SetFocus").focus();
+            $('#GroupCode').attr('disabled', true);
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var GridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "GroupCode",
+                        fields: {
+                            //SlNo: { type: "Number", editable: false, nullable: true, validation: { required: true } },
+                            GroupCode: { type: "string", editable: false },
+                            GroupName: { type: "string", editable: false },
+                            GroupType: { type: "string", editable: false },
+                            GroupStatus: { type: "string", editable: false },
+                            GroupRemarks: { type: "string", editable: false }
+
+                        }
+                    }
+
+                },
+                pageSize: 10,
+                transport: {
+                    read: {
+                        url: '@Url.Action("GetGroupData", "ProductGroup")',
+                        type: 'GET'
+                    }
+                }
+
+            });
+
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDetailGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: GridDataSource,
+                pageable: true,
+                // editable: true,
+                edit: function (e) {
+                    $("[name='GroupCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            // PageDetailGridReload();
+                            $("#txtAllSearch").val('');
+                            ItemList("/ProductGroup/ListData", $("#txtAllSearch").val());
+                            allSearchWindow.open();
+                            allSearchWindow.center();
+                        }
+                    });
+                },
+                selectable: "row",
+                navigatable: true,
+                // filterable: true,
+                sortable: true,
+                height: 250,
+                columns: [
+                    //{ field: "SlNo", title: "SLNO", hidden: "true" },
+                    { field: "GroupCode", title: "GroupCode", width: 100, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "GroupName", title: "GroupName", width: 100, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "GroupType", title: "GroupType", width: 120, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "GroupStatus", title: "GroupStatus", width: 100, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "GroupRemarks", title: "Remarks", width: 100, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    //{ field: "AreaName", title: "Area name", editable: true, attributes: { "class": "AreaName" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 100 }
+                ],
+
+            }).data('kendoGrid');
+
+
+
+            // ListAllSearchWindowGrid
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "GroupCode",
+                        fields: {
+                            //SLNo: { editable: false },
+                            GroupName: { editable: false },
+                            GroupCode: { editable: false },
+                            GroupType: { editable: false },
+                            GroupStatus: { editable: false },
+                            GroupRemarks: { editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 150,
+                columns: [
+
+                     { field: "GroupName", title: "Group Name", attributes: { "class": "GroupName" }, width: 50 },
+                     { field: "GroupCode", title: "Group Code", attributes: { "class": "GroupCode" }, width: 50 },
+                     { field: "GroupType", title: "Group Type", attributes: { "class": "GroupType" }, width: 50, hidden: true },
+                     { field: "GroupStatus", title: "Group Status", attributes: { "class": "GroupStatus" }, width: 100, hidden: "true" },
+                     { field: "GroupRemarks", title: "Group Remarks ", attributes: { "class": "Group Remarks" }, width: 100, hidden: "true" }
+                ]
+
+
+            }).data('kendoGrid');
+
+
+            $("#btnSearch").click(function () {
+                $("#txtAllSearch").val('');
+                LoadMasterData("/ProductGroup/ListData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+
+
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                //GridEventForSelected();
+
+                ItemList("/ProductGroup/ListData", $("#txtAllSearch").val());
+                GridEventForSelected();
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                //ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                //GridEventForSelected("Area");
+                //zoneWindow.close();
+                GridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList("/ProductGroup/ListData", $("#txtAllSearch").val());
+                    GridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            $("#btnAllSearchByItem").click(function () {
+                var BrandCode = $("#txtAllSearch").val();
+                ItemList("/ProductGroup/ListData", GroupCode);
+
+                //ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                GridEventForSelected();
+                allSearchWindow.close();
+
+            });
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "500px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');
+
+
+            //******************************************************************************************************************************
+            function LoadMasterData(RequestedURL, GroupCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "GroupCode": GroupCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+
+                    }
+                });
+            }
+
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, GroupCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "GroupCode": GroupCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelected();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+
+            function GridEventForSelected() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#GroupCode").val(selectedItem.GroupCode);
+                $("#GroupName").val(selectedItem.GroupName);
+                $("#GroupType").val(selectedItem.GroupType);
+                $("#GroupStatus").val(selectedItem.GroupStatus);
+                $("#GroupRemarks").val(selectedItem.GroupRemarks);
+
+            }
+
+
+            $('#btnConfirmationYes').click(function () {
+                var GroupCode = $('#GroupCode').val();
+
+                {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Delete", "ProductGroup")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ GroupCode : GroupCode }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (data) {
+                            if (data.status == "Deletesuccess") {
+                                OperationMsg();
+                                LoadData();
+                                confirmDeleteWindow.close();
+                            }
+                            else if (response == "ORA-02292") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(10000);
+                                confirmDeleteWindow.close();
+                            }
+                            else {
+
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                            LoadData();
+                            confirmDeleteWindow.close();
+                        }
+                    });
+                }
+            });
+
+            $('#btnConfirmationNo').click(function () {
+                confirmDeleteWindow.close();
+            });
+        });
+
+
+
+        //****** end document .ready*****//
+
+        // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+        var ProductGroupModel = { "GroupCode": "", "GroupName": "", "GroupType": "", "GroupStatus": "", "GroupRemarks": "", "CrudStatus": "" };
+        var saveStatus = 1;
+        var changeStatus = 0;
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageDetailGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+
+        /*************Delete User****************/
+
+        function DeletePack() {
+            var GroupCode = $('#GroupCode').val();
+            $("#hdnIsInsert").val(true);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Delete", "ProductGroup")',
+                dataType: 'JSON',
+                data: JSON.stringify({ GroupCode: GroupCode }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        OperationMsg();
+                        LoadData();
+                        confirmDeleteWindow.close();
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+        }
+
+
+
+        /*************** Delete Window*******************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        function DeleteWindow() {
+            InputRequired('GroupCode');
+            if ($("#GroupCode").val() != "") {
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+
+            else {
+                ValidationMsg();
+            }
+
+        }
+
+
+        /*************** Kendo Edit Event Handler*************/
+        function _EditEvent() {
+            var PageDetailGrid = $('#PageDetailGrid').data("kendoGrid");
+            dataItem = (PageDetailGrid.dataItem(PageDetailGrid.select()));
+
+            //$('#ddlCustomer').val(dataItem.CustomerCode);
+            $('#GroupCode').val(dataItem.GroupCode);
+            $('#GroupName').val(dataItem.GroupName);
+            $('#GroupType').val(dataItem.GroupType);
+            $('#GroupStatus').val(dataItem.GroupStatus);
+            $('#GroupRemarks').val(dataItem.GroupRemarks);
+
+            //$('#OldPassword').attr('disabled', false);
+            $('#GroupCode').attr('disabled', true);
+        }
+
+
+        /*********************** Reset Function********************/
+        function Reset() {
+
+            ClearOperationMessageTextBoxRedColor();
+            //$('#ddlCustomer').val('');
+            $('#GroupCode').val('');
+            $('#GroupName').val('');
+            $('#GroupType').val('');
+            $('#GroupStatus').val('');
+            $('#GroupRemarks').val('');
+
+            //$('#OldPassword').attr('disabled', true);
+            $('#GroupCode').attr('disabled', true);
+            $$("#MessageText").hide();
+            PageDetailGridReload();
+        }
+
+
+
+        /**********Save Update Data**********/
+        /////////////////////////////////////////////////////////////////////////////////
+
+        //var saveStatus = 0;
+        function Save() {
+            InputRequired('GroupName');
+            saveStatus = 0;
+            if (($("#GroupName").val() != "") && (saveStatus == 0)) {
+                ProductGroupModel.GroupCode = $('#GroupCode').val();
+                ProductGroupModel.GroupName = $('#GroupName').val();
+                ProductGroupModel.GroupType = $('#GroupType').val();
+                ProductGroupModel.GroupStatus = $('#GroupStatus').val();
+                ProductGroupModel.GroupRemarks = $('#GroupRemarks').val();
+                ProductGroupModel.CrudStatus = $('#CrudStatus').val();
+                $.ajax({
+                    url: '/ProductGroup/Save',
+                    data: JSON.stringify(ProductGroupModel),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#GroupCode").val(response.maxID);
+                            $("#GroupStatus").val(response.GroupStatus);
+                            OperationMsg();
+                            LoadData();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+
+    </script>
+
+</head>
+
+<body id="FormBody">
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" onclick="DeleteWindow()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+
+                @*<input type="button" id="btnTest" class="Button" value="Test" />*@
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+ 
+        @using (Html.BeginForm())
+        {
+            @Html.Hidden("hdnIsInsert", true)
+            <fieldset style="width:680px;margin-left:150px">
+                @*<legend>Group Information</legend>*@
+                <div id="FormBodyLeft">
+                    <table id="FormBodyLeftTable">
+                        <tr>
+                            <td class="tdLabel">Group Code :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="GroupCode" class="ReadOnlyTextbox RequiredTextBox" name="GroupCode" tabindex="2" style="width:40%" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Group Name :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="GroupName" class="RequiredTextBox" name="GroupName" tabindex="3" style="width:60%;" />
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="tdLabel">Group Type :<label class="RequiredSymbol">*</label></td>
+                            <td>
+                                <select id="GroupType" class="control-label-col-md-2" style="width: 40%; border: 1px solid gray">
+                                    @*<option value="">-- Select --</option>*@
+                                    <option value="Local">Local</option>
+                                    <option value="Foreign">Foreign</option>
+                                </select>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="tdLabel">Group Status :<label class="RequiredSymbol">*</label></td>
+                            <td>
+                                <select id="GroupStatus" class="control-label-col-md-2" style="width: 40%; border: 1px solid gray">
+                                    @*<option value="">-- Select --</option>*@
+                                    <option value="Active">Active</option>
+                                    <option value="Inactive">Inactive</option>
+                                </select>
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="tdLabel">Remarks :<label class="RequiredSymbol"></label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="GroupRemarks" class="RequiredTextBox" name="GroupRemarks" tabindex="4" style="width:60%;" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </fieldset>
+            <div style="width: 100%; float: left;">
+                <div style="width:600px;margin-left:150px;">
+                    <fieldset>
+                        <legend></legend>
+                        <table>
+                            <tr>
+                                <td>
+                                    <div id="PageDetailGrid" class="MainGrid" tabindex="5"></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </fieldset>
+                </div>
+            </div>
+        }
+ 
+
+
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteWindow()" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by Brand Name" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+
+
+
+

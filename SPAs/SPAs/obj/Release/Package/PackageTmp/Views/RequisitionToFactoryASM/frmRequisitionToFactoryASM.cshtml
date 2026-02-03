@@ -1,0 +1,1269 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+
+
+</style>
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script src="~/Content/JS/ResetText.js"></script>
+<script src="~/Content/JS/OperationalMessage.js"></script>
+<script type="text/javascript">
+
+    var updateStatus = 0;
+    var search = 0;
+    var Commission = 0.00;
+    var TotalOutstanding = 0.00;
+
+    $(document).ready(function () {
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+        $("#TotalRCVQuantity").kendoNumericTextBox({
+            format: "n",
+            decimals: 3
+        });
+        $("#CommisionAmt").kendoNumericTextBox({
+            format: "n",
+            decimals: 3
+        }); $("#TotalTdsAmt").kendoNumericTextBox({
+            format: "n",
+            decimals: 3
+        }); $("#TotalOutstanding").kendoNumericTextBox({
+            format: "n",
+            decimals: 3
+        });
+       
+
+        $("#Amount").val("0");
+        $('#MainGrid').hide();
+        LoadDestination();
+      //  LoadCommissionPctData();
+       // LoadCustomerOutstanding();
+
+        //Initializing Main page details Kendo Grid Colums
+        var PageDeailsGrid = $('#MainGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "ProductCode",
+                        fields: {
+                            ProductCode: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                            ProductName: { type: "string", editable: true, validation: { required: true } },
+                            SLNO: { editable: false, nullable: true },
+                            PackSize: { type: "string", editable: true, validation: { required: true } },
+                            TP: { type: "Number", editable: true, validation: { required: true } },
+                            CurrentStock: { type: "Number", editable: true, validation: { required: true } },
+                            ShipperQty: { type: "Number", editable: true, validation: { required: true } },
+                            SlabQty: { type: "Number", editable: true, validation: { required: true } },
+                            BonusQty: { type: "Number", editable: true, validation: { required: true } },
+                            Qty: { type: "Number", editable: true, validation: { required: true } },
+                            Amt: { type: "Number", editable: true, validation: { required: true } },
+                            DiscountType: { type: "string", editable: true, validation: { required: true } },
+                            Discount: { type: "Number", editable: true, validation: { required: true } },
+                            Commission: { type: "Number", editable: true, validation: { required: true } },
+                            DiscountAmount: { type: "Number", editable: true, validation: { required: true } },
+                            AmtAfterDiscount: { type: "Number", editable: true, validation: { required: true } },
+                            Remarks: { type: "string", editable: true }
+                        }
+                    }
+                },
+                aggregate: [{ field: "Amt", aggregate: "sum" }],
+               // pageSize: 10,
+
+            }),
+            pageable: {
+          
+                pageSizes: true,
+                buttonCount: 5
+            },
+            editable: true,
+            edit: function (e) {
+                //----------
+                $(".CalculationNeeded").unbind().change(function () {
+                    var TotalRCVQuantity = 0.00;
+                    var CommisionAmt = 0.00;
+                    //new added -04-10-2020
+                    var TotalTdsAmt = 0.00;
+                    var TotalOutstanding = 0.00;
+
+                    var DiscountAmount = 0.00;
+                    var AmtAfterDiscount = 0.00;
+                    var PIGridDataSource = $("#MainGrid").data("kendoGrid").dataSource;
+                    var PIGridData = PIGridDataSource.data();
+
+                    //for (i = PIGridData.length - 1; i >= 0; i--) {
+                    for (i = 0; i < PIGridData.length; i++) {
+                        var ShipperQty = parseFloat(PIGridData[i].ShipperQty);
+                        var SlabQty = parseFloat(PIGridData[i].SlabQty);
+                        var BonusQty = parseFloat(PIGridData[i].BonusQty);
+                        var RequisitionBox = parseFloat(PIGridData[i].RequisitionBox);
+                        var TotalQty = 0;
+
+                        if (SlabQty == 0) {
+                            TotalQty = ShipperQty * RequisitionBox;
+                        }
+                        else {
+                            TotalQty = (ShipperQty / BonusQty) * SlabQty * RequisitionBox + 0.49;
+                            TotalQty = Math.round(TotalQty);
+                        }
+                        var tp = parseFloat(PIGridData[i].TP);
+                        var Qty = TotalQty;
+                        var Amt = tp * Qty;
+
+                        Amt = parseFloat(Amt).toFixed(2)
+
+                        var DiscountType = PIGridData[i].DiscountType;
+                        var Discount = parseFloat(PIGridData[i].Discount);
+                        DiscountAmount = parseFloat(PIGridData[i].DiscountAmount);
+                        AmtAfterDiscount = parseFloat(PIGridData[i].AmtAfterDiscount);
+
+                        if (DiscountType == "F") {
+                            AmtAfterDiscount = (tp - Discount) * Qty;
+                            var gridDataSource = $("#MainGrid").data("kendoGrid").dataSource;
+                            var pGridData = gridDataSource.data();
+                            DiscountAmount = Discount * Qty;
+                        }
+
+                        else if (DiscountType == "P" && Discount != 0) {
+                            DiscountAmount = Amt * (Discount / 100);
+                            DiscountAmount = parseFloat(DiscountAmount).toFixed(2)
+                            AmtAfterDiscount = Amt - (Amt * (Discount / 100));
+                        }
+                        else {
+                            if (Discount == 0) {
+                                Commission = Commission;
+                            }
+                            else {
+                                Commission = 0;
+                            }
+                            DiscountAmount = Amt * (Commission / 100);
+                            DiscountAmount = parseFloat(DiscountAmount).toFixed(2);
+                            var gridDS = $("#MainGrid").data("kendoGrid").dataSource;
+                            var pGData = gridDS.data();
+                            AmtAfterDiscount = Amt - (Amt * (Commission / 100));
+                        }
+                        DiscountAmount = parseFloat(DiscountAmount).toFixed(2);
+                        AmtAfterDiscount = parseFloat(AmtAfterDiscount).toFixed(2);
+
+                        TotalRCVQuantity = TotalRCVQuantity + AmtAfterDiscount;
+                        CommisionAmt = CommisionAmt + DiscountAmount;
+                        TotalTdsAmt = CommisionAmt * 10 / 100;
+
+                        PIGridData[i].Qty = Qty;
+                        PIGridData[i].Amt = Amt;
+                        PIGridData[i].AmtAfterDiscount = AmtAfterDiscount;
+                        PIGridData[i].DiscountAmount = DiscountAmount;
+                        PIGridData[i].Commission = Commission;
+
+                        if (isNaN(Qty)) {
+                            PIGridData[i].Qty = 0;
+                        }
+                        if (isNaN(Amt)) {
+                            PIGridData[i].Amt = 0;
+                        }
+                        if (isNaN(AmtAfterDiscount)) {
+                            PIGridData[i].AmtAfterDiscount = 0;
+                        }
+                        if (isNaN(DiscountAmount)) {
+                            PIGridData[i].DiscountAmount = 0;
+                        }
+                        if (isNaN(Commission)) {
+                            PIGridData[i].Commission = 0;
+                        }
+
+                    }
+                    $("#MainGrid").data("kendoGrid").dataSource.data(PIGridData);
+                });
+
+                $("[name='ProductCode']", e.container).keyup(function (event) {
+                    if (event.keyCode == 120) {
+
+                        AreaOk = 0;
+                        BeltOk = 1;
+                        ItemList();
+                        searchWindow.open();
+                        searchWindow.center();
+                    }
+                });
+                $('input[name = "ProductName"]').attr("readonly", true);
+                $('input[name = "PackSize"]').attr("readonly", true);
+                $('input[name = "TP"]').attr("readonly", true);
+                $('input[name = "CurrentStock"]').attr("readonly", true);
+                $('input[name = "ShipperQty"]').attr("readonly", true);
+                $('input[name = "SlabQty"]').attr("readonly", true);
+                $('input[name = "BonusQty"]').attr("readonly", true);
+                $('input[name = "Amt"]').attr("readonly", true);
+                $('input[name = "DiscountType"]').attr("readonly", true);
+                $('input[name = "Discount"]').attr("readonly", true);
+                $('input[name = "Commission"]').attr("readonly", true);
+                $('input[name = "DiscountAmount"]').attr("readonly", true);
+                $('input[name = "AmtAfterDiscount"]').attr("readonly", true);
+
+                $('input[name = "RequisitionBox"]').attr("readonly", false);
+
+                $("[name='Qty']", e.container).blur(function () {
+                    var grid = $("#MainGrid").data("kendoGrid");
+                    var row = $(this).closest("tr");
+                    var Value = 0;
+
+                    var tp = parseFloat(grid.dataItem(row).TP);
+                    var Qty = parseFloat(grid.dataItem(row).Qty);
+
+                    if (Qty != 0 && tp != 0) {
+                        var Value = (Qty * tp);
+                        if (!isNaN(Value)) {
+                            grid.dataItem(row).Amt = kendo.toString(Value, '0.00');
+                            $("#TotalPIQuantityValue").data("kendoNumericTextBox").value(Value);
+                        }
+                    }
+                    // var Discount =parseFloat(grid.dataItem(row).Discount);
+                    //var DiscountAmount = Discount * Qty;
+                    //var AmtAfterDiscount = (tp - Discount) * Qty;
+
+                    //  grid.dataItem(row).DiscountAmount = kendo.toString(DiscountAmount, '0.00');
+                    //  grid.dataItem(row).AmtAfterDiscount = kendo.toString(AmtAfterDiscount, '0.00');
+
+
+                }).attr("readonly", true);
+            },
+
+            dataBound: function (e) {
+                //var TotalPrice = 0.00;
+                var TotalRCVQuantity = 0.00;
+                var CommisionAmt = 0.00;
+                var TotalTdsAmt = 0.00;
+
+                var PIGridDataSource = $("#MainGrid").data("kendoGrid").dataSource;
+                var PIGridData = PIGridDataSource.data();
+                for (i = PIGridData.length - 1; i >= 0; i--) {
+                    var DiscountAmount = parseFloat(PIGridData[i].DiscountAmount);
+                    CommisionAmt = CommisionAmt + DiscountAmount;
+                    TotalTdsAmt = CommisionAmt * 10 / 100;
+                    //
+                    //var ShipperQty = parseFloat(PIGridData[i].ShipperQty);
+                    //var SlabQty = parseFloat(PIGridData[i].SlabQty);
+                    //var BonusQty = parseFloat(PIGridData[i].BonusQty);
+                    //var RequisitionBox = parseFloat(PIGridData[i].RequisitionBox);
+                    //if (BonusQty == 0) {
+                    //    BonusQty = 1;
+                    //}
+                    //var TotalQty = (ShipperQty / BonusQty) * SlabQty * RequisitionBox;
+                    //TotalQty = Math.round(TotalQty);
+                    //var tp = parseFloat(PIGridData[i].TP);
+                    //var Qty = TotalQty;
+                    //var Amt = tp * Qty;
+                    //Qty = parseFloat(Qty).toFixed(2)
+                    //PIGridData[i].set("Qty", Qty);
+
+                    //Amt = parseFloat(Amt).toFixed(2)
+                    // PIGridData[i].set("Amt", Amt);
+                    //
+
+                    var AmtAfterDiscount = parseFloat(PIGridData[i].AmtAfterDiscount);
+                    TotalRCVQuantity = TotalRCVQuantity + AmtAfterDiscount;
+                }
+                var CommisionAmtValue = $("#CommisionAmt").data("kendoNumericTextBox");
+                CommisionAmtValue.value(CommisionAmt);
+                var TotalTdsAmtValue = $("#TotalTdsAmt").data("kendoNumericTextBox");
+                TotalTdsAmtValue.value(TotalTdsAmt);
+                var TotalOutstandingValue = $("#TotalOutstanding").data("kendoNumericTextBox");
+                TotalOutstandingValue.value(TotalOutstanding);
+
+                var TotalPIQuantityValue = $("#TotalRCVQuantity").data("kendoNumericTextBox");
+                TotalPIQuantityValue.value(TotalRCVQuantity);
+
+
+            },
+            save: function (e) {
+                e.sender.refresh();
+            },
+            selectable: "row",
+            toolbar: [{ text: "Add Items", className: "btnMainGrid", imageClass: "k-icon k-add", } ],
+            navigatable: true,
+            //filterable: true,
+            sortable: true,
+            columns: [
+                { field: "ProductCode", title: "Product <br> Code", width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "ProductName", title: "Product <br> Name", width: 110 },
+                { field: "SLNO", title: "SLNO", hidden: true, width: 70 },
+                { field: "PackSize", title: "Pack <br> Size", width: 70 },
+                { field: "TP", title: "TP", width: 60 },
+                { field: "CurrentStock", title: "Current <br> Stock", width: 70 },
+                { field: "CurrentStockActual", title: "Current <br> Stock<br> Actual", width: 70 },
+                { field: "ShipperQty", title: "Shipper <br> Qty", width: 70 },
+                { field: "SlabQty", title: "Slab <br> Qty", hidden: true },
+                { field: "BonusQty", title: "Bonus <br> Qty", hidden: true },
+                { field: "RequisitionBox", title: "Box", width: 50, attributes: { "class": "CalculationNeeded" } },
+                { field: "Qty", title: "Total <br> Qty", width: 70 },
+                //{ field: "Amt", title: "Amt", width: 70, footerTemplate: "Sum: #= sum # " },
+                //{ field: "Amt", title: "Amt", width: 70, template: "#= TP * Qty #", footerTemplate: "Sum : #= kendo.toString(sum, '0.00') #" },
+                { field: "Amt", title: "Amount", width: 90, template: "#=kendo.toString( TP * Qty ,'0.00')#" },
+                { field: "DiscountType", title: "Discount <br> Type", width: 70 },
+                { field: "Discount", title: "Discount", hidden: true, width: 70 },
+                {
+                    field: "Commission", title: "Customer <br> Commission", hidden: true, width: 100
+                },
+                { field: "DiscountAmount", title: "Discount<br>Amount", hidden: true, width: 70 },
+                {
+                    field: "AmtAfterDiscount", title: "Amount After <br> Discount/ <br> Commission", width: 100
+                },
+                { field: "Remarks", title: "Remarks", width: 70 },
+                { command: [{ name: "DeltedRow", text: "Delete", click: _handleDelete }], title: "Delete", width: 80 }
+
+            ],
+
+
+        }).data('kendoGrid');
+        //********End*********
+        //$(".btnMainGrid").click(function () {
+        //    DataAddToGridDataFoRequisition();
+        //});
+
+        $(".btnMainGrid").click(function (e) {
+            e.preventDefault();
+            if (updateStatus == 0) {
+                DataAddToGridDataFoRequisition();
+            }
+
+        });
+
+        //*********************
+        $('.btnMainGrid').click(function () {
+            if (search == 0) {
+                NoDataAddToGridDataForZone();
+                //DataAddToGridDataFoRequisition();
+                //NoDataAddToGridDataForZone();
+            }
+        });
+
+
+        $(window).resize(function () {
+            var tableH = PageDeailsGrid.element.height();
+            var bodyH = PageDeailsGrid.table.height();
+            PageDeailsGrid.table.height(tableH + bodyH - 1);
+        });
+
+        ////$('#btnAddAll').click(function () {
+        ////    var RequisitionNo = $("#RequisitionNo").val();
+        ////    $.ajax({
+        ////        url: '/RequisitionToFactory/GetProductList',
+        ////        type: 'GET',
+        ////        data: { "RequisitionNo": RequisitionNo },
+        ////        dataType: "JSON",
+        ////        success: function (data) {
+        ////            if (data != "") {
+        ////                for (i = data.length - 1; i >= 0; i--) {
+        ////                    if (data[i].Discount != 0) {
+        ////                        data[i].Commission = 0;
+        ////                    }
+        ////                }
+        ////                $("#MainGrid").data("kendoGrid").dataSource.data([]);
+        ////                $('#MainGrid').data('kendoGrid').dataSource.data(data);
+        ////            }
+        ////            else {
+        ////                AcknowledgeMsg();
+        ////            }
+
+        ////        },
+        ////        error: function () {
+        ////            alert("Failed to load...!!");
+        ////        }
+        ////    });
+       // });
+        function DataAddToGridDataFoRequisition() {
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data
+
+            if (parentFlag == 1) {
+                $("#MessageText").html("");
+                var grid = $("#MainGrid").data("kendoGrid");
+
+                $("#MainGrid").data().kendoGrid.bind('dataBound', function () {
+                    this.element.find('tbody tr:first').addClass('k-state-selected');
+                });
+                var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+                var addData = dataSource.data();
+                if (addData != null) { // For Add row when Exiting Data in Grid
+                    for (var i = 0; i < addData.length; i++) {
+                        if (addData[i].ProductName == "") {
+                            addflag = 0;
+                            //if (addData[i].Discount == 0) {
+                            //    data[i].Commission = Commission;
+                            //}
+                        }
+
+                    }
+                }
+                if (addflag == 1) {
+                    grid.addRow();
+                }
+            }
+        }
+
+
+
+
+        function NoDataAddToGridDataForZone() {
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data
+
+            if (parentFlag == 1) {
+                $("#MessageText").html("");
+                var grid = $("#MainGrid").data("kendoGrid");
+
+                $("#MainGrid").data().kendoGrid.bind('dataBound', function () {
+                    this.element.find('tbody tr:first').addClass('k-state-selected');
+                });
+                var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+                var addData = dataSource.data();
+                if (addData != null) { // For Add row when Exiting Data in Grid
+                    for (var i = 0; i < addData.length; i++) {
+                        if (addData[i].ProductName == "") {
+                            addflag = 1;
+                        }
+                    }
+                }
+                //if (addflag == 1) {
+                // grid.addRow();
+                // }
+            }
+        }
+
+
+
+
+        //To Define Columns for Info For Window Grid
+        var GridForSearch = $("#ListSearchWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                schema: {
+                    model: {
+                        id: "ProductCode",
+                        fields: {
+                            ProductCode: { editable: false },
+                            ProductName: { editable: false },
+                            PackSize: { editable: false },
+                            TP: { editable: false },
+                            CurrentStock: { editable: false },
+                            DiscountType: { editable: false },
+                            Discount: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            selectable: "row",
+            sortable: true,
+
+            toolbar: [{ template: "<input type='text' id='txtProductName'  style='float:right' placeholder='Product Name...' class='k-textbox'>" }, ],
+            columns: [
+                { field: "ProductName", title: "ProductName" },
+                { field: "ProductCode", title: "ProductCode" },
+                { field: "PackSize", title: "PackSize" },
+                { field: "TP", title: "TP" },
+                { field: "CurrentStock", title: "CurrentStock" },
+                { field: "DiscountType", title: "DiscountType" },
+                { field: "Discount", title: "Discount" }
+
+            ]
+        });
+
+
+        //Produc Name twise Filter table row
+        $("#txtProductName").keyup(function () {
+            var val = $(this).val();
+            $("#ListSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [             
+                    { field: "ProductName", operator: "contains", value: val },
+
+                ]
+            });
+        });
+
+
+
+        $("#ListSearchWindowGrid").dblclick(function () {
+            GridEventForSelected();
+            searchWindow.close();
+        });
+
+
+
+        //********Start****************************************************************************************************************************************************
+
+
+        //To Define Columns for Info For Window Grid
+        var GridForRequisition = $("#ListRequisitionWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                schema: {
+                    model: {
+                        id: "RequistionNo",
+                        fields: {
+                            RequisitionNo: { editable: false },
+                            SLNO: { editable: false },
+                            RequisitionDate: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            toolbar: [{ template: "<input type='text' id='txtRequisitionNo'  style='float:right' placeholder='Requisition No...' class='k-textbox'>" }, { template: "<input type='text' id='txtRequisitionDate'  style='float:right' placeholder='Requisition Date...' class='k-textbox'>" }, ],
+            pageable: true,
+            selectable: "row",
+            sortable: true,
+            columns: [
+                { field: "DistributorCode", title: "DistributorCode" },
+                { field: "DistributorName", title: "DistributorName" },
+                { field: "RequisitionNo", title: "RequistionNo" },             
+                { field: "RequisitionDate", title: "RequisitionDate" },
+                { field: "ReqSendToFactory", title: "Req Send To Factory" },
+                { field: "PaymentType", title: "Payment Type" },
+                { field: "SLNO", title: "SLNO" },
+                { field: "Destination", title: "Destination", hidden: true },
+                { field: "RefNo", title: "RefNo",hidden:true },
+                { field: "RefDate", title: "RefDate", hidden: true },
+                { field: "Amount", title: "Amount", hidden: true },
+                { field: "TotalRCVQuantity", title: "TotalRCVQuantity", hidden: true },
+                { field: "CommissionPct", title: "CommissionPct", hidden: true },
+                { field: "CommisionAmt", title: "CommisionAmt", hidden: true },
+                { field: "TotalOutstanding", title: "TotalOutstanding", hidden: true },
+            ]
+        });
+        //Produc Name twise Filter table row
+        $("#txtRequisitionNo").keyup(function () {
+            var val = $(this).val();
+            $("#ListRequisitionWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "RequisitionNo", operator: "contains", value: val },
+                   
+
+                ]
+            });
+        });
+        $("#txtRequisitionDate").keyup(function () {
+            var val = $(this).val();
+            $("#ListRequisitionWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+           
+                    { field: "RequisitionDate", operator: "contains", value: val },
+
+                ]
+            });
+        });
+        //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+        $("#ListRequisitionWindowGrid").dblclick(function () {
+            GridEventForSelectedRequisition();
+            requisitionWindow.close();
+        });
+
+        var requisitionWindow = $('#ListRequisitionWindow').kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+            title: "LOV"
+        }).data("kendoWindow");
+
+        function GetRequisitionData(RequestedURL, RequisitionDate) {
+          
+        }
+
+
+        function GridEventForSelectedRequisition() {
+            var gridData = $("#ListRequisitionWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row         
+            $("#RequisitionNo").val(selectedItem.RequisitionNo);
+            
+            $("#DistributorCode").val(selectedItem.DistributorCode);
+            $("#Destination").val(selectedItem.Destination);
+            
+            $("#SLNO").val(selectedItem.SLNO);
+            $("#RequisitionDate").val(selectedItem.RequisitionDate);
+            $("#ReqSendToFactory").val(selectedItem.ReqSendToFactory);
+            $("#PaymentType").val(selectedItem.PaymentType);
+
+            $("#RefNo").val(selectedItem.RefNo);
+            $("#RefDate").val(selectedItem.RefDate);
+            $("#Amount").val(selectedItem.Amount);
+
+            Commission=selectedItem.CommissionPct;
+
+            TotalOutstanding = selectedItem.TotalOutstanding;
+            var TotalOutstandingValue = $("#TotalOutstanding").data("kendoNumericTextBox");
+            TotalOutstandingValue.value(TotalOutstanding);
+
+          
+            if (selectedItem.ReqSendToFactory == "InvoicePost") {
+                $("#btnSave").attr("disabled", true);
+            }
+            else {
+
+                $("#btnSave").attr("disabled", false);
+            }
+
+        
+
+            setRequisitionData("/RequisitionToFactoryASM/RequisitionListDetails", selectedItem.RequisitionNo);
+        }
+        function setRequisitionData(RequestedURL, RequisitionNo) {
+
+
+            $.ajax({
+                url: RequestedURL,
+                type: 'GET',
+                data: { "RequisitionNo": RequisitionNo },
+                dataType: "JSON",
+                success: function (data) {
+                    //$.each(data, function (key, value) {
+                    //    $('#' + key).val(value);
+                    //});
+                    $("#MainGrid").data("kendoGrid").dataSource.data(data.dtDetailsList);
+                }
+            });
+        }
+        //****END*********************************************************************
+        //Handling Delete event for PageDeailsGrid row
+        var dataitem = {};
+        function _handleDelete(event) {
+            event.preventDefault();
+            dataitem = PageDeailsGrid.dataItem($(event.currentTarget).closest("tr"));
+            ConfirmWindow.open();
+
+        };
+
+
+        var ConfirmWindow = $('#DeleteConfirmWindow').kendoWindow({
+            width: "30%",
+            height: "10%",
+            draggable: true,
+            modal: true,
+            title: "Do You Want To Delete This Record?",
+        }).data("kendoWindow").center();
+
+
+
+        //Handling Yes button click for master Delete Confirmation[Yes Button]
+        $('#btnConfirmationYes').click(function () {
+            var mstSLNO = $("#SLNO").val() == "" ? "0" : $("#SLNO").val();
+            var DetailCode = dataitem.ProductCode + "|" + mstSLNO;
+            DeletePageDetailsGridRow('/RequisitionToFactory/DeletedGridData', DetailCode);
+            PageDeailsGrid.dataSource.remove(dataitem);
+            ConfirmWindow.close();
+        });
+
+        //Handling No button click for grid row Delete Confirmation[No Button]
+        $('#btnConfirmationNo').click(function () {
+            dataitem = {};
+            ConfirmWindow.close();
+        });
+
+        function DeletePageDetailsGridRow(RequestedURL, DetailCode) {
+            $.ajax({
+                url: RequestedURL,
+                type: 'GET',
+                data: { "DetailCode": DetailCode },
+                contentType: 'application/json;',
+                dataType: 'json',
+                success: function (response) {
+                    if (response == "Deletesuccess") {
+                        $("#MessageText").html("Delete Successful");
+                        $("#MessageText").css("color", "green");
+                    }
+                    else {
+                        $("#MessageText").html(response.Message);
+                        $("#MessageText").css("color", "green");
+                    }
+                }
+            });
+        }
+
+
+
+
+
+        function ItemList(RequestedURL) {
+            
+            $.ajax({
+                url: "/RequisitionToFactoryASM/ProductListWithStock",
+                type: 'GET',
+                data: { DistributorCode: $("#DistributorCode").val(), Destination: $("#Destination").val() },
+                dataType: "JSON",
+                success: function (data) {
+                    $("#ListSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                }
+            });
+        }
+
+
+
+        //To Bring Data from List of Value Grid to Main Page
+        function GridEventForSelected() {
+            var isTrue = 1;
+            var gridData = $("#ListSearchWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.hasChanges) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if (data[i].ProductCode == selectedItem.ProductCode) {
+                        isTrue = 0;
+                        WarningMsg();
+                    }
+                }
+            }
+            if (isTrue == 1) {
+                var gridCiItem = $("#MainGrid").data("kendoGrid");
+                var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                selectedCiigItem.set("ProductCode", selectedItem.ProductCode);
+                selectedCiigItem.set("ProductName", selectedItem.ProductName);
+                selectedCiigItem.set("PackSize", selectedItem.PackSize);
+                selectedCiigItem.set("TP", selectedItem.TP);
+                selectedCiigItem.set("CurrentStock", selectedItem.CurrentStock);
+                selectedCiigItem.set("CurrentStockActual", selectedItem.CurrentStock);
+                selectedCiigItem.set("RequisitionBox", selectedItem.RequisitionBox);
+                selectedCiigItem.set("ShipperQty", selectedItem.ShipperQty);
+                selectedCiigItem.set("SlabQty", selectedItem.SlabQty);
+                selectedCiigItem.set("BonusQty", selectedItem.BonusQty);
+                selectedCiigItem.set("DiscountType", selectedItem.DiscountType);
+                selectedCiigItem.set("Discount", selectedItem.Discount);
+                var cell = $('#MainGrid').find('tbody tr:eq(0) td:eq(9)').focus(); // or different cell
+                $('#MainGrid').data('kendoGrid').editCell(cell);
+            }
+        }
+
+        var searchWindow = $('#ListSearchWindow').kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+            title: "LOV"
+        }).data("kendoWindow");
+
+        //*******************************************************************************************
+    
+
+        var gridInput = 0;
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                gridInput = 0;
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+        function Save() {
+            GridValidation();
+            var Input = InputValidation('RequisitionDate');
+
+
+            if (Input == 0 && gridInput == 0) {
+
+                master.SLNO = $("#SLNO").val();
+                master.RequisitionNo = $("#RequisitionNo").val();
+                master.RequisitionDate = $("#RequisitionDate").val();
+                master.Destination = $("#Destination").val();
+                master.Status = $("#Status").val();
+                master.CommisionAmt = $("#CommisionAmt").val();
+                master.TotalTdsAmt = $("#TotalTdsAmt").val();
+                master.TotalOutstanding = $("#TotalOutstanding").val();
+                master.TotalRCVQuantity = $("#TotalRCVQuantity").val();
+                master.ReqSendToFactory = $("#ReqSendToFactory").val();
+                master.PaymentType = $("#PaymentType").val();
+                master.Remarks = $("#Remarks").val();
+
+                master.RefNo = $("#RefNo").val();
+                master.RefDate = $("#RefDate").val();
+                master.Amount = $("#Amount").val();
+
+                var PageDetailsdts = $("#MainGrid").data("kendoGrid").dataSource;
+                data = PageDetailsdts.data(); // Get Detail Grid Data
+                master.detailsList = [];
+                if (PageDetailsdts.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+
+                        details.ProductCode = data[i].ProductCode;
+                        details.ProductName = data[i].ProductName;
+                        details.PackSize = data[i].PackSize;
+                        details.SLNO = data[i].SLNO;
+                        details.TP = data[i].TP;
+                        details.CurrentStock = data[i].CurrentStock;
+                        details.RequisitionBox = data[i].RequisitionBox;
+                        details.ShipperQty = data[i].ShipperQty;
+                        details.SlabQty = data[i].SlabQty;
+                        details.BonusQty = data[i].BonusQty;
+                        details.Qty = data[i].Qty;
+                        details.Amt = data[i].Amt;
+                        details.DiscountType = data[i].DiscountType;
+                        details.Discount = data[i].Discount;
+                        details.Commission = data[i].Commission;
+                        details.DiscountAmount = parseFloat(data[i].DiscountAmount).toFixed(2);
+                        details.AmtAfterDiscount = data[i].AmtAfterDiscount;
+                        details.Remarks = data[i].Remarks;
+                        master.detailsList.push(details);
+                        details = { "ProductCode": "", "ProductName": "", "SLNO": "", "PackSize": "", "TP": "", "CurrentStock": "", "RequisitionBox": "", "ShipperQty": "", "SlabQty": "", "BonusQty": "", "Qty": "", "Amt": "", "DiscountType": "", "Discount": "", "Commission": "", "DiscountAmount": "", "AmtAfterDiscount": "", "Remarks": "" };
+                    }
+
+                }
+                $.ajax({
+                    url: '/RequisitionToFactoryASM/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: "application/json charset=utf-8",
+                    dataType: 'json',
+                    success: function (response) {
+
+                        if (response.status == "Savesuccess") {
+                            $("#RequisitionNo").val(response.ReqNo);
+                            $("#SLNO").val(response.maxID);
+                            OperationMsg();
+                        }
+                        else {
+                            ErrorFrmServerMsg(response.status);
+                        }
+
+                    },
+
+
+                    //error: function () { ErrorFrmClientMsg(); },
+                    error: function (xhr, status, error) {
+                        var data = xhr.responseText;
+                        //alert(data);
+                        alert($(data).text());
+                        var title = data.substring(data.indexOf("<title>") + 7, data.indexOf("</title>"));
+                        // alert(title);
+
+                        //var body = data.substring(data.indexOf("<body>") + 6, data.indexOf("</body>"));
+                        //alert(body);
+                        alert("Error: " + xhr.status + ": " + title);
+                        //var acc = []
+                        //$.each(xhr, function (index, value) {
+                        //    acc.push(index + ': ' + value);
+                        //});
+                        //alert(JSON.stringify(acc));
+
+                    }
+                    // complete: function () { CompletedMsg(); },
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+        var currentDate = new Date();
+        var dateInmmddyyyy = (currentDate.getDate() + 1) + '/' + (currentDate.getMonth() + 1) + '/' + currentDate.getFullYear();
+
+
+        $('#btnReset').click(function () {
+            //ResetData();
+            //$("#RequisitionDate").val(dateInmmddyyyy);
+            window.location.reload(true);
+            $("#MainGrid").data("kendoGrid").dataSource.data([]);
+        });
+
+        $("#btnSave").click(function () {
+            Save();
+
+        });
+        //To View this record
+        $("#btnApprove").click(function () {
+            var model = {};
+
+            model.RequisitionDate = $("#RequisitionDate").val();
+            model.ApprovedDate = $("#ApprovedDate").val();
+            var Input = InputValidation('ApprovedDate');
+            if (Input == 0) {
+
+                requisitionWindow.center();
+                requisitionWindow.open();
+
+                $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.filter([]);
+                $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.data([]);
+                $.ajax({
+                    url: "/RequisitionToFactoryASM/ApproveRequisitionList",
+                    type: 'POST',
+                    data: JSON.stringify({ model: model }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != "") {
+                            $('#MainGrid').show();
+                            $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.data(data);
+                        }
+                        else {
+                            requisitionWindow.close();
+                            AcknowledgeMsg();
+
+                        }
+
+                    },
+                    error: function () {
+                        alert('Error occured!');
+                    },
+
+                });
+
+
+
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+        //To View this record
+        $("#btnWaiting").click(function () {
+
+            var model = {};
+
+            model.RequisitionDate = $("#RequisitionDate").val();
+            var Input = InputValidation('RequisitionDate');
+            if (Input == 0) {
+
+                requisitionWindow.center();
+                requisitionWindow.open();
+                $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.filter([]);
+                $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.data([]);
+
+                $.ajax({
+                    url: "/RequisitionToFactoryASM/WaitingRequisitionList",
+                    type: 'POST',
+                    data: JSON.stringify({ model: model }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != "") {
+                            $('#MainGrid').show();
+                            $('#ListRequisitionWindowGrid').data('kendoGrid').dataSource.data(data);
+                        }
+                        else {
+                            requisitionWindow.close();
+                            AcknowledgeMsg();
+                          
+                        }
+
+                    },
+                    error: function () {
+                        alert('Error occured!');
+                    },
+
+                });
+
+
+              
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+       
+
+        /**************Combo Load For Destinations **************/
+        function LoadDestination() {
+            $.ajax({
+                url: '/RequisitionToFactory/CmbListData',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#Destination').append($('<option>', { value: item.Destination, html: item.DestinationName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Customer");
+                }
+            });
+        }
+
+        function LoadCommissionPctData() {
+            $.ajax({
+                url: '/RequisitionToFactory/CustomerCommissionPctData',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data != "") {
+                        Commission = data.CommissionPct;
+                    }
+
+                },
+
+                error: function () {
+                    alert("Failed to load Commision");
+                }
+            });
+        }
+
+        function LoadCustomerOutstanding() {
+            $.ajax({
+                url: '/RequisitionToFactory/GetCustomerOutstanding',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    if (data != "") {
+                        TotalOutstanding = data.TotalOutstanding;
+                        var TotalOutstandingValue = $("#TotalOutstanding").data("kendoNumericTextBox");
+                        TotalOutstandingValue.value(TotalOutstanding);
+                    }
+
+                },
+
+                error: function () {
+                 
+                }
+            });
+        }
+
+
+
+
+    });
+
+
+    // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+
+    var details = { "ProductCode": "", "ProductName": "", "SLNO": "", "PackSize": "", "TP": "", "CurrentStock": "", "RequisitionBox": "", "ShipperQty": "", "SlabQty": "", "BonusQty": "", "Qty": "", "Amt": "", "DiscountType": "", "Discount": "", "Commission": "", "DiscountAmount": "", "AmtAfterDiscount": "", "Remarks": "" };
+    var master = { "SLNO": "", "RequisitionNo": "", "RequisitionDate": "", "Status": "", "Destination": "", "CommisionAmt": "", "TotalRCVQuantity": "", "TotalTdsAmt": "", "TotalOutstanding": "", "Remarks": "", "ReqSendToFactory": "", "PaymentType": "", "RefNo": "", "RefDate": "", "Amount": "", "detailsList": [] };
+
+
+
+
+</script>
+<form class="form" action="/RequisitionToFactoryASM/RV" id="R1Form" method="post" name="H1Form" target="_blank">
+    <div class="box-header with-border">
+        <div class="row"> <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2"><div id="MessageText"></div></div></div>
+            <div class="row">
+              
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                    <div style="text-align:right;">
+                        <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                        <button id="btnWaiting" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Pending</button>
+                        <button id="btnApprove" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Approve</button>
+                        <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+
+                        <button id="btnReport" type="submit" class="btn btn-primary btn-lg" formaction="/RequisitionToFactoryASM/ExcelDistributorWise" value="button"><i class="glyphicon glyphicon-search"></i>Excel Distributor</button>
+                        <button id="btnReport" type="submit" class="btn btn-primary btn-lg" formaction="/RequisitionToFactoryASM/ExcelAreaWise" value="button"><i class="glyphicon glyphicon-search"></i>Excel Area</button>
+                        <button id="btnReport" type="submit" class="btn btn-primary btn-lg" formaction="/RequisitionToFactoryASM/ExcelProductWise " value="button"><i class="glyphicon glyphicon-search"></i>Excel Product</button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    <div class="box-body">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Requisition Date:</div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+               <div class="input-group">
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                   <input type="text" readonly="readonly" name="RequisitionDate" id="RequisitionDate" style="z-index: 1;" placeholder="dd/mm/yyyy" class="date RequiredField form-control" />
+
+                </div>
+            
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                Approve Date:
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+               <div class="input-group">
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                   <input type="text" readonly="readonly" name="ApprovedDate" id="ApprovedDate" style="z-index: 1;" placeholder="dd/mm/yyyy" class="date RequiredField form-control" />
+
+                </div>
+            </div>
+      </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">
+            
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"><input type="text" id="SLNO" name="SLNO" readonly="readonly" class="form-control" /> </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                <input type="text" id="RequisitionNo" name="RequisitionNo" readonly="readonly" class="form-control" />
+
+                <input type="hidden" id="DistributorCode" name="DistributorCode" readonly="readonly" class="form-control" />
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+           
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"> </div>
+        </div>
+        <div class="row">
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Destination: </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"><select id="Destination" class="form-control"></select> </div>
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Remarks: </div>
+            <div class="col-xs-0 col-sm-0 col-md-6 col-lg-6"><input type="text" id="Remarks" name="Remarks" class="form-control" /></div>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Status:</div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                <b hidden>Status</b>
+                <select id="Status" style="z-index: 1;" class="form-control">
+                    @*<option value="">-- Select --</option>*@
+                    <option value="Active">Active</option>
+                    <option value="Inactive">Inactive</option>
+                </select>
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                <div class="input-group">
+                    <b> Payment Type:</b>
+                    <select id="PaymentType" style="z-index: 1;" class="PaymentType RequiredField form-control">
+                        @*<option value="">-- Select --</option>*@
+                        <option value="Cash">Cash</option>
+                        <option value="Credit">Credit</option>
+                    </select>
+                </div>
+
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                <div class="input-group">
+                    <b> Total Discount Amount:</b>
+                    <input type="text" readonly="readonly" class="txtBox" id="CommisionAmt" />
+                </div>
+
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                <div class="input-group">
+                    <b> Net Total Amount:</b>
+                    <input type="text" readonly="readonly" class="txtBox" id="TotalRCVQuantity" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Send To Factory:</div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                <select id="ReqSendToFactory" class="form-control">
+                    @*<option value="">-- Select --</option>*@
+                
+                    <option value="No">No</option>
+                    <option value="Yes">Yes</option>
+                    <option value="Approved">Approved</option>
+                </select>
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"> </div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                <div class="input-group">
+                    <b> Total TDS Amount:</b>
+                    <input type="text" readonly="readonly" class="txtBox" id="TotalTdsAmt" />
+                </div>
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                <div class="input-group">
+                    <b> Total Outstanding:</b>
+                    <input type="text" readonly="readonly" class="txtBox" id="TotalOutstanding" />
+                </div>
+            </div>
+        </div>
+
+        <br />
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">DD/Online Number:</div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"> <input type="text" class="form-control" id="RefNo" /> </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Date: </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">             
+
+                <div class="input-group">
+                    <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                    <input type="text" readonly="readonly" name="RefDate" id="RefDate" style="z-index: 1;" placeholder="dd/mm/yyyy" class="date RequiredField form-control" />
+
+                </div>
+            </div>
+
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">DD Amount:</div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"> <input type="number" class="form-control" id="Amount" /> </div>
+
+
+        </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div id="MainGrid" class="MainGrid"></div>
+            </div>
+        </div>
+        @*<div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-7 col-lg-7"> </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">
+                    <div class="input-group">
+                        <b> Total Discount Amount:</b>
+                        <input type="text" readonly="readonly" class="txtBox"  id="CommisionAmt" />
+                    </div>
+
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">
+                    <div class="input-group" >
+                        <b> Net Total Amount:</b>
+                        <input type="text" readonly="readonly" class="txtBox" id="TotalRCVQuantity" />
+                    </div>
+
+                </div>
+            </div>*@
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-7 col-lg-7"> </div>
+
+        </div>
+
+    </div><!-- /.box-body -->
+</form>
+
+<div id="DeleteConfirmWindow" style="display: none;">
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+</div>
+<div id="ListSearchWindow" style="display: none;">
+    <div id="ListSearchWindowGrid" class="PopUpGrid"></div>
+
+</div>
+<div id="ListRequisitionWindow" style="display: none;">
+    <div id="ListRequisitionWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+
+
+

@@ -1,0 +1,59 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="~/Content/JS/ResetText.js"></script>
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script src="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.js"></script>
+<link href="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.css" rel="stylesheet" />
+
+<script type="text/javascript">
+    // To Declare Global Variable
+
+    ///*************Start Documnet Ready*************************//
+    $(document).ready(function () {
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+        fnClose();
+
+        function fnClose() {
+            // AcknowledgeMsg();
+
+
+            alert("Data Not Found!");
+            this.close();
+        }
+
+    });
+    //****** end document .ready*****//
+</script>
+
+<div class="box-body">   
+        <div class="box-header with-border">
+            @using (Html.BeginForm())
+            {
+
+            }
+        </div>
+</div>
+
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+        top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+        opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+
+
+

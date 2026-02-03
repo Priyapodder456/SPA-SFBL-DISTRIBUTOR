@@ -1,0 +1,462 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<script src="~/Content/JS/ResetText.js"></script>
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+
+<script type="text/javascript">
+        $(document).ready(function () {
+
+
+            //$.ajaxSetup({
+            //    beforeSend: function () {
+            //        $("#divLoading").show();
+            //    },
+            //    complete: function () {
+            //        $("#divLoading").hide();
+            //    }
+            //});
+
+            //Enable Disable Attribute
+            $('#txtAddress').attr('disabled', true);
+            $('#OldPassword').attr('disabled', true);
+        //$('#txtUserId').attr('disabled', true);
+             
+
+            LoadType();
+            LoadCustomer();
+
+            function LoadType() {
+                $.ajax({
+                    url: '/UserCreation/GetType',
+                    type: 'GET',
+                    dataType: 'JSON',
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        console.log(data[0].TypeCode);
+
+                            if (data[0].TypeCode == "UM") {
+                                 $('#btnDelete').show();
+                            }
+                            else {
+                                $('#btnDelete').hide();
+                               
+                            }
+                        $.each(data, function (i, item) {
+                            $('#TypeCode').append($('<option>', { value: item.TypeCode, html: item.TypeName }, '<option/>'));
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to load Customer");
+                    }
+                });
+
+            }
+            $('#TypeCode').change(function () {
+                LoadCustomer();
+            });
+
+
+
+
+            $('#ddlCustomer').select2();
+            function LoadCustomer() {
+
+                $.ajax({
+                    url: '/UserCreation/GetCustomer',
+                    type: 'POST',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ TypeCode: $("#TypeCode").val() }),
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {                    
+                        debugger;
+                        $.each(data, function (i, item) {
+                            $('#ddlCustomer').append($('<option>', { value: item.CustomerCode, html: item.CustomerName }, '<option/>'));
+                           
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to load Customer");
+                    }
+                });
+            }
+
+
+
+
+            $('#ddlCustomer').change(function () {
+                $('#txtUserId').val("");            
+                var uID = $('#ddlCustomer').val();
+                $('#txtUserId').val(uID);
+
+            });
+
+            var MainGrid = $('#MainGrid').kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "UserID",
+                            fields: {
+                                UserID: { type: "string" },
+                            }
+                        }
+                    },
+                  //  pageSize: 10,
+                    transport: {
+                                    read: {
+                                        url: "/UserCreation/GetUserData",
+                                        type: 'GET'
+                                    }
+                                }
+                }),
+                pageable: {
+                    pageSizes: true, buttonCount: 5
+                },
+                edit: function (e) {
+                    $('input[name = "CustomerCode"]').attr("readonly", true);
+                    $('input[name = "CustomerName"]').attr("readonly", true);
+                    $('input[name = "Address"]').attr("readonly", true);
+                    $('input[name = "UserID"]').attr("readonly", true);
+                    $('input[name = "Password"]').attr("readonly", true);
+                    $('input[name = "OldPassword"]').attr("readonly", true);
+                    $('input[name = "TypeCode"]').attr("readonly", true);
+                    $('input[name = "TypeName"]').attr("readonly", true);
+                    $('input[name = "Status"]').attr("readonly", true);
+
+                },
+
+                scrollable: true,
+                sortable: true,
+                filterable: false,
+                editable: true,
+                height:350,
+                selectable: "row",
+                toolbar: [{ name: "excel", text: "Export" }, { template: "<input type='text' id='txtGtCustomer'  style='float:right' placeholder='Customer/Distributor' class='k-textbox'>" }, { template: "<input type='text' id='txtGtCategoryType'  style='float:right' placeholder='Type Name' class='k-textbox'>" }, { template: "<input type='text' id='txtGtUserId'  style='float:right' placeholder='User Id' class='k-textbox'>" }, ],
+             
+
+                excel: {
+                    fileName: "ExportToExcel.xlsx",
+                    allPages: true,
+                    filterable: true
+                },
+                navigatable: true,
+
+                columnMenu: false,
+                reorderable: false,
+                resizable: false,
+                columns: [
+                     { field: "CustomerCode", title: "Distributor Code" },
+                     { field: "CustomerName", title: "Distributor Name" },
+                     { field: "Address", title: "Address" },
+                     { field: "UserID", title: "User ID" },
+                     { field: "Password", title: "Password", hidden: false, editable: true },
+                     { field: "OldPassword", title: "Old Password", hidden: true },
+                     { field: "TypeCode", title: "Type Code", hidden: true },
+                     { field: "TypeName", title: "Type Name" },
+                    { field: "Status", title: "Status" },             
+                     { command: [{ name: "EditRow", text: "Edit", click: ClickEdit }], title: "Edit" }
+
+
+                ]
+            }).data('kendoGrid');
+
+           
+
+
+            //Produc Name twise Filter table row
+            $("#txtGtUserId").keyup(function () {
+                var val = $(this).val();
+                $("#MainGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [                  
+                         { field: "UserID", operator: "contains", value: val },
+
+                    ]
+                });
+            });
+            //Produc Name twise Filter table row
+            $("#txtGtCustomer").keyup(function () {
+                var val = $(this).val();
+                $("#MainGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                 
+                         { field: "CustomerCode", operator: "contains", value: val },
+                         { field: "CustomerName", operator: "contains", value: val },
+             
+
+                    ]
+                });
+            });
+            //Produc Name twise Filter table row
+            $("#txtGtCategoryType").keyup(function () {
+                var val = $(this).val();
+                $("#MainGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "TypeCode", operator: "contains", value: val },
+                         { field: "TypeName", operator: "contains", value: val },
+           
+
+                    ]
+                });
+            });
+   
+
+            function ClickEdit(e) {
+                debugger;
+                e.preventDefault();
+               // $("#ddlCustomer").empty();
+                var selectRow = MainGrid.dataItem($(e.currentTarget).closest("tr"));
+                $('#TypeCode').val(selectRow.TypeCode).trigger('change');
+                var $option = $("<option selected></option>").val(selectRow.CustomerCode).text(selectRow.CustomerName);
+                $('#ddlCustomer').append($option).trigger('change');
+                $('#txtUserId').val(selectRow.UserID);
+                $('#txtAddress').val(selectRow.Address);
+                $('#OldPassword').val(selectRow.Password);
+                $('#OldPassword').attr('disabled', true);
+                $('#txtUserId').attr('disabled', true);
+                $("#hdnIsInsert").val(false);
+                $('#Status').val(selectRow.Status);
+
+            };
+            $("#PageGrid").on('keyup keypress keydown click dblclick', function (e) {
+                e.preventDefault();
+                $("#ddlCustomer").empty();
+                var selectRow = MainGrid.dataItem($(e.currentTarget).closest("tr"));
+                $('#TypeCode').val(selectRow.TypeCode).trigger('change');
+                var $option = $("<option selected></option>").val(selectRow.CustomerCode).text(selectRow.CustomerName);
+                $('#ddlCustomer').append($option).trigger('change');
+                $('#txtUserId').val(selectRow.UserID);
+                $('#txtAddress').val(selectRow.Address);
+                $('#OldPassword').val(selectRow.Password);
+                $('#OldPassword').attr('disabled', true);
+                $('#txtUserId').attr('disabled', true);
+                $("#hdnIsInsert").val(false);
+
+            });
+            $('#btnConfirmationNo').click(function () {
+                confirmDeleteWindow.close();
+            });
+            $('#btnConfirmationYes').click(function () {
+
+                var UserId = $('#txtUserId').val();
+                $.ajax({
+                    type:'POST',
+                    url: '/UserCreation/DeleteUserById',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ UserId: UserId }),
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+
+                        if (data.status == "Deletesuccess") {
+                            $('#MessageText').html("Data Deleted Successfully.").css({ 'color': 'green', 'font-size': 'small', 'font-weight': 'bold', 'text-align': 'center' });
+                            confirmDeleteWindow.close();
+                            LoadData();
+
+                        }
+
+                    },
+                    error: function () {
+                        $('#MessageText').html("Error .").css({ 'color': 'red', 'font-size': 'small', 'font-weight': 'bold', 'text-align': 'center' });
+                        confirmDeleteWindow.close();
+                        LoadData();
+                        Reset();
+                    }
+                });
+            });
+
+
+
+
+        function LoadData() {
+            var loadData = $('#PageGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        $('#btnDelete').click(function () {
+            var Input = InputValidation('txtUserId') ;
+            if (Input == 0) {
+
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+            else
+            {
+                ValidationMsg();
+            }
+
+        });
+
+        $('#btnReset').click(function () {
+            $('#ddlCustomer').val('').trigger('change');;
+            $('#txtUserId').val('');
+            $('#txtAddress').val('');
+            $('#txtPassword').val('');
+            $('#OldPassword').val('');
+            $('#OldPassword').attr('disabled', true);
+            $('#txtUserId').attr('disabled', false);
+            $$("#MessageText").hide();
+        });
+
+
+ 
+
+
+            $('#btnSave').click(function () {
+                debugger;
+                var Input = InputValidation('TypeCode') + InputValidation('txtUserId') + InputValidation('txtPassword') + InputValidation('ddlCustomer') ;
+                if (Input == 0) {
+                    userModel.TypeCode = $('#TypeCode').val();
+                    userModel.CustomerCode = $('#ddlCustomer').val();
+                    userModel.UserID = $('#txtUserId').val();
+                    userModel.Password = $('#txtPassword').val();
+                    userModel.OldPassword = $('#OldPassword').val();
+                    userModel.Status = $("#Status").val();
+                    if (userModel.Status == "Inactive") {
+                        userModel.Status = "False";
+                    }
+                    else { userModel.Status = "True"; }
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Save", "UserCreation")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ model: userModel, isInsert: $("#hdnIsInsert").val() }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status == "Savesuccess") {
+                                $('#MessageText').html("Data Save Successfully.").css({ 'color': 'green', 'font-size': 'small', 'font-weight': 'bold', 'text-align': 'center' });
+                                $("#hdnIsInsert").val() = false;
+
+                                LoadData();
+                                $("#hdnIsInsert").attr('value', 'false');
+                            }
+                            else if (response.status == "Updatesuccess") {
+                                $("#MessageText").html("Update Successful");
+                                $("#MessageText").css("color", "green");
+
+                                LoadData();
+                            }
+                            else if (response == " ORA-01400") {
+                                $("#MessageText").html("Fill required field.");
+                                $("#MessageText").css("color", "red");
+
+                            }
+                            else if (response == "ORA-00001") {
+                                $("#MessageText").html("User Id Already Exist.");
+                                $("#MessageText").css("color", "red");
+                            }
+                            else {
+                                $("#MessageText").html(response.Message);
+                                $("#MessageText").css("color", "red");
+                            }
+
+                        },
+                        error: function () {
+                            $('#MessageText').html("Error Occured. Contact with vendor.").css({ 'color': 'Red', 'font-size': 'small', 'font-weight': 'bold', 'text-align': 'center' });
+                            LoadData();
+                        }
+                    });
+                }
+                else {
+                     $('#MessageText').html("Please enter your new password or current password.").css({ 'color': 'Red', 'font-size': 'small', 'font-weight': 'bold', 'text-align': 'center' });
+                }
+
+
+        });
+
+
+
+
+            });
+
+
+
+
+        var userModel = { "TypeCode": "", "TypeName": "", "CustomerCode": "", "CustomerName": "", "UserID": "", "Password": "", "OldPassword": "" ,"Status":"","USER_ACT":"","PASS_ACT":""};
+</script>
+
+<div class="box-header with-border">
+    <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8"><div id="MessageText"></div></div>
+    <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+        <div style="text-align:right;">
+            <button id="btnReset" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-refresh"></i> Reset</button>
+            <button id="btnSave" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-save"></i> Save</button>
+            <button id="btnDelete" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-search"></i> Delete</button>       
+        </div>
+    </div>
+</div>
+
+<div class="box-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Type:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><select id="TypeCode" name="TypeCode" class="RequiredField form-control"></select></div>
+    </div>
+    <div class="row">
+        <div class="col-xs-6 col-sm-6 col-md-2 col-lg-2">Distributor Name:</div>
+        <div class="col-xs-6 col-sm-6 col-md-3 col-lg-3"><select id="ddlCustomer" name="ddlCustomer" class="RequiredField form-control"><option> </option></select></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"></div>
+      </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Address:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="text" id="txtAddress" class="RequiredField form-control" name="Address" /></div>
+    </div>
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">User Id:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="text" id="txtUserId" class="RequiredField form-control" name="UserId" /></div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">New Password:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="password" id="txtPassword" class="RequiredField form-control" name="Password" /></div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Current Password:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="password" id="OldPassword" class="RequiredField form-control" name="OldPassword" /></div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2" ">Status:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3">
+            <select id="Status" class="form-control">          
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8"> </div>
+    </div>
+    <div class="row">
+        <div id="MainGrid" class="MainGrid"></div>
+    </div>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+<div id="DeleteConfirmWindow" style="display: none;">
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+</div>
+
+
+

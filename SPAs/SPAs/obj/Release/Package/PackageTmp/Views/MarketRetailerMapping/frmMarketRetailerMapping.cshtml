@@ -1,0 +1,1144 @@
+﻿@model SPAs.Models.MarketRetailerMappingModel
+
+@{
+   
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.formTitle</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/RowAddToGrid.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script type="text/javascript">
+
+
+        var isDeleteGrid = 0;
+        var saveStatus = 0;
+        
+
+        $(document).ready(function () {
+
+            $("#Discount").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#MonthlyAvgSales").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#Contribution").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#CreLimitAmmount").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#CreditLimitDays").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#Distance").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            }); 
+
+            // ListAllSearchWindowGrid
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "MarketCode",
+                        fields: {
+                            MarketName: { editable: false },
+                            MarketCode: { editable: false },
+                            
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListZoneWindowGrid').kendoGrid({
+                dataSource: DS,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                    { field: "MarketName", title: "Market Name", attributes: { "class": "MarketName" }, width: 50 },
+                    { field: "MarketCode", title: "Market Code", attributes: { "class": "MarketCode" }, width: 50 }
+                    ]
+
+
+            }).data('kendoGrid');
+
+            //ListRoutWindowGrid
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var GridDetail = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RouteCode",
+                        fields: {
+                            RouteName: { editable: false },
+                            RouteCode: { editable: false }
+                            
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListRouteWindowGrid').kendoGrid({
+                dataSource: GridDetail,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                    { field: "RouteName", title: "Route Name", attributes: { "class": "RouteName" }, width: 50 },
+                    { field: "RouteCode", title: "Route Code", attributes: { "class": "RouteCode" }, width: 50 }
+                    ]
+
+
+            }).data('kendoGrid');
+
+            //ListRetailerWindowGrid
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DSGrid = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RetailerCode",
+                        fields: {
+                            RetailerName: { editable: false },
+                            RetailerCode: { editable: false },
+                            RetailerType: { editable: false },
+                            RetailerCategory: { editable: false },
+                            Address: { editable: false },
+                            SpecialDiscount: { editable: false },
+                            MonthlyAvgSales: { editable: false },
+                            ContactNo: { editable: false },
+                            Discount: { editable: false },
+                            Status: { editable: false },
+                            CreLimitAmmount: { editable: false },
+                            CreditLimitDays: { editable: false },
+                            BaseExHq: { editable: false },
+                            Distance: { editable: false },
+                            Remarks: { editable: false },
+                            Email : {editable: false}
+
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListRetailerWindowGrid').kendoGrid({
+                dataSource: DSGrid,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                    { field: "RetailerName", title: "Retailer Name", attributes: { "class": "RetailerName" }, width: 80 },
+                    { field: "RetailerCode", title: "Retailer Code", attributes: { "class": "RetailerCode" }, width: 50 }, 
+                    { field: "RetailerType", title: "RetailerType", attributes: { "class": "RetailerType" }, width: 50, hidden: true },
+                    { field: "RetailerCategory", title: "RetailerCategory", attributes: { "class": "RetailerCategory" }, width: 100, hidden: true },
+                    { field: "Address", title: "Address", attributes: { "class": "Address" }, width: 50, hidden: true },
+                    { field: "SpecialDiscount", title: "SpecialDiscount", attributes: { "class": "SpecialDiscount" }, width: 100, hidden: true },
+                    { field: "MonthlyAvgSales", title: "MonthlyAvgSales", attributes: { "class": "MonthlyAvgSales" }, width: 50, hidden: true },
+                    { field: "ContactNo", title: "ContactNo", attributes: { "class": "ContactNo" }, width: 100, hidden: true },
+                    { field: "Discount", title: "Discount", attributes: { "class": "Discount" }, width: 50, hidden: true },
+                    { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 100, hidden: true },
+                    { field: "CreLimitAmmount", title: "CreLimitAmmount", attributes: { "class": "CreLimitAmmount" }, width: 50, hidden: true },
+                    { field: "CreditLimitDays", title: "CreditLimitDays", attributes: { "class": "CreditLimitDays" }, width: 100, hidden: true },
+                    { field: "BaseExHq", title: "BaseExHq", attributes: { "class": "BaseExHq" }, width: 50, hidden: true },
+                    { field: "Distance", title: "Distance", attributes: { "class": "Distance" }, width: 100, hidden: true },
+                    { field: "Email", title: "Email", attributes: { "class": "Email" }, width: 50, hidden: true },
+                    { field: "Remarks", title: "Remarks", attributes: { "class": "Remarks" }, width: 100, hidden: true }
+                ]
+
+
+            }).data('kendoGrid');
+
+
+
+            // ListAllSearchWindowGrid
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "MarketCode",
+                        fields: {
+                            //SLNo: { editable: false },
+                            MarketName: { editable: false },
+                            MarketCode: { editable: false },
+                            RouteCode: { editable: false },
+                            RouteName: { editable: false },
+                            RetailerCode: { editable: false },
+                            RetailerName: { editable: false },
+                            RetailerType: { editable: false },
+                            RetailerCategory: { editable: false },
+                            Address: { editable: false },
+                            SpecialDiscount: { editable: false },
+                            MonthlyAvgSales: { editable: false },
+                            ContactNo: { editable: false },
+                            Discount: { editable: false },
+                            Status: { editable: false },
+                            CreLimitAmmount: { editable: false },
+                            CreditLimitDays: { editable: false },
+                            BaseExHq: { editable: false },
+                            Distance: { editable: false },
+                            Email: { editable: false },
+                            Remarks: { editable: false }
+
+
+                            //CategoryRemarks: { editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 150,
+                columns: [
+                    { field: "MarketName", title: "Market Name", attributes: { "class": "MarketName" }, width: 80},
+                    { field: "MarketCode", title: "Market Code", attributes: { "class": "MarketCode" }, width: 50 },
+                    { field: "RouteCode", title: "RouteCode", attributes: { "class": "RouteCode" }, width: 50, hidden: "true" },
+                    { field: "RouteName", title: "RouteName", attributes: { "class": "RouteName" }, width: 100, hidden: "true" },
+                    { field: "RetailerCode", title: "RetailerCode", attributes: { "class": "RetailerCode" }, width: 50, hidden: "true" },
+                    { field: "RetailerName", title: "RetailerName", attributes: { "class": "RetailerName" }, width: 100, hidden: "true" },
+                    { field: "RetailerType", title: "RetailerType", attributes: { "class": "RetailerType" }, width: 50, hidden: "true" },
+                    { field: "RetailerCategory", title: "RetailerCategory", attributes: { "class": "RetailerCategory" }, width: 100, hidden: "true" },
+                    { field: "Address", title: "Address", attributes: { "class": "Address" }, width: 50, hidden: "true" },
+                    { field: "SpecialDiscount", title: "SpecialDiscount", attributes: { "class": "SpecialDiscount" }, width: 100, hidden: "true" },
+                    { field: "MonthlyAvgSales", title: "MonthlyAvgSales", attributes: { "class": "MonthlyAvgSales" }, width: 50, hidden: "true" },
+                    { field: "ContactNo", title: "ContactNo", attributes: { "class": "ContactNo" }, width: 100, hidden: "true" },
+                    { field: "Discount", title: "Discount", attributes: { "class": "Discount" }, width: 50, hidden: "true" },
+                    { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 100, hidden: "true" },
+                    { field: "CreLimitAmmount", title: "CreLimitAmmount", attributes: { "class": "CreLimitAmmount" }, width: 50, hidden: "true" },
+                    { field: "CreditLimitDays", title: "CreditLimitDays", attributes: { "class": "CreditLimitDays" }, width: 100, hidden: "true" },
+                    { field: "BaseExHq", title: "BaseExHq", attributes: { "class": "BaseExHq" }, width: 50, hidden: "true" },
+                    { field: "Distance", title: "Distance", attributes: { "class": "Distance" }, width: 100, hidden: "true" },
+                    { field: "Email", title: "Email", attributes: { "class": "Email" }, width: 50, hidden: "true" },
+                    { field: "Remarks", title: "Remarks", attributes: { "class": "Remarks" }, width: 100, hidden: "true" }
+                   
+                ]
+
+
+            }).data('kendoGrid');
+
+
+
+            $("#btnSearch").click(function () {
+                $("#txtAllSearch").val('');
+                LoadMasterData("/MarketRetailerMapping/ListMarketAllData", "Market")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+         
+            //  Open List Of Value Popup window by key pressing F9--------------------------------//
+       
+
+            $("#MarketCode").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    ItemList("/MarketRetailerMapping/ListMarketData", "Market", $("#txtItemCode").val());
+                    zoneWindow.open();
+                    zoneWindow.center();
+                }
+            });
+            $("#RouteCode").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    ItemList1("/MarketRetailerMapping/ListRouteData", "Route", $("#txtRouteCode").val());
+                    routeWindow.open();
+                    routeWindow.center();
+                }
+            });
+            $("#RetailerCode").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    ItemList2("/MarketRetailerMapping/ListRetailerData", "Retailer", $("#txtRetailerCode").val());
+                    retailerWindow.open();
+                    retailerWindow.center();
+                }
+            });
+           
+
+
+
+            //Iteam Name wise Filter table row 
+            $("#txtItemCode").keyup(function () {
+                //alert('afd');
+                $("#ListZoneWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListZoneWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#txtRouteCode").keyup(function () {
+                //alert('afd');
+                $("#ListRouteWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListRouteWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#txtRetailerCode").keyup(function () {
+                //alert('afd');
+                $("#ListRetailerWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListRetailerWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            
+  
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, Mode, Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode, "Code": Code },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListZoneWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //zoneWindow.close();
+                            GridEventForSingleRow();
+                            zoneWindow.close();
+                        }
+                    }
+                });
+            }
+
+            //***************************************************************************************************************************************
+            function ItemList1(RequestedURL, Mode, Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode, "Code": Code },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListRouteWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //zoneWindow.close();
+                            GridEventForSelected();
+                            routeWindow.close();
+                        }
+                    }
+                });
+            }
+
+            //***************************************************************************************************************************************
+            function ItemList2(RequestedURL, Mode, Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode, "Code" : Code},
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //zoneWindow.close();
+                            GridEventForSelectedRow();
+                            retailerWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //***************************************************************************************************************************************
+            function ItemList3(RequestedURL, Mode, Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode , "Code" : Code },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelectedSearch();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //******************************************************************************************************************************
+            function LoadMasterData(RequestedURL, Mode , Code) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "Mode": Mode , "Code": Code },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+
+                    }
+                });
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow() {
+                var gridData = $("#ListZoneWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#MarketCode").val(selectedItem.MarketCode);
+                $("#MarketName").val(selectedItem.MarketName);  
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected() {
+                var gridData = $("#ListRouteWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#RouteCode").val(selectedItem.RouteCode);
+                $("#RouteName").val(selectedItem.RouteName);
+
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelectedRow() {
+                var gridData = $("#ListRetailerWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#RetailerCode").val(selectedItem.RetailerCode);
+                $("#RetailerName").val(selectedItem.RetailerName);
+                $("#RetailerType").val(selectedItem.RetailerType);
+                $("#RetailerCategory").val(selectedItem.RetailerCategory);
+                $("#Address").val(selectedItem.Address);
+                //$("#SpecialDiscount").val(selectedItem.SpecialDiscount);
+                if (selectedItem.SpecialDiscount == "Y") {
+                    $('input[name=SpecialDiscount]').filter("[value='Yes']").prop('checked', true);
+                }
+                else {
+                    $('input[name=SpecialDiscount]').filter("[value='No']").prop('checked', true);
+                }
+                $("#MonthlyAvgSales").val(selectedItem.MonthlyAvgSales);
+                $("#ContactNo").val(selectedItem.ContactNo);
+                $("#Contribution").val(selectedItem.Contribution);
+                $("#Discount").val(selectedItem.Discount);
+                //$("#Status").val(selectedItem.Status);
+                if (selectedItem.Status == "A") {
+                    $('input[name=Status]').filter("[value='Active']").prop('checked', true);
+                }
+                else {
+                    $('input[name=Status]').filter("[value='Inactive']").prop('checked', true);
+                }
+                $("#CreLimitAmmount").val(selectedItem.CreLimitAmmount);
+                $("#CreditLimitDays").val(selectedItem.CreditLimitDays);
+                $("#BaseExHq").val(selectedItem.BaseExHq);
+                $("#Distance").val(selectedItem.Distance);
+                $("#Email").val(selectedItem.Email);
+                $("#Remarks").val(selectedItem.Remarks);
+
+            }
+
+            function GridEventForSelectedSearch() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#MarketCode").val(selectedItem.MarketCode);
+                $("#MarketName").val(selectedItem.MarketName);
+                $("#RouteCode").val(selectedItem.RouteCode);
+                $("#RouteName").val(selectedItem.RouteName);
+                $("#RetailerCode").val(selectedItem.RetailerCode);
+                $("#RetailerName").val(selectedItem.RetailerName);
+                $("#RetailerType").val(selectedItem.RetailerType);
+                $("#RetailerCategory").val(selectedItem.RetailerCategory);
+                $("#Address").val(selectedItem.Address);
+                //$("#SpecialDiscount").val(selectedItem.SpecialDiscount);
+                if (selectedItem.SpecialDiscount == "Y") {
+                    $('input[name=SpecialDiscount]').filter("[value='Yes']").prop('checked', true);
+                }
+                else {
+                    $('input[name=SpecialDiscount]').filter("[value='No']").prop('checked', true);
+                }
+                $("#MonthlyAvgSales").val(selectedItem.MonthlyAvgSales);
+                $("#ContactNo").val(selectedItem.ContactNo);
+                $("#Contribution").val(selectedItem.Contribution);
+                $("#Discount").val(selectedItem.Discount);
+                //$("#Status").val(selectedItem.Status);
+                if (selectedItem.Status == "A") {
+                    $('input[name=Status]').filter("[value='Active']").prop('checked', true);
+                }
+                else {
+                    $('input[name=Status]').filter("[value='Inactive']").prop('checked', true);
+                }
+                $("#BaseExHq").val(selectedItem.BaseExHq);
+                $("#CreLimitAmmount").val(selectedItem.CreLimitAmmount);
+                $("#CreditLimitDays").val(selectedItem.CreditLimitDays);
+                $("#Distance").val(selectedItem.Distance);
+                $("#Email").val(selectedItem.Email);
+                $("#Remarks").val(selectedItem.Remarks);
+
+
+            }
+        
+            //Handling Yes button click for grid row Selection
+            $('#btnListZoneWindowOK').click(function () { 
+                GridEventForSingleRow();
+                    zoneWindow.close();
+            });
+
+
+            $('#btnListRouteWindowOK').click(function () {
+                GridEventForSelected();
+                routeWindow.close();
+            });
+
+
+            $('#btnListRetailerWindowOK').click(function () {
+                GridEventForSelectedRow();
+                retailerWindow.close();
+            });
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                GridEventForSelectedSearch();
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListZoneWindowCancel').click(function () {
+                zoneWindow.close();
+            });
+
+
+            $('#btnListRouteWindowCancel').click(function () {
+                routeWindow.close();
+            });
+                    
+            $('#btnListRetailerWindowCancel').click(function () {
+                retailerWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Market Popup)
+            $("#ListZoneWindow").dblclick(function () {
+                //ItemList("/MarketRetailerMapping/ListMarketData", "Market", $("#txtItemCode").val());
+                GridEventForSingleRow();
+                    zoneWindow.close();
+
+            });
+
+            $("#ListRouteWindow").dblclick(function () {
+                //ItemList1("/MarketRetailerMapping/ListRouteData", "Route", $("#txtRouteCode").val());
+                GridEventForSelected();
+                routeWindow.close();
+
+            });
+
+            $("#ListRetailerWindow").dblclick(function () {
+                ItemList2("/MarketRetailerMapping/ListRetailerData", "Retailer", $("#txtRetailerCode").val());
+                GridEventForSelectedRow();
+                retailerWindow.close();
+
+            });
+
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                
+                //ItemList3("/MarketRetailerMapping/ListMarketAllData", "Market", $("#txtAllSearch").val());
+                GridEventForSelectedSearch()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For  Data grid
+            $("#ListZoneWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    $("#txtItemCode").val();
+                    ItemList("/MarketRetailerMapping/ListMarketData", "Market");
+                        GridEventForSingleRow("Market");
+                        zoneWindow.close();
+                    
+                   
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    zoneWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            $("#ListRouteWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                        GridEventForSelected("Route");
+                        routeWindow.close();
+                    
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    routeWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            $("#ListRetailerWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    GridEventForSelectedRow("Retailer");
+                    retailerWindow.close();
+
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    retailerWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList3("/MarketRetailerMapping/ListMarketAllData", "Market", $("#txtAllSearch").val());
+                    GridEventForSelectedSearch("Market")
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            $("#btnAllSearchByItem").click(function () {
+                ItemList3("/MarketRetailerMapping/ListMarketAllData", "Market", $("#txtAllSearch").val());
+                GridEventForSelectedSearch();
+                allSearchWindow.close();
+              
+            });
+
+            $("#btnItemMarketSearch").click(function () {
+                ItemList("/MarketRetailerMapping/ListMarketData", "Market", $("#txtItemCode").val());
+                GridEventForSingleRow();
+                zoneWindow.close();
+            });
+
+            $("#btnItemRouteSearch").click(function () {
+                ItemList1("/MarketRetailerMapping/ListRouteData", "Route", $("#txtRouteCode").val());
+                GridEventForSelected();
+                routeWindow.close();
+            });
+
+
+            $("#btnItemRetailerSearch").click(function () {
+                ItemList2("/MarketRetailerMapping/ListRetailerData", "Retailer", $("#txtRetailerCode").val());
+                GridEventForSelectedRow();
+                retailerWindow.close();
+            });
+
+
+
+            var zoneWindow = $('#ListZoneWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+            var routeWindow = $('#ListRouteWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var retailerWindow = $('#ListRetailerWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+        });  //****** end document .ready*****//
+        //*******************************************************************************************
+        //*******************************************************************************************
+
+        //var details = { "SLNo": "", "RetailerCode": "", "RetailerName": "", "Status": "" };
+        var marketRetailerModel = { "MarketCode": "", "MarketName": "", "RouteCode": "", "RouteName": "", "RetailerCode": "", "RetailerName": "", "RetailerType": "", "RetailerCategory": "", "Address": "", "SpecialDiscount": "", "MonthlyAvgSales": "", "ContactNo": "", "Contribution": "", "Discount": "", "BaseExHq": "", "Status": "", "CreLimitAmmount": "", "CreditLimitDays": "", "BaseExHq": "", "Distance": "", "Email": "", "Remarks": "" };
+
+
+
+        //Reset Function
+        function Reset() {
+            ClearOperationMessageTextBoxRedColor();
+            //$('#RETAILER_CODE').attr('disabled', false);
+            //$("#hdnIsInsert").val(true);
+            $('#MarketCode').val('');
+            $('#MarketName').val('');
+            $('#RouteCode').val('');
+            $('#RouteName').val('');
+            $('#RetailerCode').val('');
+            $('#RetailerName').val('');
+
+            $('#RetailerType').val('');
+            $('#RetailerCategory').val('');
+            $('#Address').val('');
+            $('#CreLimitAmmount').val('');
+            $('#MonthlyAvgSales').val('');
+            $('#ContactNo').val('');
+            $('#Contribution').val('');
+            $('#Discount').val('');
+            $('#BaseExHq').val('');
+            $('#Status').val('');
+            $('input[name=SpecialDiscount]').filter("[value='Yes']").prop('checked', true);
+            $('#CreditLimitDays').val('');
+            $('#Distance').val('');
+            $('#Remarks').val('');
+            $('#Email').val('');
+            $('#REMARKS').val('');
+            $('input[name=Status]').filter("[value='Active']").prop('checked', true);
+
+            $('#txtFromCode').val('');
+            $('#txtToCode').val('');
+            PageDetailGridReload();
+        }
+
+        var saveStatus = 0;
+        function Save() {
+            var saveStatus = 0;
+            InputRequired('RouteCode'); 
+            InputRequired('MarketCode');
+            InputRequired('RetailerCode');
+            //CheckRequiredTextBoxMaxLength('RouteCode', 20);
+            //CheckRequiredTextBoxMaxLength('MarketCode', 20);
+            //CheckRequiredTextBoxMaxLength('RetailerCode', 20);
+            //CheckRequiredTextBoxMaxLength('RetailerName', 50);
+            var marketCode = $("#MarketCode").val();
+            if (saveStatus == 0) {
+                marketRetailerModel.MarketCode = $("#MarketCode").val();
+                marketRetailerModel.MarketName = $("#MarketName").val();
+                marketRetailerModel.RouteCode = $("#RouteCode").val();
+                marketRetailerModel.RouteName = $("#RouteName").val();
+                marketRetailerModel.RetailerCode = $("#RetailerCode").val();
+                marketRetailerModel.RetailerName = $("#RetailerName").val();
+                marketRetailerModel.RetailerType = $("#RetailerType").val();
+                marketRetailerModel.RetailerCategory = $("#RetailerCategory").val();
+                marketRetailerModel.Address = $("#Address").val();
+                //marketRetailerModel.SpecialDiscount = "Yes";
+                marketRetailerModel.SpecialDiscount = $('input[name=SpecialDiscount]:checked').val();
+                marketRetailerModel.MonthlyAvgSales = $("#MonthlyAvgSales").val();
+                marketRetailerModel.Contribution = $("#Contribution").val();
+                marketRetailerModel.Discount = $("#Discount").val();
+                marketRetailerModel.BaseExHq = $("#BaseExHq").val();
+                marketRetailerModel.Status = $('input[name=Status]:checked').val();
+                marketRetailerModel.CreLimitAmmount = $("#CreLimitAmmount").val();
+                marketRetailerModel.CreditLimitDays = $("#CreditLimitDays").val();
+                marketRetailerModel.BaseExHq = $("#BaseExHq").val();
+                marketRetailerModel.Distance = $("#Distance").val();
+                marketRetailerModel.Remarks = $("#Remarks").val();
+                marketRetailerModel.Email = $("#Email").val();
+               
+                
+                $.ajax({
+                    url: '/MarketRetailerMapping/Save',
+                    data: JSON.stringify({ model: marketRetailerModel, isInsert: $("#hdnIsInsert").val() }),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            OperationMsg();
+                            $('#tblProductPrice tbody tr').remove();
+                            //Reset();
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            OperationMsg();
+                            $('#tblProductPrice tbody tr').remove();
+                            //Reset();
+                        }
+                        else if (response == " ORA-01400") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Entered Product Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").html(response.Message);
+                            $("#MessageText").css("color", "red");
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                        $('#tblProductPrice tbody tr').remove();
+                    }
+                   
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+
+    </script>
+
+</head>
+
+<body id="FormBody">
+
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.formTitle</div>
+
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSave" class="Button" value="Save" onclick="Save()" />
+                @*<input type="button" id="btnSearch" class="Button" value="Search" />*@
+            </div>
+        </fieldset>
+    </div>
+
+        @using (Html.BeginForm())
+        {
+            <div style="width: 70%; height: 100%; margin-left: 100px; ">
+
+
+                <fieldset style="width:670px">
+                    @Html.Hidden("hdnIsInsert", true)
+                    <legend></legend>
+                    <div id="FormBodyLeft">
+                        <table id="FormBodyLeftTable">
+                            <tr>
+                                <td class="tdLabel">Market Code :<label class="RequiredSymbol">*</label></td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="MarketCode" class="RequiredTextBox SetFocus" name="MarketCode" style="width: 70%;" placeholder="Press (F9)" tabindex="1" />
+                                </td>
+                                <td class="tdLabel">Market Name :</td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="MarketName" readonly="true" class="ReadOnlyTextbox" name="MarketName" style="width:100%" tabindex="2" />
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="tdLabel" style="width:100px">Route Code :<label class="RequiredSymbol">*</label></td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="RouteCode" class="RequiredTextBox" name="RouteCode" style="width: 70%;" placeholder="Press (F9)" tabindex="3" />
+                                </td>
+                                <td class="tdLabel">Route Name :</td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="RouteName" readonly="true" class="ReadOnlyTextbox" name="RouteName" style="width: 100%" tabindex="4">
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </fieldset>
+            </div>
+        }
+        <div style="width: 80%; height: 100%; margin-left: 65px; ">
+            <fieldset>
+                <legend></legend>
+                <div id="FormBodyLeft">
+                    <table id="FormBodyLeftTable">
+                        <tr>
+                            <td class="tdLabel">Retailer Code :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="RetailerCode" class="RequiredTextBox" name="RetailerCode" style="width:70%;" placeholder="Press (F9)" tabindex="5" />
+                            </td>
+
+                            <td class="tdLabel">RetailerType :</td>
+                            <td>
+                                <select id="RetailerType" class="control-label-col-md-2" style="width: 70%; border: 1px solid gray">
+                                    @*<option value="">-- Select --</option>*@
+                                    <option value="R">R</option>
+                                    <option value="W">W</option>
+                                </select>
+                            </td>
+
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Retailer Name :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="RetailerName" class="RequiredTextBox" name="RetailerName" style="width:70%;" tabindex="7" />
+                            </td>
+                            <td class="tdLabel" style="width:130px;">Retailer Category :</td>
+                            <td>
+                                <select id="RetailerCategory" class="control-label-col-md-2" style="width: 70%; border: 1px solid gray">
+                                    @*<option value="">-- Select --</option>*@
+                                    <option value="P">P</option>
+                                    <option value="O">O</option>
+                                    <option value="C">C</option>
+                                    <option value="G">G</option>
+                                    <option value="T">T</option>
+                                </select>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Address :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Address" class="RequiredTextBox" name="Address" style="width:70%;" tabindex="9" />
+                            </td>
+                            <td class="tdLabel">Special Discount :</td>
+                            <td>
+                                <fieldset style="width:130px; margin-right:40px;">
+                                    <input type="radio" id="rdbYes" name="SpecialDiscount" value="Yes" style="float: left;" tabindex="3" checked="checked" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Yes</label>
+                                    <input type="radio" id="rdbNo" name="SpecialDiscount" value="No" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">No</label>
+                                </fieldset>
+                                @*<input type="radio" value="Yes" id="SpecialDiscount" class="RequiredTextBox" name="SpecialDiscount" style="width:70%;" tabindex="10" checked />Yes*@
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Contact No :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="ContactNo" class="RequiredTextBox" name="ContactNo" style="width:70%;" tabindex="11" />
+                            </td>
+                            <td class="tdLabel">Monthly Avg.Sales :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="MonthlyAvgSales" class="RequiredTextBox" name="MonthlyAvgSales" style="width:70%;" tabindex="12" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Email :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Email" class="RequiredTextBox" name="Email" style="width:70%;" tabindex="13" />
+                            </td>
+                            <td class="tdLabel">Contribution :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Contribution" class="RequiredTextBox" name="Contribution" style="width:70%;" tabindex="14" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Status :</td>
+                            <td>
+                                <fieldset style="width:140px; margin-right:50px;">
+                                    <input type="radio" id="rdbActive" name="Status" value="Active" style="float: left;" tabindex="3" checked="checked" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Active</label>
+                                    <input type="radio" id="rdbInactive" name="Status" value="Inactive" style="float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Inactive</label>
+                                </fieldset>
+                            </td>
+                            <td class="tdLabel">Discount :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Discount" class="RequiredTextBox" name="Discount" style="width:70%;" tabindex="16" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Base/Ex HQ/Station :</td>
+                            <td>
+                                <select id="BaseExHq" class="control-label-col-md-2" style="width: 70%; border: 1px solid gray">
+                                    <option value="B">Base</option>
+                                    <option value="EH">Ex HQ</option>
+                                    <option value="OS">Station</option>
+                                </select>
+                            </td>
+                            <td class="tdLabel">Cre.Limit Amount :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="CreLimitAmmount" class="RequiredTextBox" name="CreLimitAmmount" style="width:70%;" tabindex="18" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Distance(KM) :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Distance" class="RequiredTextBox" name="Distance" style="width:70%;" tabindex="19" />
+                            </td>
+                            <td class="tdLabel">Credit Limit Days :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="CreditLimitDays" class="RequiredTextBox" name="CreditLimitDays" style="width:70%;" tabindex="20" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Remarks :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Remarks" class="RequiredTextBox" name="Remarks" style="width:70%;" tabindex="21" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </fieldset>
+        </div>
+
+
+
+
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListZoneWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtItemCode" placeholder="Searching by Market Name" style="width: 250px;" /><input type="button" id="btnItemMarketSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListZoneWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListZoneWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListZoneWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="ListRouteWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtRouteCode" placeholder="Searching by Route Name" style="width: 250px;" /><input type="button" id="btnItemRouteSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListRouteWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListRouteWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListRouteWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="ListRetailerWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtRetailerCode" placeholder="Searching by Retailer Name" style="width: 250px;" /><input type="button" id="btnItemRetailerSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListRetailerWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListRetailerWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListRetailerWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by Market Name" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+</body>
+</html>
+
+

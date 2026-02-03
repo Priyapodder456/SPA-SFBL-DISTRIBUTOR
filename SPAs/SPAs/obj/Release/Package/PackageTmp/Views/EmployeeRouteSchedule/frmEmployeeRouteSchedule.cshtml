@@ -1,0 +1,1622 @@
+﻿@{
+
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+<script type="text/javascript">
+    $(document).ready(function () {
+
+        //$.ajaxSetup({
+        //    beforeSend: function () {
+        //        $("#divLoading").show();
+        //    },
+        //    complete: function () {
+        //        $("#divLoading").hide();
+        //    }
+        //});
+
+        var Val = $("#TypeCode").val();
+        $('#btnDelete').hide();
+        $("#btnAdmin").css({ visibility: 'hidden' });
+        
+        if (Val==="UA")
+        {     
+            $('#btnDelete').show();      
+            $("#btnAdmin").css({ visibility: 'visible' });
+        }
+       
+        $('#btnReset').click(function () {
+            $(".btnSubDetail").show();
+            $('#MainGrid').data('kendoGrid').dataSource.filter([]);
+            $('#MainGrid').data('kendoGrid').dataSource.data([]);
+            ResetData();
+
+            $('#DistributorCode').attr('disabled', false);
+            $('#DistributorName').attr('disabled', false);
+
+            $('#EmployeeCode').attr('disabled', false);
+            $('#EmployeeName').attr('disabled', false);
+            $('#MarketCode').attr('disabled', false);
+            $('#MarketName').attr('disabled', false);
+        
+        });
+
+        $('#btnSave').click(function () {
+          
+        
+            GridValidation();
+            var master = {};
+            var Input = InputValidation('EmployeeCode') + InputValidation('DistributorCode') + InputValidation('MarketCode') + InputValidation('RouteCode') + InputValidation('DayName');
+       
+            if (Input == 0 && gridInput == 0) {
+
+                master.EmployeeCode = $("#EmployeeCode").val();
+                master.DistributorCode = $("#DistributorCode").val();
+                master.MarketCode = $("#MarketCode").val();
+                master.RouteCode = $("#RouteCode").val();
+                master.DayName = $("#DayName").val();
+                master.OrderStatus = $("#OrderStatus").val();
+
+
+
+                var detailDataSource = $('#MainGrid').data("kendoGrid").dataSource;
+                var detailData = detailDataSource.data();
+                master.DetailList = [];
+                if (detailData.length > 0) {
+                    for (var i = 0; i < detailData.length; i++) {                    
+
+                        var detail = {};                 
+                        detail.BrandCode = detailData[i].BrandCode;
+                        detail.BrandName = detailData[i].BrandName;
+                        detail.CategoryCode = detailData[i].CategoryCode;
+                        detail.CategoryName = detailData[i].CategoryName;                      
+                        detail.Status = detailData[i].Status;                     
+
+
+                        master.DetailList.push(detail);
+                        detail = {};
+                    }
+                }
+
+                $.ajax({
+                    url: '/EmployeeRouteSchedule/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (data) {
+                        if (data.Status == "Yes") {
+                            OperationMsg();
+                        }                     
+
+                        else {
+                            ErrorFrmServerMsg(data.Status);
+                            toastr.warning($("#MessageText").html());
+                        }
+
+                    },
+                    error: function (xhr, status, error) {
+                        ErrorFrmClientMsg();
+                        toastr.warning($("#MessageText").html());
+                        alert(xhr.responseText);
+
+                    },
+                    // complete: function () { CompletedMsg(); },
+                }); //End of ajax call
+
+            }
+
+            else {
+                ValidationMsg();
+                toastr.warning($("#MessageText").html());
+            }
+
+
+        });
+        //********************************************** TM POP UP Window ****************************************************
+
+
+        $("#EmployeeName").on('keyup keypress keydown dblclick', function (e) {
+
+            var DistributorCode = $("#DistributorCode").val();
+            var Input = InputValidation('DistributorCode');
+           
+            EmployeePopupWindow.center();
+            EmployeePopupWindow.open();
+
+            if (Input == 0) {              
+           
+            $.ajax({
+                type: "POST",
+                url: '/EmployeeRouteSchedule/GetEmployee',
+                data: JSON.stringify({ DistributorCode: DistributorCode }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    if (data != "") {
+                        $('#EmployeePopupWindowGrid').data('kendoGrid').dataSource.data(data);
+
+                    }
+                    else {
+                
+                        EmployeePopupWindow.close();
+                        AcknowledgeMsg();
+                        toastr.warning($("#MessageText").html());
+                    }
+
+                },
+                error: function () {
+                    alert('Error occured!');
+                },
+                //complete: function () { },
+            });
+            }
+            else {
+
+                ValidationMsg();
+                toastr.warning("Select Detail Grid Row");
+            }
+        });
+
+        var EmployeePopupWindow = $("#EmployeePopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+        //Initializing Main page details Kendo Grid Colums
+        var EmployeePopupWindowGrid = $('#EmployeePopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "EmployeeCode",
+                        fields: {
+                            EmployeeCode: { type: "string" },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+
+            scrollable: true,
+            sortable: true,
+            filterable: false,
+            editable: false,
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtEmployee'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "EmployeeCode", title: "Employee Code" },
+                 { field: "EmployeeName", title: "Employee Name" },
+                 { field: "MarketCode", title: "Market Code" },
+                 { field: "MarketName", title: "Market Name" },
+           
+            ]
+
+        }).data('kendoGrid');
+
+
+        $('#EmployeePopupWindowGrid').dblclick(function () {
+            var gridData = $("#EmployeePopupWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select()));
+            $("#EmployeeCode").val(selectedItem.EmployeeCode);
+            $("#EmployeeName").val(selectedItem.EmployeeName);
+            $("#MarketCode").val(selectedItem.MarketCode);
+            $("#MarketName").val(selectedItem.MarketName);
+            EmployeePopupWindow.close();
+
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtEmployee").keyup(function () {
+            var val = $(this).val();
+            $("#EmployeePopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "EmployeeCode", operator: "contains", value: val },
+                    { field: "EmployeeName", operator: "contains", value: val },
+               
+                ]
+            });
+        });
+
+
+
+        //********************************************** MPO POP UP Window ****************************************************
+
+        //Function For Batch List Information Window
+        var DistributorPopupWindow = $("#DistributorPopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+
+        //Open PopUp by pressing F9 key
+
+        $("#DistributorName,#DistributorCode").on('keyup keypress keydown dblclick', function (e) {           
+
+            DistributorPopupWindow.center();
+            DistributorPopupWindow.open();
+            
+                $.ajax({
+                    type: "POST",
+                    url: '/EmployeeRouteSchedule/GetDistributor',
+                    data: {},
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data != "") {
+                            $('#DistributorPopupWindowGrid').data('kendoGrid').dataSource.data(data);
+
+                        }
+                        else {
+                            DistributorPopupWindow.close();
+                            AcknowledgeMsg();
+                            toastr.warning($("#MessageText").html());
+                        }
+
+                    },
+                    error: function () {
+                        alert('Error occured!');
+                    },
+                    //complete: function () { },
+                });
+           
+        });
+
+        var DistributorPopupWindowGrid = $('#DistributorPopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "DistributorCode",
+                        fields: {
+                            DistributorCode: { type: "string", editable: true },
+
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            scrollable: false,
+            sortable: false,
+            filterable: false,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtDistributor'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+
+
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                { field: "DistributorName", title: "Distributor Name" },
+                 { field: "DistributorCode", title: "Distributor Code" },
+               
+
+            ]
+
+        }).data('kendoGrid');
+
+
+        $('#DistributorPopupWindowGrid').dblclick(function () {
+            var gridData = $("#DistributorPopupWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select()));
+            $("#DistributorCode").val(selectedItem.DistributorCode);
+            $("#DistributorName").val(selectedItem.DistributorName);        
+
+            DistributorPopupWindow.close();
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtDistributor").keyup(function () {
+            var val = $(this).val();
+            $("#DistributorPopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "DistributorCode", operator: "contains", value: val },
+                    { field: "DistributorName", operator: "contains", value: val },
+                  
+                ]
+            });
+        });
+
+
+
+        //$("#MarketName,#MarketCode").on('keyup keypress keydown dblclick', function (e) {
+         
+        //    var DistributorCode = $("#DistributorCode").val();
+        //    var Input = InputValidation('DistributorCode');
+
+        //    MarketPopupWindow.center();
+        //    MarketPopupWindow.open();        
+        //    if (Input == 0) {
+        //        $.ajax({
+        //            type: "POST",
+        //            url: '/EmployeeRouteSchedule/GetMarket',
+        //            data: JSON.stringify({ DistributorCode: DistributorCode }),
+        //            contentType: "application/json; charset=utf-8",
+        //            dataType: "json",
+        //            success: function (data) {
+        //                if (data.length>0) {
+        //                    $('#MarketPopupWindowGrid').data('kendoGrid').dataSource.data(data);
+
+        //                }
+        //                else {
+        //                    MarketPopupWindow.close();
+        //                    AcknowledgeMsg();
+        //                    toastr.warning($("#MessageText").html());
+        //                }
+
+        //            },
+        //            error: function () {
+        //                alert('Error occured!');
+        //            },
+        //            //complete: function () { },
+        //        });
+        //    }
+        //    else {
+        //        ValidationMsg();
+        //        toastr.warning($("#MessageText").html());
+        //    }
+
+        //});
+
+        //var MarketPopupWindow = $("#MarketPopupWindow").kendoWindow({
+        //    //width: "60%",
+        //    //height: "50%",
+        //    draggable: true,
+        //    modal: true,
+        //    resizable: true,
+        //    title: "LOV."
+        //}).data("kendoWindow");
+
+
+        ////Initializing Main page details Kendo Grid Colums
+        //var MarketPopupWindowGrid = $('#MarketPopupWindowGrid').kendoGrid({
+        //    dataSource: new kendo.data.DataSource({
+        //        batch: true,
+        //        schema: {
+        //            model: {
+        //                id: "MarketCode",
+        //                fields: {
+        //                    MarketCode: { type: "string", editable: true },
+        //                }
+        //            }
+        //        },
+        //        pageSize: 10,
+        //    }),
+        //    pageable: {
+        //        //refresh: true,
+        //        pageSizes: true, buttonCount: 5
+        //    },
+        //    dataBound: function (e) {
+        //        AutoFitColumn(this.element[0].id);
+        //    },
+        //    scrollable: false,
+        //    sortable: false,
+        //    filterable: false,
+        //    editable: false,
+        //    selectable: "row",
+        //    //selectable: "multiple",
+        //    toolbar: [{ template: "<input type='text' id='txtMarket'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+        //    navigatable: true,
+
+
+        //    columnMenu: false,
+        //    reorderable: false,
+        //    resizable: false,
+        //    resize: function (e) {
+        //        this.table.height(this.element.height() + this.table.height() - 1);
+        //    },
+        //    columns: [                 
+        //         { field: "MarketName", title: "Market Name" },
+        //         { field: "MarketCode", title: "Market Code" },           
+        //    ]
+
+        //}).data('kendoGrid');
+
+
+
+
+        //$('#MarketPopupWindowGrid').dblclick(function () {
+        //    var gridData = $("#MarketPopupWindowGrid").data("kendoGrid");
+        //    var selectedItem = (gridData.dataItem(gridData.select()));
+
+
+        //    $.ajax({
+        //        type: "POST",
+        //        url: "/EmployeeRouteSchedule/GetMarketStatus",
+        //        data: JSON.stringify({EmployeeCode: $("#EmployeeCode").val() , MarketCode: selectedItem.MarketCode}),
+        //        contentType: "application/json; charset=utf-8",
+        //        dataType: "json",
+        //        success: function (data) {
+        //            if (data.length > 0) {
+                  
+        //                if (data == "1")
+        //                {
+        //                    $("#MarketCode").val(selectedItem.MarketCode);
+        //                    $("#MarketName").val(selectedItem.MarketName);
+        //                }
+        //                else
+        //                {
+        //                    alert("Entry Can Not Be Possible ,Already Market Assign another employee/SR");
+        //                    $("#MarketCode").val('');
+        //                    $("#MarketName").val('');
+        //                }                      
+                  
+
+        //            }
+        //            else {
+        //                $("#MarketCode").val(selectedItem.MarketCode);
+        //                $("#MarketName").val(selectedItem.MarketName);
+
+                       
+                     
+        //            }
+        //        }
+        //    });
+
+              
+        //    MarketPopupWindow.close();
+        //});
+
+        //Produc Name twise Filter table row
+        //$("#txtMarket").keyup(function () {
+        //    var val = $(this).val();
+        //    $("#MarketPopupWindowGrid").data("kendoGrid").dataSource.filter({
+        //        logic: "or",
+        //        filters: [
+        //            { field: "MarketCode", operator: "contains", value: val },
+        //            { field: "MarketName", operator: "contains", value: val },
+                   
+        //        ]
+        //    });
+        //});
+
+
+        $("#RouteName,#RouteCode").on('keyup keypress keydown dblclick', function (e) {
+     
+            var Input = InputValidation('MarketCode');
+            RoutePopupWindow.center();
+            RoutePopupWindow.open();
+
+            var MarketCode = $("#MarketCode").val();
+            if (Input == 0) {
+                $.ajax({
+                    type: "POST",
+                    url: "/EmployeeRouteSchedule/GetRoute",
+                    data: JSON.stringify({ MarketCode: MarketCode }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#RoutePopupWindowGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            RoutePopupWindow.close();
+                            AcknowledgeMsg();
+                            toastr.info($("#MessageText").html());
+                        }
+                    }
+                });
+            }
+            else {
+                ValidationMsg();
+                toastr.warning($("#MessageText").html());
+            }
+        });
+        var RoutePopupWindow = $("#RoutePopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var RoutePopupWindowGrid = $('#RoutePopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RouteCode",
+                        fields: {
+                            RouteCode: { type: "string", editable: true },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            scrollable: false,
+            sortable: false,
+            filterable: false,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtRoute'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "RouteName", title: "Route Name" },
+                 { field: "RouteCode", title: "Route Code" },
+            ]
+
+        }).data('kendoGrid');
+
+        $('#RoutePopupWindowGrid').dblclick(function () {
+
+
+            var gridData = $("#RoutePopupWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select()));
+            $("#RouteCode").val(selectedItem.RouteCode);
+            $("#RouteName").val(selectedItem.RouteName);
+            RoutePopupWindow.close();
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtRoute").keyup(function () {
+            var val = $(this).val();
+            $("#RoutePopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "RouteCode", operator: "contains", value: val },
+                    { field: "RouteName", operator: "contains", value: val },
+                ]
+            });
+        });
+
+        var BrandPopupWindow = $("#BrandPopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var BrandPopupWindowGrid = $('#BrandPopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "BrandCode",
+                        fields: {
+                           BrandCode: { type: "string", editable: true },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            scrollable: false,
+            sortable: false,
+            filterable: false,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtBrand'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "BrandName", title: "Brand Name" },
+                 { field: "BrandCode", title: "Brand Code" },
+            ]
+
+        }).data('kendoGrid');
+        //Produc Name twise Filter table row
+        $("#txtBrand").keyup(function () {
+            var val = $(this).val();
+            $("#BrandPopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "BrandName", operator: "contains", value: val },
+                    { field: "BrandCode", operator: "contains", value: val },
+
+                ]
+            });
+        });
+        function GetBrandList() {
+
+            BrandPopupWindow.center();
+            BrandPopupWindow.open();
+
+            var Input = InputValidation('EmployeeCode');
+            var EmployeeCode = $("#EmployeeCode").val();
+            if (Input == 0) {
+                $.ajax({
+                    type: "POST",
+                    url: "/EmployeeRouteSchedule/GetBrand",
+                    data: JSON.stringify({ EmployeeCode: EmployeeCode }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#BrandPopupWindowGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            BrandPopupWindow.close();
+                            AcknowledgeMsg();
+                            toastr.info($("#MessageText").html());
+                        }
+                    }
+                });
+            }
+            else {
+                ValidationMsg();
+                toastr.warning($("#MessageText").html());
+            }
+        }
+
+
+        $('#BrandPopupWindowGrid').dblclick(function () {
+
+
+            var isTrue = 1;
+            var grid = $(this).data('kendoGrid');
+            var selectedItem = grid.dataItem(grid.select());
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            var addData = dataSource.data();
+
+
+            if (isTrue == 1) {
+                var gridCiItem = $("#MainGrid").data("kendoGrid");
+                var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                selectedCiigItem.set("BrandCode", selectedItem.BrandCode);
+                selectedCiigItem.set("BrandName", selectedItem.BrandName);
+            }
+
+            BrandPopupWindow.close();
+        });
+
+        var CategoryPopupWindow = $("#CategoryPopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var CategoryPopupWindowGrid = $('#CategoryPopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "CategoryCode",
+                        fields: {
+                            CategoryCode: { type: "string", editable: true },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            scrollable: false,
+            sortable: false,
+            filterable: false,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtCategory'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "CategoryName", title: "Category Name" },
+                 { field: "CategoryCode", title: "Category Code" },
+            ]
+
+        }).data('kendoGrid');
+        $("#txtCategory").keyup(function () {
+            var val = $(this).val();
+            $("#BrandPopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "CategoryName", operator: "contains", value: val },
+                    { field: "CategoryCode", operator: "contains", value: val },
+
+                ]
+            });
+        });
+        function GetCategoryList() {
+
+            var gridData = $("#MainGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select()));
+         
+
+            CategoryPopupWindow.center();
+            CategoryPopupWindow.open();
+            var Input = InputValidation('EmployeeCode');
+            var EmployeeCode = $("#EmployeeCode").val();
+            if (Input == 0) {
+                $.ajax({
+                    type: "POST",
+                    url: "/EmployeeRouteSchedule/GetCategory",
+                    data: JSON.stringify({ EmployeeCode: EmployeeCode, BrandCode: selectedItem.BrandCode }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#CategoryPopupWindowGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            CategoryPopupWindow.close();
+                            AcknowledgeMsg();
+                            toastr.info($("#MessageText").html());
+                        }
+                    }
+                });
+            }
+            else {
+                ValidationMsg();
+                toastr.warning($("#MessageText").html());
+            }
+        }
+
+
+        $('#CategoryPopupWindowGrid').dblclick(function () {
+            var isTrue = 1;
+            var gridData = $(this).data('kendoGrid');
+     
+            var selectedItem = gridData.dataItem(gridData.select());
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.hasChanges) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if (data[i].CategoryCode == selectedItem.CategoryCode) {
+                        isTrue = 1;
+                        WarningMsg();
+                    }
+                }
+            }
+            if (isTrue == 1) {
+                var gridCiItem = $("#MainGrid").data("kendoGrid");
+                var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                selectedCiigItem.set("CategoryCode", selectedItem.CategoryCode);
+                selectedCiigItem.set("CategoryName", selectedItem.CategoryName);
+            }
+
+            CategoryPopupWindow.close();
+        });
+
+
+
+
+
+
+        $('#btnView').click(function () {
+          //  $(".btnSubDetail").hide();
+            ResetData();
+            $('#MainGrid').data('kendoGrid').dataSource.filter([]);
+            $('#MainGrid').data('kendoGrid').dataSource.data([]);
+
+
+            PopupWindow.center();
+            PopupWindow.open();
+
+            $.ajax({
+                url: '/EmployeeRouteSchedule/GetPopupView',
+                method: 'GET',
+                data: 'json',
+                success: function (data) {
+                    if (data != "") {
+                        $('#PopupWindowGrid').data('kendoGrid').dataSource.data(data);
+                    }
+                    else {
+                        $("#divLoading").hide();
+                        PopupWindow.close();
+                        AcknowledgeMsg();
+                        toastr.warning($("#MessageText").html());
+                    }
+
+                },
+                error: function () {
+                    alert('Error occured!');
+                },
+                //complete: function () { },
+            });
+
+        });
+
+
+        var PopupWindow = $("#PopupWindow").kendoWindow({
+            //width: "60%",
+            //height: "50%",
+            draggable: true,
+            modal: true,
+            resizable: true,
+            title: "LOV."
+        }).data("kendoWindow");
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var PopupGrid = $('#PopupWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "EmployeeCode",
+                        fields: {
+                            EmployeeCode: { type: "string" },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            scrollable: false,
+            sortable: false,
+            filterable: false,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [ { template: "<input type='text' id='txtInputRoute'  style='float:right' placeholder='Route...' class='k-textbox'>" }, { template: "<input type='text' id='txtInputMarket'  style='float:right' placeholder='Market...' class='k-textbox'>" }, { template: "<input type='text' id='txtInputEmployee'  style='float:right' placeholder='Employee...' class='k-textbox'>" }],
+            navigatable: true,
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "DistributorCode", title: "Distributor Code" },
+                 { field: "DistributorName", title: "Distributor Name" },
+                 { field: "EmployeeCode", title: "Employee Code"},
+                 { field: "EmployeeName", title: "Employee Name" },           
+                 { field: "MarketCode", title: "Market Code" },
+                 { field: "MarketName", title: "Market Name" },
+                 { field: "RouteCode", title: "Route Code" },
+                 { field: "RouteName", title: "Route Name" },
+                 { field: "DayName", title: "Day Name", hidden: false },
+                 { field: "OrderStatus", title: "Order Status", hidden: false },
+
+            ]
+
+        }).data('kendoGrid');
+        //Produc Name twise Filter table row
+        $("#txtInputEmployee").keyup(function () {
+            var val = $(this).val();
+            $("#PopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "EmployeeCode", operator: "contains", value: val },
+                    { field: "EmployeeName", operator: "contains", value: val },              
+           
+                ]
+            });
+        });
+        $("#txtInputMarket").keyup(function () {
+            var val = $(this).val();
+            $("#PopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [                  
+                    { field: "MarketCode", operator: "contains", value: val },
+                    { field: "MarketName", operator: "contains", value: val },
+                ]
+            });
+        });
+        $("#txtInputRoute").keyup(function () {
+            var val = $(this).val();
+            $("#PopupWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "RouteCode", operator: "contains", value: val },
+                    { field: "RouteName", operator: "contains", value: val },
+                 
+                ]
+            });
+        });
+
+        $("#PopupWindowGrid").dblclick(function () {
+
+            var gridData = $("#PopupWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+   
+
+            $("#EmployeeCode").val(selectedItem.EmployeeCode);
+            $("#EmployeeName").val(selectedItem.EmployeeName);
+            $("#DistributorCode").val(selectedItem.DistributorCode);
+            $("#DistributorName").val(selectedItem.DistributorName);
+            $("#MarketCode").val(selectedItem.MarketCode);
+            $("#MarketName").val(selectedItem.MarketName);
+            $("#RouteCode").val(selectedItem.RouteCode);
+            $("#RouteName").val(selectedItem.RouteName);
+            $("#DayName").val(selectedItem.DayName);
+            $("#OrderStatus").val(selectedItem.OrderStatus);
+
+            $('#DistributorCode').attr('disabled', true);
+            $('#DistributorName').attr('disabled', true);
+
+            $('#EmployeeCode').attr('disabled', true);
+            $('#EmployeeName').attr('disabled', true);
+            $('#MarketCode').attr('disabled', true);
+            $('#MarketName').attr('disabled', true);
+
+
+            var master = {};
+
+            master.EmployeeCode = selectedItem.EmployeeCode;
+            master.EmployeeName = selectedItem.EmployeeName;
+            master.DistributorCode = selectedItem.DistributorCode;
+            master.DistributorName = selectedItem.DistributorName;
+
+            master.MarketCode = selectedItem.MarketCode;
+            master.MarketName = selectedItem.MarketName;
+            master.RouteCode = selectedItem.RouteCode;
+            master.RouteName = selectedItem.RouteName;
+            master.DayName = selectedItem.DayName;
+            master.OrderStatus = selectedItem.OrderStatus;
+            DetailDataForSaveUpdate(master);
+            PopupWindow.close();
+           
+        });
+
+        //Initializing Main page details Kendo Grid Colums
+        var MainGrid = $('#MainGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "BrandCode",
+                        fields: {
+                           // DayName: { type: "string", defaultValue: "SUNDAY" },
+                           // OrderStatus: { type: "string", defaultValue: "YES" },
+                            BrandName: { type: "string", defaultValue: "Press any key" },
+                            CategoryName: { type: "string",  defaultValue: "Press any key" },
+                            Status: { type: "string", defaultValue: "YES" },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            toolbar: [{ text: "Add Items", className: "btnSubDetail", style: "float:left", imageClass: "k-icon k-add", attributes: { "class": "k-grid-toolbar k-button" } }],
+            edit: function (e) {
+                $("[name='BrandName']", e.container).on('keyup keypress keydown  dblclick', function (e) {
+                    GetBrandList();
+                });               
+                $("[name='CategoryName']", e.container).on('keyup keypress keydown  dblclick', function (e) {
+                    GetCategoryList();
+                });
+                $('input[name = "BrandCode"]').attr("readonly", true);
+                $('input[name = "CategoryCode"]').attr("readonly", true);
+            },
+            scrollable: true,
+            sortable: true,
+            filterable: false,
+            editable: true,
+            selectable: "row",
+            navigatable: true,
+
+            columnMenu: false,
+            reorderable: false,
+            resizable: false,
+            resize: function (e) {
+                this.table.height(this.element.height() + this.table.height() - 1);
+            },
+            columns: [
+                 { field: "BrandName", title: "Brand Name" },
+                 { field: "BrandCode", title: "Brand Code" },
+                 { field: "CategoryName", title: "Category Name" },
+                 { field: "CategoryCode", title: "Category Code" },
+                 { field: "Status", title: "Status", editor: dllStatus },
+            { command: [{ name: "DeletedRow", text: "Remove", imageClass: "k-icon k-i-close", click: handleSubDetailDelete }], title: "Remove", headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;text-align: center;" } }
+            ]
+
+        }).data('kendoGrid');
+  
+        var dataDefault = [
+                   { DayName: "SATURDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },
+                   { DayName: "SUNDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },
+                   { DayName: "MONDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },
+                   { DayName: "TUESDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },
+                   { DayName: "WEDNESDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },
+                   { DayName: "THURSDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" },                 
+                   { DayName: "FRIDAY", OrderStatus: "YES", BrandName: "Press any key", BrandCode: "", CategoryName: "Press any key", CategoryCode: "", Status: "YES" }
+        ];
+
+        //GridDefault();
+        function GridDefault() {
+            $("#MainGrid").data("kendoGrid").dataSource.data([]);
+            $('#MainGrid').data('kendoGrid').dataSource.data(dataDefault);
+        }
+
+        function dllDayName(container, options) {
+            $('<input required name="' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+                    autoBind: false,
+                    dataTextField: "text",
+                    dataValueField: "value",
+                    //dataSource: {
+                    //    type: "odata",
+                    //    transport: {
+                    //        read: "/EmployeeRouteSchedule/GetDayName"
+                    //    }
+                    //}
+                    dataSource: [
+                                 { text: "SATURDAY", value: "SATURDAY" },
+                                 { text: "SUNDAY", value: "SUNDAY" },
+                                 { text: "MONDAY", value: "MONDAY" },
+                                 { text: "TUESDAY", value: "TUESDAY" },
+                                 { text: "WEDNESDAY", value: "WEDNESDAY" },
+                                 { text: "THURSDAY", value: "THURSDAY" },                             
+                                 { text: "FRIDAY", value: "FRIDAY" },
+                    ]
+                });
+        }
+        function dllStatus(container, options) {
+            $('<input required name="' + options.field + '"/>')
+                .appendTo(container)
+                .kendoDropDownList({
+                    autoBind: false,
+                    dataTextField: "text",
+                    dataValueField: "value",
+                
+                    dataSource: [
+                                 { text: "YES", value: "YES" },
+                                 { text: "NO", value: "NO" },
+                             
+                    ]
+                });
+        }
+
+
+
+        $(".btnSubDetail").click(function (e) {
+            e.preventDefault();
+            var Input = InputValidation('EmployeeName') + InputValidation('DistributorName') + InputValidation('MarketName') + InputValidation('RouteName');
+            if (Input == 0) {
+                AddRowToDetailGrid();
+            }
+            else {
+
+                ValidationMsg();
+                toastr.warning("Select Detail Grid Row");
+            }
+        });
+
+
+        function AddRowToDetailGrid() {
+
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var grid = $("#MainGrid").data("kendoGrid");
+            $("#MainGrid").data().kendoGrid.bind('dataBound', function () {
+                this.element.find('tbody tr:first').addClass('k-state-selected');
+
+                //e.container.find("td:eq(2) input").focus();
+            });
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            var data = dataSource.data()
+            var addData = dataSource.data();
+
+            if (addData != null) { // For Add row when Exiting Data in Grid
+                for (var i = 0; i < addData.length; i++) {
+                   if (addData[i].BrandName == "Press any key" || addData[i].BrandName == "" || addData[i].BrandName == null || addData[i].BrandCode == "" || addData[i].BrandCode == null || addData[i].CategoryName == "Press any key" || addData[i].CategoryName == "" || addData[i].CategoryName == null || addData[i].CategoryCode == "" || addData[i].CategoryCode == null) {
+                    //if (addData[i].DayName == "" || addData[i].DayName == null) {
+                   
+                        addflag = 0;
+                    }
+                }
+            }
+
+            if (addflag == 1) {
+                grid.addRow();
+            }
+            var cell = $('#MainGrid').find('tbody tr:eq(0) td:eq(0)').focus(); // or different cell
+            $('#MainGrid').data('kendoGrid').editCell(cell);
+
+            
+        }
+
+
+
+
+
+        function handleSubDetailDelete(event) {
+            event.preventDefault();
+            dataitem = MainGrid.dataItem($(event.currentTarget).closest("tr"));
+            MainGrid.dataSource.remove(dataitem);
+        };
+
+      
+
+
+
+
+        function DetailDataForSaveUpdate(master) {
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployeeRouteSchedule/DetailDataForSaveUpdate",
+                data: JSON.stringify({ master: master }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    if (data.length > 0) {
+                        $("#MainGrid").data("kendoGrid").dataSource.data(data);
+                    }
+                    else {
+                        AcknowledgeMsg();
+                        toastr.info("No Record Found!");
+
+                    }
+                },
+
+            });
+            $("#divLoading").hide();
+        }
+
+        var gridInput = 0;
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#MainGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if (data[i].BrandCode == "" || data[i].BrandCode == null || data[i].CategoryCode == "" || data[i].CategoryCode == null) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+
+        var modelDel = {};
+        $("#btnDelete").click(function (e) {
+            e.preventDefault();
+            var Input = InputValidation('EmployeeName') + InputValidation('DistributorName') + InputValidation('MarketName') ;
+            if (Input == 0) {
+       
+               
+
+                 modelDel = {};
+                 modelDel.EmployeeCode = $("#EmployeeCode").val();
+                 modelDel.DistributorCode = $("#DistributorCode").val();
+                 modelDel.MarketCode = $("#MarketCode").val();
+
+                 DeleteConfirmation.center();
+                 DeleteConfirmation.open();
+            }
+            else {
+
+                ValidationMsg();
+                toastr.warning("Please select an Employee");
+            }
+
+          
+        });
+
+
+        var DeleteConfirmation = $('#DeleteEmpConfirmationWindow').kendoWindow({
+            width: "350px",
+            padding: "0px 0px 0px 100px",
+            title: "Do you want to delete all schedule of this employee/SR?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data("kendoWindow");
+      
+
+        ////Handling Yes button click for master Delete Confirmation[Yes Button]
+        $('#btnDeleteEmpConfirmationYes').click(function () {          
+          
+           
+            $.ajax({
+                type: "POST",
+                url: "/EmployeeRouteSchedule/Delete",
+                data: JSON.stringify(modelDel),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {                 
+                    if (data.Status == "Yes") {
+                        DeleteEmployeeScheduleMsg();                       
+                    }
+                    else {
+                        ErrorFrmServerMsg(data.Status);
+                        toastr.warning($("#MessageText").html());
+                    }
+
+                },
+                error: function (xhr, status, error) {
+                    ErrorFrmClientMsg();
+                    toastr.warning($("#MessageText").html());
+                    alert(xhr.responseText);
+
+                },
+            });
+            DeleteConfirmation.close();
+            $("#btnReset").click();
+        });
+
+        //Handling No button click for grid row Delete Confirmation[No Button]
+        $('#btnDeleteEmpConfirmationNo').click(function () {
+            modelDel = {};
+            DeleteConfirmation.close();
+        });
+       
+
+        $("#btnResetRoute").click(function (e) {
+            $("#RouteName").val('');
+            $("#RouteCode").val('');
+            $('#MainGrid').data('kendoGrid').dataSource.filter([]);
+            $('#MainGrid').data('kendoGrid').dataSource.data([]);
+      
+
+
+            $('#DistributorCode').attr('disabled', true);
+            $('#DistributorName').attr('disabled', true);
+
+            $('#EmployeeCode').attr('disabled', true);
+            $('#EmployeeName').attr('disabled', true);
+            $('#MarketCode').attr('disabled', true);
+            $('#MarketName').attr('disabled', true);
+        });
+
+
+
+        var modelDel = {};
+        $("#btnDeleteRoute").click(function (e) {
+            e.preventDefault();
+            var Input = InputValidation('EmployeeName') + InputValidation('DistributorName') + InputValidation('MarketName') + InputValidation('RouteName') + InputValidation('DayName');
+            if (Input == 0) {
+
+                modelDel = {};
+                modelDel.EmployeeCode = $("#EmployeeCode").val();
+                modelDel.DistributorCode = $("#DistributorCode").val();
+                modelDel.MarketCode = $("#MarketCode").val();
+                modelDel.RouteCode = $("#RouteCode").val();
+                modelDel.DayName = $("#DayName").val();
+                DeleteRouteConfirmation.center();
+                DeleteRouteConfirmation.open();
+            }
+            else {
+
+                ValidationMsg();
+                toastr.warning("Please select an Employee");
+            }
+        });
+
+        var DeleteRouteConfirmation = $('#DeleteRouteConfirmationWindow').kendoWindow({
+            width: "350px",
+            padding: "0px 0px 0px 100px",
+            title: "Do you want to delete all schedule of this Route?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data("kendoWindow");
+
+
+        ////Handling Yes button click for master Delete Confirmation[Yes Button]
+        $('#btnDeleteRouteConfirmationYes').click(function () {
+
+            $.ajax({
+                type: "POST",
+                url: "/EmployeeRouteSchedule/DeleteRoute",
+                data: JSON.stringify(modelDel),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    if (data.Status == "Yes") {
+                        DeleteRouteScheduleMsg();
+                      
+                    }
+                    else {
+                        ErrorFrmServerMsg(data.Status);
+                        toastr.warning($("#MessageText").html());
+                    }
+
+                },
+                error: function (xhr, status, error) {
+                    ErrorFrmClientMsg();
+                    toastr.warning($("#MessageText").html());
+                    alert(xhr.responseText);
+
+                },
+            });
+            DeleteRouteConfirmation.close();
+            $("#btnResetRoute").click();
+        });
+
+        //Handling No button click for grid row Delete Confirmation[No Button]
+        $('#btnDeleteRouteConfirmationNo').click(function () {
+            modelDel = {};
+            DeleteRouteConfirmation.close();
+        });
+
+
+
+    });
+
+</script>
+
+
+
+<div class="box-header with-border">
+    <div class="row">
+
+        <div class="col-xs-6 col-sm-2"><div id="MessageText"></div></div>
+        <div class="col-xs-6 col-sm-4">
+            <div id="btnAdmin" style="visibility:hidden" >
+
+
+                <button id="btnDelete" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-trash"></i>Delete Emp Schedule</button>
+            </div>
+        </div>
+
+        <div class="col-xs-6 col-sm-2"><button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button></div>
+        <div class="col-xs-6 col-sm-2"><button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button></div>
+        <div class="col-xs-6 col-sm-2"><button id="btnView" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>View</button></div>
+
+    </div>
+</div>
+
+
+
+
+<div class="box-body">
+
+    <div class="row">
+        <input type="hidden" id="TypeCode" name="TypeCode" readonly="readonly" value="@Session["TypeCode"]" class="RequiredField form-control input-sm">
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Distributor Name :</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="DistributorName" name="DistributorName" class="form-control RequiredField" readonly="readonly" placeholder="Press any key">
+
+        </div>
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">
+            <input type="text" id="DistributorCode" name="DistributorCode" class="form-control RequiredField" readonly="readonly">
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Employee Name :</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="EmployeeName" name="EmployeeName" class="form-control RequiredField" readonly="readonly" placeholder="Press any key">
+
+        </div>
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">
+            <input type="text" id="EmployeeCode" name="EmployeeCode" class="form-control RequiredField" readonly="readonly">
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Market Name :</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="MarketName" name="MarketName" class="form-control RequiredField" readonly="readonly" >
+
+        </div>
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2"><input type="text" id="MarketCode" name="MarketCode" class="form-control RequiredField" readonly="readonly"></div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Route Name :</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3">
+            <input type="text" id="RouteName" name="RouteName" class="form-control RequiredField" readonly="readonly" placeholder="Press any key">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"><input type="text" id="RouteCode" name="RouteCode" class="form-control RequiredField" readonly="readonly"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <button id="btnResetRoute" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-new-window"></i>Reset Route</button>
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <button id="btnDeleteRoute" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-trash"></i>Detete Route</button>
+
+        </div>
+    </div>
+
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2 requiredAsterisk">Day Name :</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="DayName" class="form-control">
+                <option value="SATURDAY">SATURDAY</option>
+                <option value="SUNDAY">SUNDAY</option>
+                <option value="MONDAY">MONDAY</option>
+                <option value="TUESDAY">TUESDAY</option>
+                <option value="WEDNESDAY">WEDNESDAY</option>
+                <option value="THURSDAY">THURSDAY</option>
+                <option value="FRIDAY">FRIDAY</option>
+
+            </select>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2 requiredAsterisk">Order Status :</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="OrderStatus" class="form-control">
+                <option value="YES">YES</option>
+                <option value="NO">NO</option>
+            </select>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+            <div id="MainGrid" class="MainGrid"></div>
+        </div>
+    </div>
+
+
+
+
+</div>
+
+<div class="row">
+    <div id="PopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="PopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+
+<div class="row">
+    <div id="EmployeePopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="EmployeePopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+
+
+<div class="row">
+    <div id="DistributorPopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="DistributorPopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+
+<div class="row">
+    <div id="MarketPopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="MarketPopupWindowGrid" class="PopUpGrid"></div>
+
+    </div>
+</div>
+
+<div class="row">
+    <div id="RoutePopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="RoutePopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+
+<div class="row">
+    <div id="BrandPopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="BrandPopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+<div class="row">
+    <div id="CategoryPopupWindow" class="PopupWindowLayout" style="display: none;">
+        <div id="CategoryPopupWindowGrid" class="PopUpGrid"></div>
+    </div>
+</div>
+
+
+
+<div id="DeleteEmpConfirmationWindow" class="modal">
+
+    <input type="button" class="TwoButtonWindow" id="btnDeleteEmpConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnDeleteEmpConfirmationNo" value="No" />
+
+</div>
+<div id="DeleteRouteConfirmationWindow" class="modal">
+    <input type="button" class="TwoButtonWindow" id="btnDeleteRouteConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnDeleteRouteConfirmationNo" value="No" />
+
+</div>
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>

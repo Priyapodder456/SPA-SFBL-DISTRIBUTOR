@@ -1,0 +1,699 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link href="/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.js"></script>
+<link href="/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script>
+
+    // To Declare Global Variable
+
+    ///*************Start Documnet Ready*************************//
+    $(document).ready(function () {
+
+
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+        LoadDivision();
+        LoadRegion();
+        LoadArea();
+        LoadTerritory();
+        LoadCategory();
+
+        GetType();
+        var currentDate = new Date();
+        currentDate.setDate(currentDate.getDate() - 1);
+
+  
+
+
+        var vMonth = currentDate.getMonth() + 1;
+        var vYear = currentDate.getFullYear();
+        var vDayNumber = currentDate.getDate();
+
+        
+
+        $(".firstDay").datepicker({ changeMonth: true, changeYear: true, dateFormat: 'dd-mm-yy' }).datepicker('setDate', new Date(vYear, vMonth, 1));
+
+        var date = new Date(), y = date.getFullYear(), m = date.getMonth();
+        var firstDateOfMonth = new Date(vYear, vMonth, 1);    
+
+
+        var dayNumberFirst = firstDateOfMonth.getDate();
+        //var monthNumberFirst = firstDateOfMonth.getMonth();
+        //var yearFirst = firstDateOfMonth.getFullYear();
+
+
+        var dayNumberFormateFirst = dayNumberFirst.toString().length == 1 ? "0" + dayNumberFirst : dayNumberFirst;
+        //var monthNumberFormateFirst = monthNumberFirst.toString().length == 1 ? "0" + monthNumberFirst : monthNumberFirst;
+   
+
+
+        var vDayNumberOneDayBack = vDayNumber.toString().length == 1 ? "0" + vDayNumber : vDayNumber;
+        var vmonthNumberOneDayBack = vMonth.toString().length == 1 ? "0" + vMonth : vMonth;
+
+        var dateInFirst = (dayNumberFormateFirst) + '/' + (vmonthNumberOneDayBack) + '/' + vYear;
+        var OneDayBack = (vDayNumberOneDayBack) + '/' + (vmonthNumberOneDayBack) + '/' + vYear;
+
+
+        $('#FromDate').val(dateInFirst);
+        $('#ToDate').val(OneDayBack);
+      
+
+        $('#chkType').attr('disabled', false);
+        $('#chkDateBetween').attr('disabled', false);
+
+        $("#chkType").prop('checked', true);
+        $("#chkDateBetween").prop('checked', true);
+
+        $(':checkbox[readonly="readonly"]').click(function () {
+            return false;
+        });
+        $('#chkCategory').prop('checked', false);
+        $('#chkCategory').attr('disabled', true);
+        $('#CategoryCode').attr('disabled', true);
+
+        //Ashiq
+        $('#rdbDSMSalesOrder').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+    
+        });
+        $('#rdbCategoryWiseOrderSalesAnalysis').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+         
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+        
+        });
+     
+        $('#rdbDSMSales').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptPDF').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", false);
+            $('input[id=rptExcel]').attr("disabled", false);
+        });
+        $('#rdbDSMSalesLastMonth').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+        });
+
+        $('#rdbDSMtoPartyIMS').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptPDF').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", false);
+            $('input[id=rptExcel]').attr("disabled", false);
+        });
+        $('#rdbDSMtoTSOSalesRegister').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptPDF').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", false);
+            $('input[id=rptExcel]').attr("disabled", false);
+
+        });
+        $('#rdbDSMtoTSOStockRegister').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptPDF').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", false);
+            $('input[id=rptExcel]').attr("disabled", false);
+
+        });
+
+        $('#rdbDSMtoTSOStockRegisterwithTarget').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+
+        });
+
+
+        $('#rdbDSMtoTSOReplacementStockRegister').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+        });
+
+
+        $('#rdbDSMStoTSOProductBonus').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+        });
+        $('#rdbDistributorProductBonusClaimReport').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+        });
+        $('#rdbCategoryBrandWiseProductBonusSlabAdjustment').click(function () {
+            $('#chkCategory').prop('checked', false);
+            $('#chkCategory').attr('disabled', true);
+            $('#CategoryCode').attr('disabled', true);
+            $('#rptRawExcel').prop('checked', true);
+            $('#FromDate').val(dateInFirst);
+            $('#ToDate').val(OneDayBack);
+            $('#FromDate').attr('disabled', true);
+            $('#ToDate').attr('disabled', true);
+            $('input[id=rptPDF]').attr("disabled", true);
+            $('input[id=rptExcel]').attr("disabled", true);
+        });
+        //Division And Product Wise Lifiting(Rezwan)
+        $('#rdbDivisionAndProductWiseLifting').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+
+        });
+        //Division And Product Wise Lifiting Value(Rezwan)
+        $('#rdbDivisionAndProductWiseLiftingValue').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+        });
+
+        //Division To Customer And Product Wise Lifting(Rezwan)
+        $('#rdbDivisionToCustomerAndProductWiseLifting').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+
+        });
+        //Division To Customer And Product Wise Lifting Value (Rezwan)
+        $('#rdbDivisionToCustomerAndProductWiseLiftingValue').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+
+        });
+        $('#rdbDivisionAndProductWiseLiftingTon').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+
+        });
+        $('#rdbDivisionToCustomerAndProductWiseLiftingTon').click(function () {
+            $('#chkCategory').prop('checked', true);
+            $('#chkCategory').attr('disabled', false);
+            $('#CategoryCode').attr('disabled', false);
+            $('#rptPDF').prop('checked', true);
+
+            $('#FromDate').attr('disabled', false);
+            $('#ToDate').attr('disabled', false);
+
+        });
+        function GetType() {
+
+            var Val = $("#TypeCode").val();
+
+         
+            $('#chkDSM').attr('checked', false);
+            $('#chkRSM').attr('checked', false);
+            $('#chkASM').attr('checked', false);
+            $('#chkTSO').attr('checked', false);
+          //  $('#chkCategory').attr('checked', false);
+            $('#divType').hide();
+
+            $('#divDSM').show();
+            $('#divRSM').show();
+            $('#divASM').show();
+            $('#divTSO').show();
+           // $('#divCategoryCode').show();
+            if (Val == "Z") {
+                $('#chkDSM').attr('checked', true);
+                $('#chkDSM').prop('checked', true);
+                $('#chkDSM').attr('disabled', false);
+                $('#DivisionCode').attr('disabled', true);
+              //  $('#chkCategory').attr('checked', true);
+
+
+                $('#chkRSM').attr('disabled', false);
+                $('#RegionCode').attr('disabled', false);
+                $('#chkASM').attr('disabled', false);
+                $('#AreaCode').attr('disabled', false);
+                $('#chkTSO').attr('disabled', false);
+                $('#TerritoryCode').attr('disabled', false);
+
+                $('#divDSM').show();
+                $('#divRSM').show();
+                $('#divASM').show();
+                $('#divTSO').show();
+               // $('#divCategoryCode').show();
+            }
+            else if (Val == "R") {
+                $('#chkDSM').attr('disabled', true);
+                $('#chkDSM').attr('checked', true);
+                $('#DivisionCode').attr('disabled', true);
+                $('#chkRSM').attr('checked', true);
+                $('#chkRSM').prop('checked', true);
+                $('#chkRSM').attr('disabled', true);
+                $('#RegionCode').attr('disabled', true);
+               // $('#chkCategory').attr('checked', true);
+
+                $('#chkASM').attr('disabled', false);
+                $('#AreaCode').attr('disabled', false);
+                $('#chkTSO').attr('disabled', false);
+                $('#TerritoryCode').attr('disabled', false);
+
+
+                $('#divDSM').hide();
+                $('#divRSM').show();
+                $('#divASM').show();
+                $('#divTSO').show();
+               // $('#divCategoryCode').show();
+            }
+            else if (Val == "A") {
+
+                $('#chkDSM').attr('disabled', true);
+                $('#chkDSM').attr('checked', true);
+                $('#DivisionCode').attr('disabled', true);
+                $('#chkRSM').attr('disabled', true);
+                $('#RegionCode').attr('disabled', true);
+                $('#chkASM').attr('disabled', true);
+                $('#chkASM').attr('checked', true);
+                $('#chkASM').prop('checked', true);
+                $('#AreaCode').attr('disabled', true);
+               // $('#chkCategory').attr('checked', true);
+
+                $('#chkTSO').attr('disabled', false);
+                $('#TerritoryCode').attr('disabled', false);
+
+                $('#divDSM').hide();
+                $('#divRSM').hide();
+                $('#divASM').show();
+                $('#divTSO').show();
+               // $('#divCategoryCode').show();
+            }
+            else if (Val == "T") {
+
+                $('#chkDSM').attr('disabled', true);
+                $('#chkDSM').attr('checked', true);
+                $('#DivisionCode').attr('disabled', true);
+                $('#chkRSM').attr('disabled', true);
+                $('#RegionCode').attr('disabled', true);
+                $('#chkASM').attr('disabled', true);
+                $('#AreaCode').attr('disabled', true);
+                $('#chkTSO').attr('disabled', true);
+                $('#chkTSO').prop('checked', true);
+               // $('#chkCategory').attr('checked', true);
+             
+                $('#TerritoryCode').attr('disabled', true);
+
+
+
+
+                $('#divDSM').hide();
+                $('#divRSM').hide();
+                $('#divASM').hide();
+                $('#divTSO').show();
+              //  $('#divCategoryCode').show();
+            }
+
+        }
+
+
+
+
+        function LoadCategory() {
+            $.ajax({
+                url: '/DSMSalesOrderReport/GetCategoryList',
+                type: 'POST',
+                data: JSON.stringify(),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $('#CategoryCode').empty();
+                    $.each(data, function (i, item) {
+                        $('#CategoryCode').append($('<option>', { value: item.CategoryCode, html: item.CategoryName }, '<option/>'));
+                    });
+                },
+                error: function () {
+                    alert("Failed to load Category !!");
+                }
+            });
+        }
+
+    function LoadDivision() {
+        $.ajax({
+            url: '/DSMSalesOrderReport/GetDivisionList',
+            type: 'POST',
+            data: JSON.stringify({ UserCode: $("#UserCode").val() }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#DivisionCode').empty();
+                $.each(data, function (i, item) {
+                    $('#DivisionCode').append($('<option>', { value: item.DivisionCode, html: item.DivisionName }, '<option/>'));
+                });
+            },
+            error: function () {
+                alert("Failed to load Division !!");
+            }
+        });
+    }
+    //$('#DivisionCode').change(function () {
+    //    if ($("#TypeCode").val() == "Z")
+    //    {
+    //    LoadRegion();
+    //    LoadArea();
+    //     }
+    //});
+
+   
+    function LoadRegion() {
+        var dsmCode = ($("#DivisionCode").val() == "" || $("#DivisionCode").val() == null) ? $("#UserCode").val() : $("#DivisionCode").val();
+        $.ajax({
+            url: '/DSMSalesOrderReport/GetRegionList',
+            type: 'POST',
+            data: JSON.stringify({ DSMCode: dsmCode }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#RegionCode').empty();
+                $.each(data, function (i, item) {
+                    $('#RegionCode').append($('<option>', { value: item.RegionCode, html: item.RegionName }, '<option/>'));
+                });
+            },
+            error: function () {
+                alert("Failed to load Region !!");
+            }
+        });
+    }
+        function LoadArea() {
+        var dsmCode = ($("#DivisionCode").val() == "" || $("#DivisionCode").val() == null) ? $("#UserCode").val() : $("#DivisionCode").val();
+
+        $.ajax({
+            url: '/DSMSalesOrderReport/GetAreaList',
+            type: 'POST',
+            data: JSON.stringify({ DSMCode: dsmCode }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#AreaCode').empty();
+                $.each(data, function (i, item) {
+                    $('#AreaCode').append($('<option>', { value: item.AreaCode, html: item.AreaName }, '<option/>'));
+                });
+            },
+            error: function () {
+                alert("Failed to load AREA !!");
+            }
+        });
+        }
+
+    $('#AreaCode').change(function () {
+
+        if ($("#TypeCode").val() == "Z" || $("#TypeCode").val() == "R" || $("#TypeCode").val() == "A") {
+            LoadTerritory();
+        }
+    });
+
+        function LoadTerritory() {
+        $.ajax({
+            url: '/DSMSalesOrderReport/GetTerritoryList',
+            type: 'POST',
+            data: JSON.stringify({ ASMCode: $("#AreaCode").val() }),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            success: function (data) {
+                $('#TerritoryCode').empty();
+                $.each(data, function (i, item) {
+                    $('#TerritoryCode').append($('<option>', { value: item.TerritoryCode, html: item.TerritoryName }, '<option/>'));
+                });
+            },
+            error: function () {
+                alert("Failed to load Territory !!");
+            }
+        });
+    }
+
+    });
+</script>
+
+
+
+
+
+
+<div class="box-header with-border">
+    <form class="form" action="/DSMSalesOrderReport/RV" id="R1Form" method="post" name="H1Form" target="_blank">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8">
+                    <div class="btn-group">
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptPDF" name="ReportType"  value="PDF" /> PDF
+                        </label>
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptExcel" name="ReportType" value="EXCEL" />EXCEL
+                        </label>
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptRawExcel" name="ReportType" checked="checked" value="RAWEXCEL" />RAW EXCEL
+                        </label>
+                    </div>
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+                    <div style="text-align:right;">
+                        <button id="btnPreview" class="btn btn-primary btn-lg" type="submit"><i class="glyphicon glyphicon-search"></i>View</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8">
+                    <div class="row" id="divType">
+                        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2"><input type="checkbox" id="chkType" readonly name="chkType" value="chkTrue"> </div>
+                        <div class="col-xs-0 col-sm-0 col-md-5 col-lg-5">
+                            <input type="text" id="TypeCode" name="TypeCode" readonly="readonly" value="@Session["TypeCode"]" class="RequiredField form-control input-sm">
+                            <input type="text" id="TypeName" name="TypeName" readonly="readonly" value="@Session["TypeName"]" class="RequiredField form-control input-sm">
+                        </div>
+                        <div class="col-xs-0 col-sm-0 col-md-5 col-lg-5">
+                            <input type="text" id="UserCode" name="UserCode" readonly="readonly" value="@Session["DistributorCode"]" class="RequiredField form-control input-sm">
+                            <input type="text" id="UserName" name="UserName" readonly="readonly" value="@Session["DistributorName"]" class="RequiredField form-control input-sm">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" id="chkDateBetween" name="chkDateBetween" readonly value="chkTrue"> From Date:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="FromDate" name="FromDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div>
+
+                        </div>
+                        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">To Date:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="ToDate" name="ToDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" id="divDSM">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" value="chkTrue" name="chkDSM" id="chkDSM" /> DSM:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"><select id="DivisionCode" name="DivisionCode" class="RequiredField form-control"></select></div>
+                    </div>
+                    <div class="row" id="divRSM">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" value="chkTrue" name="chkRSM" id="chkRSM" /> RSM:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"><select id="RegionCode" name="RegionCode" class="RequiredField form-control"></select></div>
+                    </div>
+                    <div class="row" id="divASM">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" value="chkTrue" name="chkASM" id="chkASM" /> ASM:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"><select id="AreaCode" name="AreaCode" class="RequiredField form-control"></select></div>
+                    </div>
+                    <div class="row" id="divTSO">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" value="chkTrue" name="chkTSO" id="chkTSO" /> TSO:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"><select id="TerritoryCode" name="TerritoryCode" class="RequiredField form-control"></select></div>
+                    </div>
+                    <div class="row" id="divCategoryCode">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><label><input type="checkbox" value="chkTrue" name="chkCategory" id="chkCategory" /> Category:   </label></div>
+                        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4"><select id="CategoryCode" name="CategoryCode" class="RequiredField form-control"></select></div>
+                    </div>
+
+                </div>
+
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4">
+                    <div class="row">
+                        <div class="btn-group-vertical">
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMSalesOrder" name="rdbName" checked="checked" value="DSMSalesOrder" /> Date Wise Sales Order
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMSales" name="rdbName" value="DSMSales" /> Date Wise Sales Excluding Slab Adjustment (Current Month)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMSalesLastMonth" name="rdbName" value="DSMSalesLastMonth" />  Date Wise Sales Excluding Slab Adjustment (Last Month) 
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMtoPartyIMS" name="rdbName" value="DSMtoPartyIMS" /> Date Wise Party IMS
+                            </label><br />
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMtoTSOSalesRegister" name="rdbName" value="DSMTSOSalesRegister" /> Date Wise Sales Register
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMtoTSOStockRegister" name="rdbName" value="DSMTSOStockRegister" /> Date Wise Stock Register
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMtoTSOStockRegisterwithTarget" name="rdbName" value="DSMTSOStockRegisterwithTarget" />Stock Register with Target(Raw Excel)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMtoTSOReplacementStockRegister" name="rdbName" value="DSMTSOReplacementStockRegister" />Replacement Stock Register(Raw Excel)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDSMStoTSOProductBonus" name="rdbName" value="DSMStoTSOProductBonus" />Retailer wise Bonus Slab Adjustment(Raw Excel)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDistributorProductBonusClaimReport" name="rdbName" value="DistributorProductBonusClaimReport" /> Distributor wise Bonus Slab Adjustment(Raw Excel)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbCategoryBrandWiseProductBonusSlabAdjustment" name="rdbName" value="CategoryBrandWiseProductBonusSlabAdjustment" /> Category and Brand Wise Bonus Slab Adjustment(Raw Excel)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbCategoryWiseOrderSalesAnalysis" name="rdbName" value="CategoryWiseOrderSalesAnalysis" /> Category wise Order sales Analysis(Raw Excel)
+                            </label><br />
+
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionAndProductWiseLifting" name="rdbName" value="DivisionAndProductWiseLifting" />Product wise Lifting QTY (Summary)
+                            </label><br />
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionToCustomerAndProductWiseLifting" name="rdbName" value="DivisionToCustomerAndProductWiseLifting" />Product wise Lifting QTY (Detail)
+                            </label><br />
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionAndProductWiseLiftingValue" name="rdbName" value="DivisionAndProductWiseLiftingValue" />Value wise Lifting Report (Summary)
+                            </label><br />
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionToCustomerAndProductWiseLiftingValue" name="rdbName" value="DivisionToCustomerAndProductWiseLiftingValue" /> Value wise Lifting Report (Detail)
+                            </label><br />
+
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionAndProductWiseLiftingTon" name="rdbName" value="DivisionAndProductWiseLiftingTon" />Product wise Lifting QTY Ton (Summary)
+                            </label><br />
+                            <label class="control-label">
+                                <input type="radio" id="rdbDivisionToCustomerAndProductWiseLiftingTon" name="rdbName" value="DivisionToCustomerAndProductWiseLiftingTon" /> Product wise Lifting Report Ton (Detail)
+                            </label><br />
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+

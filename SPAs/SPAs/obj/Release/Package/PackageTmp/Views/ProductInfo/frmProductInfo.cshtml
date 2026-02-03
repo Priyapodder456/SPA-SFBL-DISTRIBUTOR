@@ -1,0 +1,751 @@
+﻿@model SPAs.Models.ProductInfoModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/POPUPGrid.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            //Check Numeric figure
+            $("#DISCOUNT_VAL").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+            $("#SHIPPER_QTY").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            //Reset Function
+            //Reset();
+            //Load Brand Function
+            LoadBrand();
+            //Load Category
+            LoadCategory();
+
+            //Load Packsize info
+            LoadPackSize();
+
+            //Load Group Info
+            LoadGroup();
+
+            //Check Delete popup window
+            $('#btnDelete').click(function () {
+                var id = $('#PRODUCT_CODE').val();
+                if (id != 0 && id != null) {
+                    DeleteWindow();
+                }
+                else {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Select a product to delete !!").delay(800).fadeOut(10000);
+                    $('#PRODUCT_CODE').css('border-color', 'red');
+                }
+            });
+            //Attribute Activities
+            $('#PRODUCT_CODE').attr('disabled', false);
+            $("#hdnIsInsert").val(true);
+            //Load Data from  database
+            //LoadData();
+            //Search Product Inforamation
+            $('#btnSearch').click(function () {
+                ProductInfo();
+                LoadData();
+            });
+
+            //Produc Name twise Filter table row 
+            $("#txtProductName").keyup(function () {
+                $("#ftbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ftbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+            //Product Code wise Filter table row 
+            $("#txtProductCode").keyup(function () {
+                $("#ftbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ftbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+            //double Click event on table row
+            $('#tblProduct').delegate('td', 'dblclick', function () {
+                $("#hdnIsInsert").val(false);
+                $('#PRODUCT_CODE').attr('disabled', true);
+
+                var $this = $(this);
+                var row = $this.closest("tr");
+
+                $('#PRODUCT_CODE').val(row.find('td:first-child').text());
+                $('#PRODUCT_NAME').val(row.find('td:eq(1)').text());
+                $('#PACK_SIZE').val(row.find('td:eq(2)').text());
+                $('#GROUP_CODE').val(row.find('td:eq(3)').text());
+                $('#PRODUCT_CATEGORY').val(row.find('td:eq(5)').text());
+                $('#BRAND_CODE').val(row.find('td:eq(6)').text());
+                $('#DISCOUNT_VAL').val(row.find('td:eq(10)').text());
+                $('#SHIPPER_QTY').val(row.find('td:eq(11)').text());
+                $('#PRODUCT_VERSION').val(row.find('td:eq(13)').text());
+                if (row.find('td:eq(7)').text()=="Y") {
+                    $('input[name=BONUS_ALLOW]').filter("[value='Y']").prop('checked', true);
+                }
+                else if (row.find('td:eq(7)').text() == "N") {
+                    $('input[name=BONUS_ALLOW]').filter("[value='N']").prop('checked', true);
+                }
+                else
+                {
+        
+                }
+                if (row.find('td:eq(8)').text() == "Y") {
+                    $('input[name=DISCOUNT_ALLOW]').filter("[value='Y']").prop('checked', true);
+                }
+                else if (row.find('td:eq(8)').text() == "N") {
+                    $('input[name=DISCOUNT_ALLOW]').filter("[value='N']").prop('checked', true);
+                }
+                else {
+
+                }
+
+                if (row.find('td:eq(9)').text() == "P") {
+                    $('input[name=DISCOUNT_TYPE]').filter("[value='P']").prop('checked', true);
+                }
+                else if (row.find('td:eq(9)').text() == "F") {
+                    $('input[name=DISCOUNT_TYPE]').filter("[value='F']").prop('checked', true);
+                }
+                else {
+
+                }
+                if (row.find('td:eq(12)').text() == "A") {
+                    $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+                }
+                else if (row.find('td:eq(12)').text() == "I") {
+                    $('input[name=STATUS]').filter("[value='I']").prop('checked', true);
+                }
+                else {
+                    $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+                }
+                confirmDeleteWindow.close();
+            });
+
+            //Initialize Kendo
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "PRODUCT_CODE",
+                        fields: {
+                            PRODUCT_CODE: { editable: false, nullable: true },
+                            PRODUCT_NAME: { editable: false, nullable: true },
+                            PACK_SIZE: { editable: false, nullable: true },
+                            BRAND_CODE: { editable: false, nullable: true },
+                            PRODUCT_CATEGORY: { editable: false, nullable: true },
+                            BONUS_ALLOW: { editable: false, nullable: true },
+                            DISCOUNT_ALLOW: { editable: false, nullable: true },
+                            DISCOUNT_TYPE: { editable: false, nullable: true },
+                            DISCOUNT_VAL: { editable: false, nullable: true },
+                            SHIPPER_QTY: { editable: false, nullable: true },
+                            STATUS: { editable: false, nullable: true }
+                        }
+                    }
+                },
+                pageSize: 4
+                //transport: {
+                //    read: {
+                //        url: "/ProductInfo/GetProductData",
+                //        type: "GET"
+                //    }
+                //}
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                height: 200,
+                columns: [
+                    { field: "PRODUCT_CODE", title: "Product Code", hidden: true },
+                    { field: "PRODUCT_NAME", title: "Product Name", width: 180, filterable: true },
+                    { field: "PACK_SIZE", title: "Pack Size", width: 60, filterable: false },
+                    { field: "BRAND_CODE", title: "Brand", width: 70 },
+                    { field: "PRODUCT_CATEGORY", title: "Category", width: 55, filterable: false },
+                    { field: "BONUS_ALLOW", title: "Bonus", width: 45, filterable: false },
+                    { field: "DISCOUNT_ALLOW", title: "Discount", width: 60, filterable: false, hidden: true },
+                    { field: "DISCOUNT_TYPE", title: "Disc Type", width: 60, filterable: false },
+                    { field: "DISCOUNT_VAL", title: "Disc Val",width:50,filterable:false },
+                    { field: "SHIPPER_QTY", title: "Shipper Qty", width: 70, filterable: false },
+                    { field: "STATUS", title: "Status", width: 60 }
+
+                //{ command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 60 }
+                  ]
+            }).data('kendoGrid');
+
+        });
+        /**************End Of Ready Function***************/
+        var product_model = { "PRODUCT_CODE": "", "PRODUCT_NAME": "", "PACK_SIZE": "","GROUP_CODE":"", "PRODUCT_CATEGORY": "", "BRAND_CODE": "", "BONUS_ALLOW": "", "DISCOUNT_ALLOW": "", "DISCOUNT_VAL": "", "DISCOUNT_TYPE": "", "SHIPPER_QTY": "", "STATUS": "", "PRODUCT_VERSION": "" };
+
+        /**************Load Brand Info Combo****************/
+        function LoadBrand() {
+            $.ajax({
+                url: '@Url.Action("BrandInfo", "ProductInfo")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#BRAND_CODE').append($('<option>', { value: item.BrandCode, html: item.BrandName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Brand !!");
+                }
+            });
+
+        }
+
+        /**************Load Category Info Combo****************/
+        function LoadCategory() {
+            $.ajax({
+                url: '@Url.Action("CategoryInfo", "ProductInfo")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#PRODUCT_CATEGORY').append($('<option>', { value: item.CategoryCode, html: item.CategoryName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Category !!");
+                }
+            });
+
+        }
+
+        /**************Load Packlist Info Combo****************/
+        function LoadPackSize() {
+            $.ajax({
+                url: '@Url.Action("PackInfo", "ProductInfo")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#PACK_SIZE').append($('<option>', { value: item.PackName, html: item.PackName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Pack Size !!");
+                }
+            });
+
+        }
+
+        /**************Load Packlist Info Combo****************/
+        function LoadGroup() {
+            $.ajax({
+                url: '@Url.Action("GroupInfo", "ProductInfo")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#GROUP_CODE').append($('<option>', { value: item.GROUP_CODE, html: item.GROUP_NAME }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Group  Data !!");
+                }
+            });
+
+        }
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            $('#ftbody').html('');
+            $('#txtProductCode').val('');
+            $('#txtProductName').val('');
+            //Load Product Information
+            $.ajax({
+                type: "GET",
+                url: "/ProductInfo/GetProductData",
+                data: '',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        // Append database data here
+                        var trow = $('<tr class="select_row"></tr>');
+                        trow.append('<td style="display:none">' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td>' + val.PACK_SIZE + '</td>');
+                        trow.append('<td style="display:none">' + val.GROUP_CODE + '</td>');
+                        trow.append('<td>' + val.GROUP_NAME + '</td>');
+                        trow.append('<td>' + val.PRODUCT_CATEGORY + '</td>');
+                        trow.append('<td>' + val.BRAND_CODE + '</td>');
+                        trow.append('<td>' + val.BONUS_ALLOW + '</td>');
+                        trow.append('<td>' + val.DISCOUNT_ALLOW + '</td>');
+                        trow.append('<td>' + val.DISCOUNT_TYPE + '</td>');
+                        trow.append('<td>' + val.DISCOUNT_VAL + '</td>');
+                        trow.append('<td>' + val.SHIPPER_QTY + '</td>');
+                        trow.append('<td>' + val.STATUS + '</td>');
+                        trow.append('<td style="display:none">' + val.PRODUCT_VERSION + '</td>');
+                        $('#tblProduct tbody').append(trow);
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                }
+            });
+        }
+        /***********Delete Function**********************/
+        function DeleteProduct() {
+            var id = $('#PRODUCT_CODE').val();
+            $("#hdnIsInsert").val(true);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("DeleteProduct", "ProductInfo")',
+                dataType: 'JSON',
+                data: JSON.stringify({ id: id }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                        $('#tblProduct tbody tr').remove();
+                        confirmDeleteWindow.close();
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+
+        }
+
+        //Function For Product Grid
+        function ProductInfo() {
+            confirmDeleteWindow = $('#divProductInfo').kendoWindow({
+                width: "960px",
+                height: "300px",
+                padding: "0px 0px 0px 30px",
+                title: "Product Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 200 }
+            }).data('kendoWindow');
+            confirmDeleteWindow.open();
+        }
+
+        /***********Confirm Delete Window****************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        function DeleteWindow() {
+            confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "300px",
+                padding: "0px 0px 0px 100px",
+                title: "Do You Want To Delete This Record?",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 400 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+        /***********Kendo Edit Event************/
+        function _EditEvent()
+        {
+            $("#hdnIsInsert").val(false);
+            $('#PRODUCT_CODE').attr('disabled', true);
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            dataItem = (pageGrid.dataItem(pageGrid.select()));
+            $('#PRODUCT_CODE').val(dataItem.PRODUCT_CODE);
+            $('#PRODUCT_NAME').val(dataItem.PRODUCT_NAME);
+            $('#PACK_SIZE').val(dataItem.PACK_SIZE);
+            $('#PRODUCT_CATEGORY').val(dataItem.PRODUCT_CATEGORY);
+            $('#BRAND_CODE').val(dataItem.BRAND_CODE);
+            $('#DISCOUNT_VAL').val(dataItem.DISCOUNT_VAL);
+            $('#SHIPPER_QTY').val(dataItem.SHIPPER_QTY);
+            if (dataItem.BONUS_ALLOW == "Y")
+            {
+                $('input[name=BONUS_ALLOW]').filter("[value='Y']").prop('checked', true);
+            }
+            else
+            {
+                $('input[name=BONUS_ALLOW]').filter("[value='N']").prop('checked', true);
+            }
+            if (dataItem.DISCOUNT_ALLOW == "Y") {
+                $('input[name=DISCOUNT_ALLOW]').filter("[value='Y']").prop('checked', true);
+            }
+            else {
+                $('input[name=DISCOUNT_ALLOW]').filter("[value='N']").prop('checked', true);
+            }
+            if (dataItem.DISCOUNT_TYPE == "P") {
+                $('input[name=DISCOUNT_TYPE]').filter("[value='P']").prop('checked', true);
+            }
+            else {
+                $('input[name=DISCOUNT_TYPE]').filter("[value='F']").prop('checked', true);
+            }
+            if (dataItem.STATUS== "A") {
+                $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            }
+            else {
+                $('input[name=STATUS]').filter("[value='I']").prop('checked', true);
+            }
+        }
+
+        /**************Reset Function***********/
+        function Reset() {
+            $('#PRODUCT_CODE').css('border-color', 'gray');
+            $('#PRODUCT_NAME').css('border-color', 'gray');
+            $('#PRODUCT_CODE').val('');
+            $('#PRODUCT_NAME').val('');
+            $('#PACK_SIZE').val('');
+            $('#PRODUCT_CATEGORY').val('');
+            $('#BRAND_CODE').val('');
+            $('#DISCOUNT_VAL').val('');
+            $('#SHIPPER_QTY').val('');
+            $('input[name=BONUS_ALLOW]:checked').prop('checked', false);
+            $('input[name=DISCOUNT_ALLOW]:checked').prop('checked', false);
+            $('input[name=DISCOUNT_TYPE]:checked').prop('checked', false);
+            $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            $('#PRODUCT_CODE').attr('disabled', false);
+            $("#hdnIsInsert").val(true);
+            $('#PageGrid').data("kendoGrid").dataSource.data([]);
+        }
+        /********** Save Update Function**************/
+        var saveStatus = 0;
+        function Save() {
+            saveStatus = 0;
+            CheckRequiredTextBoxMaxLength('PRODUCT_CODE', 20);
+            CheckRequiredTextBoxMaxLength('PRODUCT_NAME', 200);
+            CheckNumericLength('DISCOUNT_VAL', 10);
+            CheckNumericLength('SHIPPER_QTY', 10);
+            if (saveStatus == 0) {
+                product_model.PRODUCT_CODE = $('#PRODUCT_CODE').val();
+                product_model.PRODUCT_NAME = $('#PRODUCT_NAME').val();
+                product_model.PACK_SIZE = $('#PACK_SIZE').val();
+                product_model.GROUP_CODE = $('#GROUP_CODE').val();
+                product_model.BRAND_CODE = $('#BRAND_CODE').val();
+                product_model.PRODUCT_CATEGORY = $('#PRODUCT_CATEGORY').val();
+                product_model.BONUS_ALLOW = $('input[name=BONUS_ALLOW]:checked').val();
+                product_model.DISCOUNT_ALLOW = $('input[name=DISCOUNT_ALLOW]:checked').val();
+                product_model.DISCOUNT_TYPE = $('input[name=DISCOUNT_TYPE]:checked').val();
+                product_model.DISCOUNT_VAL = $('#DISCOUNT_VAL').val();
+                product_model.SHIPPER_QTY = $('#SHIPPER_QTY').val();
+                product_model.STATUS = $('input[name=STATUS]:checked').val();
+                product_model.PRODUCT_VERSION = $('#PRODUCT_VERSION').val();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "ProductInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: product_model, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response,val) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Save Successfully.").delay(800).fadeOut(10000);
+                            $('#tblProduct tbody tr').remove();
+
+                            //Adding Data
+                            var rbgrid = $('#PageGrid').data('kendoGrid');
+                            var dataSource = rbgrid.dataSource;
+                            dataSource.insert(product_model);
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Update Successfully.").delay(800).fadeOut(10000);
+                            $('#tblProduct tbody tr').remove();
+
+                            //Updataing Data
+                            //var rbgrid = $('#PageGrid').data('kendoGrid');
+                            //var dataSource = rbgrid.dataSource;
+                            //dataSource.insert(product_model);
+                        }
+                        else if (response == "ORA-01400") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Product ID Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.Message).delay(800).fadeOut(10000);
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").attr("class", "ui-state-highlight").html("Error Occured !!.").delay(800).fadeOut(10000);
+                        LoadData();
+                    }
+                });
+
+            }
+            else
+            {
+                $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+            }
+        }
+</script>
+
+</head>
+<body id="FormBody">
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.Hidden("hdnIsInsert", true)
+            @Html.HiddenFor(m => m.PRODUCT_VERSION)
+            <div class="form-group">
+                <fieldset style="width:70%; margin:0px 0px 0px 200px">
+                    <table>
+                        @Html.ValidationSummary(true)
+                        <tr class="field-validation-error">
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_CODE", "Product Code")
+                                @Html.ValidationMessageFor(model => model.PRODUCT_CODE, "*", new { @style = "color:red" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.PRODUCT_CODE, new { @style = "width:200px; border:1px solid gray", @class = "control-label col-md-2" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_NAME", "Product Name")
+                                @Html.ValidationMessageFor(model => model.PRODUCT_NAME, "*", new { @style = "color:red" })
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.PRODUCT_NAME, new { @style = "width:300px; border:1px solid gray" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PACK_SIZE", "Pack Size")
+                            </td>
+                            <td style="padding-left:20px">
+                                <select id="PACK_SIZE" class="textField" style="width: 67%;"></select>
+                                @*@Html.TextBoxFor(model => model.PACK_SIZE, new { @style = "width:200px; border:1px solid gray" })*@
+                                @*@Html.ValidationMessageFor(model => model.PACK_SIZE)*@
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("BONUS_ALLOW", "Bonus Allow")
+                            </td>
+                            <td style="border: 1px solid gray; width: 100px; padding-left: 40px">
+                                @Html.RadioButton("BONUS_ALLOW", "Y")
+                                @Html.Label("Yes", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("BONUS_ALLOW", "N")
+                                @Html.Label("No", new { @style = "font-family:Tahoma; font-size:small" })
+                                @*@Html.ValidationMessageFor(model => model.BONUS_ALLOW)*@
+                            </td>
+
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("GROUP_CODE", "Group")
+                            </td>
+                            <td style="padding-left:20px">
+                                <select id="GROUP_CODE" class="textField" style="width: 67%;"></select>
+                                @*@Html.TextBoxFor(model => model.BRAND_CODE, new { @style = "width:200px; border:1px solid gray", tabindex = 4 })*@
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("DISCOUNT_ALLOW", "Discount Allow")
+                            </td>
+                            <td style="border:1px solid gray; padding-left:40px">
+                                @Html.RadioButton("DISCOUNT_ALLOW", "Y")
+                                @Html.Label("Yes", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("DISCOUNT_ALLOW", "N")
+                                @Html.Label("No", new { @style = "font-family:Tahoma; font-size:small" })
+                                @*@Html.ValidationMessageFor(model => model.DISCOUNT_ALLOW)*@
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_CATEGORY", "Brand")
+                            </td>
+                            <td style="padding-left:20px">
+                                <select id="BRAND_CODE" class="textField" style="width: 67%;"></select>
+                                @*@Html.TextBoxFor(model => model.PRODUCT_CATEGORY, new { @style = "width:200px; border:1px solid gray" })*@
+                            </td>
+                            <td class="tdLabel">
+                                @Html.Label("DISCOUNT_TYPE", "Discount Type")
+                            </td>
+
+                            <td style="border:1px solid gray; padding-left:40px">
+                                @Html.RadioButton("DISCOUNT_TYPE", "P")
+                                @Html.Label("%", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("DISCOUNT_TYPE", "F", new { @style = "padding left:10px" })
+                                @Html.Label("Taka", new { @style = "font-family:Tahoma; font-size:small" })
+                                @*@Html.ValidationMessageFor(model => model.DISCOUNT_TYPE)*@
+                            </td>
+                        </tr>
+                        <tr>
+
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_CATEGORY", "Category")
+                            </td>
+                            <td style="padding-left:20px">
+                                <select id="PRODUCT_CATEGORY" class="textField" style="width: 67%;"></select>
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("STATUS", "Status")
+                            </td>
+                            <td style="border:1px solid gray; width:200px; padding-left:40px">
+                                @Html.RadioButton("STATUS", "A", new { @checked = "checked" })
+                                @Html.Label("Active", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("STATUS", "I")
+                                @Html.Label("Inactive", new { @style = "font-family:Tahoma; font-size:small" })
+                                @*@Html.ValidationMessageFor(model => model.STATUS)*@
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("DISCOUNT_VAL", "Discount Value")
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.DISCOUNT_VAL, new { @style = "width:200px; border:1px solid gray" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("SHIPPER_QTY", "Shipper Qty")
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.SHIPPER_QTY, new { @style = "width:200px; border:1px solid gray" })
+                            </td>
+                        </tr>
+                    </table>
+                </fieldset>
+            </div>
+        }
+
+  
+    <div id="PageGrid" class="MainGrid" style="width:68.7%; margin:0px 0px 0px 230px"></div>
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteProduct()" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+    </div>
+
+    <div id="divProductInfo" style="display:none">
+        <table>
+            <tr>
+                @*<td><label style="font-family:Tahoma; font-size:small;">Search By Product Code: </label></td>
+                    <td><input type="text" id="txtProductCode" class="form-control" placeholder="Enter Product Code" style=" border:1px solid gray" /></td>*@
+                <td><label style="font-family:Tahoma; font-size:small;">Search By Product Name: </label></td>
+                <td><input type="text" id="txtProductName" class="form-control" placeholder="Enter Product Name" style=" border:1px solid gray; width:250px" /></td>
+
+            </tr>
+        </table>
+        <table class="paginated" id="tblProduct" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:920px">
+            <thead>
+                <tr>
+                    @*<th>Product Code</th>*@
+                    <th>Product Name</th>
+                    <th>Pack Size</th>
+                    <th>Group</th>
+                    <th>Product Category</th>
+                    <th>Brand Code</th>
+                    <th>Bonus Allow</th>
+                    <th>Discount Allow</th>
+                    <th>Discount Type</th>
+                    <th>Discount Val</th>
+                    <th>Shipper Qty</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="ftbody"></tbody>
+        </table>
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>

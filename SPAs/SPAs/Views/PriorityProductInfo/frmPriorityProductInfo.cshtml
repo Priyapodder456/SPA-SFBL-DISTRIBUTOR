@@ -1,0 +1,487 @@
+﻿@model SPAs.Models.PriorityProductMstModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            //Check Date range
+            $('#EFFECT_START_DATE,#EFFECT_END_DATE').change(function () {
+                var startDate = $("#EFFECT_START_DATE").data("kendocurrentDatePicker").value();
+                var endDate = $("#EFFECT_END_DATE").data("kendocurrentDatePicker").value();
+
+                var diff = Math.round((endDate - startDate) / 1000 / 60 / 60 / 24);
+
+                if (diff < 0) {
+                    var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                    $('#EFFECT_START_DATE').data("kendocurrentDatePicker").value(todayDate);
+                    $('#EFFECT_END_DATE').data("kendocurrentDatePicker").value(todayDate);
+                    $("#MessageText").show(500).css("color", "Red").html("From Date Must Less Than To Date.").delay(800).fadeOut(3000);
+                }
+            });
+
+            //Check Date range
+            $('#txtFromDate,#txtToDate').change(function () {
+                var startDate = $("#txtFromDate").data("kendocurrentDatePicker").value();
+                var endDate = $("#txtToDate").data("kendocurrentDatePicker").value();
+
+                var diff = Math.round((endDate - startDate) / 1000 / 60 / 60 / 24);
+
+                if (diff < 0) {
+                    var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                    $('#txtFromDate').data("kendocurrentDatePicker").value(todayDate);
+                    $('#txtToDate').data("kendocurrentDatePicker").value(todayDate);
+                    $("#MessageText").show(500).css("color", "Red").html("From Date Must Less Than To Date.").delay(800).fadeOut(3000);
+                }
+            });
+            //Start Kendo Grid
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "PRIO_PRO_DTL_SLNO",
+                        fields: {
+                            //COLL_RET_DTL_SLNO: { type: "string", editable: true},
+                            PRIO_PRO_MST_SLNO: { type: "string", editable: true },
+                            PRODUCT_CODE: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                            PRODUCT_NAME: { type: "string", editable: true },
+                            PACK_SIZE: { type: "string", editable: true },
+                            EFFECT_START_DATE: { editable: false,  type: "string" },
+                            EFFECT_END_DATE: { editable: false, type: "string" },
+                            MST_REMARKS: { editable: true, type: "string" },
+                            REMARKS: { editable: true, type: "string" },
+                            STATUS: { type: "string", editable: true, validation: { required: true }, defaultValue: "Active" }
+                        }
+                    }
+
+                },
+                pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                scorlable: false,
+                height: 280,
+                edit: function (e) {
+                    $("[name='PRODUCT_CODE']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            ProductPriceInfo();
+                        }
+                    });
+                },
+                toolbar: [{
+                    text: "Add Items",
+                    className: "btnAddContainer",
+                    imageClass: "k-icon k-add"
+                }],
+                columns: [
+                    { field: "PRIO_PRO_MST_SLNO", title: "Master Code",  editable: false, filterable: false, hidden:true },
+                    { field: "PRODUCT_CODE", title: "Product Code", width: 70, editable: false, filterable: false },
+                    { field: "PRODUCT_NAME", title: "Product Name", editable: false, width: 210, filterable: false },
+                    { field: "PACK_SIZE", title: "Pack Size", editable: false, width: 110, filterable: false },
+                    { field: "EFFECT_START_DATE", title: "Start Date",format: "{0:dd/MM/yyyy}", editable: false, width: 100, filterable: false, hidden: true },
+                    { field: "EFFECT_END_DATE", title: "End Date", format: "{0:dd/MM/yyyy}", editable: false, width: 100, filterable: false, hidden: true },
+                    { field: "STATUS", title: "Status", filterable: false, editor: ddlActiveInactive, width: 70 },
+                    { field: "MST_REMARKS", title: "Mst Remarks", filterable: false, width: 80, hidden:true },
+                    { field: "REMARKS", title: "Remarks", filterable: false, width: 80 },
+                    { command: [{ name: "EditRow", text: "Edit", click: editEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 70 },
+                    { command: [{ name: "RemoveRow", text: "Remove", click:removeData }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove Row", width:80 }
+                ]
+            }).data('kendoGrid');
+
+            //adding new row
+            $('.btnAddContainer').click(function () {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; 
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageGrid").data("kendoGrid");
+
+                    $("#PageGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].PRODUCT_NAME == "") {
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+                    }
+                }
+
+            });
+
+            //Product Code wise Filter table row 
+            $("#txtProductName").keyup(function () {
+                $("#ftbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ftbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //double Click event on Retailer table row
+            $('#tblProduct').delegate('td', 'dblclick', function () {
+
+                var $this = $(this);
+                var row = $this.closest("tr");
+                var code = row.find('td:first-child').text();
+                var name = row.find('td:eq(1)').text();
+                var packSize = row.find('td:eq(2)').text();
+
+                var gridCiItem = $('#PageGrid').data('kendoGrid');
+                var selectedItem = (gridCiItem.dataItem(gridCiItem.select()));
+
+                var isTrue = 1;
+                var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+                data = dataSource.data(); // Get Detail Grid Data              
+                if (dataSource.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+                        if (data[i].PRODUCT_CODE == code) {
+                            isTrue = 0;
+                            $("#MessageText").show(500).css("color", "red").html("Duplicate Data!").delay(800).fadeOut(10000);
+                        }
+                    }
+                }
+
+                if (isTrue == 1) {
+                    selectedItem.set("PRODUCT_CODE", code);
+                    selectedItem.set("PRODUCT_NAME", name);
+                    selectedItem.set("PACK_SIZE", packSize);
+                    var cell = $('#PageGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                    $('#PageGrid').data('kendoGrid').editCell(cell);
+                }
+
+                confirmProductWindow.close();
+            });
+
+
+            //Priority Product Date wise data search information
+            $('#btnSearch').click(function () {
+                $("#PageGrid").data("kendoGrid").dataSource.data([]);
+                var fromDate = $('#txtFromDate').val();
+                var toDate = $('#txtToDate').val();
+
+                $.ajax({
+                    url: '@Url.Action("GetPriorityInfo", "PriorityProductInfo")',
+                    type: 'POST',
+                    data: { fromDate: fromDate, toDate: toDate },
+                    success: function (data) {
+                        if (data != '')
+                        {
+                            $("#PageGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else
+                        {
+                            $("#PageGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found Between The Date Range!</b></td></tr>');
+                        }
+                    }
+                });
+            });
+        });
+        /*************************End of ready function**********************************/
+
+        //Kendo Edit Event Handler
+        function editEvent() {
+            $("#hdnIsInsert").val(false);
+            //('#REMARKS').val(model_PriorityMst.REMARKS);
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            dataItem = (pageGrid.dataItem(pageGrid.select()));
+            $('#PRIO_PRO_MST_SLNO').val(dataItem.PRIO_PRO_MST_SLNO);
+            $('#EFFECT_START_DATE').val(dataItem.EFFECT_START_DATE);
+            $('#EFFECT_END_DATE').val(dataItem.EFFECT_END_DATE);
+            $('#MST_REMARKS').val(dataItem.MST_REMARKS);
+        }
+        //Function Kendo Event Handeler
+        function removeData()
+        {
+            var grid = $('#PageGrid').data("kendoGrid");
+            var dataItem = (grid.dataItem(grid.select()));//select grid row
+            $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+        }
+
+        //Function For Product Grid
+        var confirmProductWindow;
+        function ProductPriceInfo() {
+            confirmProductWindow = $('#divProductInfo').kendoWindow({
+                width: "620px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Product Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 300 }
+            }).data('kendoWindow');
+
+            confirmProductWindow.open();
+        }
+
+        //Function for load product Information
+        function LoadProduct() {
+            var productName = $('#txtProductName').val();
+            $('#ftbody').html('');
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetProductInfo", "PriorityProductInfo")',
+                data: JSON.stringify({ productName: productName }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        var trow = $('<tr></tr>');
+                        trow.append('<td>' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td style="display:none">' + val.PACK_SIZE + '</td>');
+                        $('#tblProduct tbody').append(trow);
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                }
+            });
+        }
+
+        //Function Clear Data
+        function ClearProduct()
+        {
+            $('#txtProductName').val('');
+            $('#ftbody').html('');
+        }
+
+        //Reset Function
+        function Reset() {
+            $('#hdnIsInsert').val(true);
+            $('#PageGrid').data("kendoGrid").dataSource.data([]);
+            $('#MST_REMARKS').val('');
+            $('#EFFECT_START_DATE').data('kendoCalendar').value("")
+        }
+
+        //Validation Grid
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].PRODUCT_CODE == "Press (F9)") || (data[i].PRODUCT_CODE == "")) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+        //Save Update Function
+        var saveStatus = 0;
+        function Save() {
+            saveStatus = 0;
+            GridValidation();
+            CheckRequiredTextBoxMaxLength('EFFECT_START_DATE', 50);
+            CheckRequiredTextBoxMaxLength('EFFECT_END_DATE', 50);
+            if (saveStatus == 0 && gridInput == 0) {
+                model_PriorityMst.PriorityDetails = [];
+                model_PriorityMst.PRIO_PRO_MST_SLNO = $('#PRIO_PRO_MST_SLNO').val();
+                model_PriorityMst.EFFECT_START_DATE = $('#EFFECT_START_DATE').val();
+                model_PriorityMst.EFFECT_END_DATE = $('#EFFECT_END_DATE').val();
+                model_PriorityMst.MST_REMARKS = $('#MST_REMARKS').val();
+
+                var detailDataSource = $('#PageGrid').data("kendoGrid").dataSource;
+                var detailData = detailDataSource.data();
+
+                if (detailData.length > 0) {
+                    for (var i = 0; i < detailData.length; i++) {
+                        model_PriorityDtl.PRIO_PRO_DTL_SLNO = detailData[i].PRIO_PRO_DTL_SLNO;
+                        model_PriorityDtl.PRODUCT_CODE = detailData[i].PRODUCT_CODE;
+                        model_PriorityDtl.STATUS = detailData[i].STATUS;
+                        model_PriorityDtl.REMARKS = detailData[i].REMARKS;
+
+                        model_PriorityMst.PriorityDetails.push(model_PriorityDtl);
+                        model_PriorityDtl = { "PRIO_PRO_DTL_SLNO": "", "PRIO_PRO_MST_SLNO": "", "PRODUCT_CODE": "", "STATUS": "", "REMARKS": "" };
+                    }
+                }
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "PriorityProductInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_PriorityMst, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                        }
+                        else if (response.status = "Error") {
+                            $("#MessageText").show(500).css('color', 'red').html("Detail Information Required.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == " ORA-01400") {
+                            $("#MessageText").show(500).css('color', 'red').html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css('color', 'red').html("Entered Product Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").show(500).css('color', 'red').html(response.Message).delay(800).fadeOut(10000);
+                        }
+                    },
+
+                    error: function () {
+                        $("#MessageText").show(500).css("color", "red").html("Product Already Exist !!.").delay(800).fadeOut(10000);
+                    }
+                });
+            }
+            else {
+                $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+            }
+        }
+        //Json Object
+        var model_PriorityMst = { "PRIO_PRO_MST_SLNO": "", "EFFECT_START_DATE": "", "EFFECT_END_DATE": "", "MST_REMARKS": "", "PriorityDetails": [] };
+        var model_PriorityDtl = { "PRIO_PRO_DTL_SLNO": "", "PRIO_PRO_MST_SLNO": "", "PRODUCT_CODE": "", "STATUS": "", "REMARKS": "" };
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+
+        @using (Html.BeginForm())
+        {
+            @Html.ValidationSummary(true)
+            <fieldset style="width:28%; margin:0px 0px 0px 220px">
+                @Html.Hidden("PRIO_PRO_MST_SLNO")
+                @Html.Hidden("PRIO_PRO_DTL_SLNO")
+                @Html.Hidden("hdnIsInsert", true)
+                <table>
+                    <tr>
+                        <td class="tdLabel">@Html.Label("EFFECT_START_DATE", "Start Date")</td>
+                        <td>@Html.ValidationMessageFor(model => model.EFFECT_START_DATE, "*", new { @style = "color:red" })</td>
+                        <td>@Html.TextBoxFor(model => model.EFFECT_START_DATE, new { @style = "width:200px;", @class = "currentDatePicker" })</td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel">@Html.Label("EFFECT_END_DATE", "End Date")</td>
+                        <td>@Html.ValidationMessageFor(model => model.EFFECT_END_DATE, "*", new { @style = "color:red" })</td>
+                        <td>@Html.TextBoxFor(model => model.EFFECT_END_DATE, new { @style = "width:200px;", @class = "advancedDatePicker" })</td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel">@Html.Label("REMARKS", "Remarks")</td>
+                        <td></td>
+                        <td>@Html.TextAreaFor(model => model.MST_REMARKS, new { @style = "width:200px; border:1px solid gray" })</td>
+                    </tr>
+                </table>
+            </fieldset>
+
+            <fieldset style="width:27.5%; margin:0px 0px 0px 620px; position:absolute; top:20%">
+                <legend class="tdLabel">Search</legend>
+                <table>
+                    <tr>
+                        <td class="tdLabel"><label>From Date</label></td>
+                        <td><input type="text" id="txtFromDate" class="advancedDatePicker" style="width:160px;" /></td>
+                    </tr>
+                    <tr>
+                        <td class="tdLabel"><label>To Date</label></td>
+                        <td><input type="text" id="txtToDate" class="advancedDatePicker" style="width:160px;" /></td>
+                    </tr>
+                </table>
+            </fieldset>
+        }
+  
+    <div id="PageGrid" class="MainGrid" style="width:70%; margin:0px 0px 0px 180px; top:10px"></div>
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+    </div>
+
+    <div id="divProductInfo" style="display:none">
+        <table>
+            <tr>
+                <td><label style="font-family:Tahoma; font-size:small;">Search By Product Name: </label></td>
+                <td><input type="text" id="txtProductName" class="form-control" placeholder="Enter Product Name" style=" border:1px solid gray; width:200px" /></td>
+                <td><input type="button" id="btnSearchProduct" value="Search" onclick="LoadProduct()" /></td>
+                <td><input type="button" id="btnClearProduct" value="Clear" onclick="ClearProduct()" /></td>
+            </tr>
+        </table>
+        <table class="paginated" id="tblProduct" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:590px">
+            <thead>
+                <tr>
+                    <th>Product Code</th>
+                    <th>Product Name</th>
+                    @*<th>Pack Size</th>*@
+                </tr>
+            </thead>
+            <tbody id="ftbody"></tbody>
+        </table>
+    </div>
+
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+
+

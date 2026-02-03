@@ -1,0 +1,666 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<script src="~/Scripts/hr_bijoyunicode_v3.js"></script>
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+            $("input[type=text]").focus(function () {
+                ClearBorderRequiredMsg();
+            });
+
+            $("select").on("click", function () {
+                ClearBorderRequiredMsg();
+            });
+            $("textarea").on("click", function () {
+                ClearBorderRequiredMsg();
+            });
+
+            LoadCategory();
+
+            function LoadCategory() {
+                $.ajax({
+                    url: '/RetailerInfo/GetCategory',
+                    type: 'POST',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ TypeCode: "" }),
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        $('#RETAILER_CATEGORY').empty();
+                        $.each(data, function (i, item) {
+                            $('#RETAILER_CATEGORY').append($('<option>', { value: item.RETAILER_CATEGORY, html: item.RETAILER_CATEGORY_NAME }, '<option/>'));                         
+                        });
+                    },
+                    error: function () {
+                        alert("Failed to load Customer");
+                    }
+                });
+            }
+
+
+            //Check Numeric figure
+            $("#DISCOUNT_VAL").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            $("#DISTANCE").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            $("#MONTHLE_AVG_SALES").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            $("#CONTRIBUTION").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            $("#CREDIT_LIMIT_AMOUNT").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            $("#CREDIT_LIMIT_DAY").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+            /***End Check Numeric Figure****/
+            //Popup Kendo UI
+            $('#btnSearch').click(function () {
+                popup();      
+            });
+            function popup()
+            {
+                $("#PageGrid").data("kendoGrid").dataSource.data([]);
+
+                RetailerInfo.center();
+                RetailerInfo.open();
+                $.ajax({
+                    url: '@Url.Action("GetRetailerInfo", "RetailerInfo")',
+                    type: 'GET',               
+                    success: function (data) {
+                        $("#PageGrid").data("kendoGrid").dataSource.data(data);
+                    }
+                });
+            }
+           
+
+            //Attribute Activities
+            $('#RETAILER_CODE').attr('disabled', true);
+
+            //Kendo Initialize
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RETAILER_CODE",
+                        fields: {
+                            RETAILER_CODE: { editable: false, nullable: false },
+                            RETAILER_NAME: { editable: false, nullable: true },
+                            ADDRESS: { editable: false, nullable: true },
+                            CONTACT_NO: { editable: false, nullable: true },
+                            EMAIL: { editable: false, nullable: true },
+                            RETAILER_CATEGORY: { editable: false, nullable: true },
+                            RETAILER_TYPE: { editable: false, nullable: true },
+                            WORKSTATION: { editable: false, nullable: true },
+                            DISTANCE: { editable: false, nullable: true },
+                            MONTHLE_AVG_SALES: { editable: false, nullable: true },
+                            CONTRIBUTION: { editable: false, nullable: true },
+                            BASE_EXCHQ: { editable: false, nullable: true },
+                            SPEC_DISCOUNT: { editable: false, nullable: true },
+                            PRICE_TYPE: { editable: false, nullable: true },
+                            DISCOUNT_VAL: { editable: false, nullable: true },
+                            CREDIT_LIMIT_AMOUNT: { editable: false, nullable: true },
+                            CREDIT_LIMIT_DAY: { editable: false, nullable: true },
+                            REMARKS: { editable: false, nullable: true },
+                            STATUS: { editable: false, nullable: true },
+                            check_row: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10
+                //transport: {
+                //    read: {
+                //        url: "/RetailerInfo/GetRetailerInfo",
+                //        type: "POST"
+                //    }
+                //}
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                scorlable: false,
+                toolbar: [ { template: "<input type='text' id='txtInput'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+
+                height: 250,
+                columns: [
+                    { field: "RETAILER_CODE", title: "Retailer Code", width: 110 },
+                    { field: "RETAILER_NAME", title: "Retailer Name", width: 110 },
+                    { field: "ADDRESS", title: "Address", width: 140 },
+   
+
+                    //{ command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 55 }
+                    ]
+            }).data('kendoGrid');
+
+            $("#txtInput").keyup(function () {
+                var val = $(this).val();
+                $("#PageGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "RETAILER_CODE", operator: "contains", value: val },
+                         { field: "RETAILER_NAME", operator: "contains", value: val },
+                         { field: "ADDRESS", operator: "contains", value: val },
+                        
+
+                    ]
+                });
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#PageGrid").dblclick(function () {
+
+                var gridData = $("#PageGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select()));
+                var RetailerCode = selectedItem.RETAILER_CODE;         
+
+
+                $.ajax({                  
+
+                    type: 'POST',
+                    url: '@Url.Action("GetRetailerDetail", "RetailerInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ RetailerCode: RetailerCode }),
+                    contentType: 'application/json; charset=utf-8',
+
+
+                    success: function (data) {
+                        if (data.length > 0) {
+
+                            _EditEvent(data[0]);                         
+
+                        }
+                        else {
+                            RetailerInfo.close();                    
+                        }
+                    },
+                   
+                    
+                });
+
+
+             
+            })
+
+    
+        /**************End of ready function**********/
+        //Function For retailer Grid
+    
+            RetailerInfo = $('#divRetailerInfo').kendoWindow({
+                width: "950px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Retailer Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 210 }
+            }).data('kendoWindow');
+
+           
+       
+    
+        /***********Delete Function**********************/
+      
+            $("#btnConfirmationYes").click(function () {
+
+                var code = $('#RETAILER_CODE').val();
+                $("#hdnIsInsert").val(true);
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteRetailer", "RetailerInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ code: code }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Deletesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                            ConfirmWindow.close();
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("color", "red").html("Error Occured.").delay(800).fadeOut(10000);
+                        //LoadData();
+                        ConfirmWindow.close();
+                    }
+                });
+
+            });
+
+            
+            $('#btnConfirmationNo').click(function () {
+                ConfirmWindow.close();
+            });
+            $('#btnDelete').click(function () {
+                ConfirmWindow.open();
+            });
+       
+        //Confirm Cancel Window
+        var ConfirmWindow = $('#DeleteConfirmWindow').kendoWindow({
+            width: "30%",
+            height: "10%",
+            draggable: true,
+            modal: true,
+            title: "Do You Want To Delete This Record?",
+        }).data("kendoWindow").center();
+
+ 
+        function Clear() {
+            $('#txtFromCode').val('');
+            $('#txtToCode').val('');
+            $('#txtName').val('');
+            $("#PageGrid").data("kendoGrid").dataSource.data([]);
+        }
+
+        //Reset Function
+        $('#btnReset').click(function () {
+            //$('#RETAILER_CODE').attr('disabled', true);
+            $("#hdnIsInsert").val(true);
+            $('#RETAILER_VERSION').val('');            
+            $('#RETAILER_CODE').val('');
+            $('#RETAILER_NAME').val('');
+            $('#AddressBangla').val('');
+            $('#RETAILER_NAME_BANGLA').val('');
+            $('#RetailerLocation').val('');
+            $('#CONTACT_PERSON').val('');
+            $('#ADDRESS').val('');
+            $('#CONTACT_NO').val('');
+            $('#EMAIL').val('');
+            $('#RETAILER_CATEGORY').val('');
+            $('#RETAILER_TYPE').val('');
+            $('#WORKSTATION').val('');
+            $('#DISTANCE').val('');
+            $('#MONTHLE_AVG_SALES').val('');
+            $('#CONTRIBUTION').val('');
+            $('#BASE_EXCHQ').val('');
+            $('input[name=SPEC_DISCOUNT]:checked').prop('checked', false);
+            $('#PRICE_TYPE').val('');
+            $('#DISCOUNT_VAL').val('');
+            $('#CREDIT_LIMIT_AMOUNT').val('');
+            $('#CREDIT_LIMIT_DAY').val('');
+            $('#REMARKS').val('');
+            $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+
+            $('#txtFromCode').val('');
+            $('#txtToCode').val('');
+            $('#RETAILER_CODE').css('border-color', 'gray');
+            $('#RETAILER_NAME').css('border-color', 'gray');
+        });
+
+        //Fuction Edit Kendo Event
+        function _EditEvent(dataItem) {
+
+          
+
+            $("#hdnIsInsert").val(false);
+            $('#RETAILER_CODE').attr('disabled', true);
+          
+
+            $('#RETAILER_CODE').val(dataItem.RETAILER_CODE);
+            $('#RETAILER_NAME').val(dataItem.RETAILER_NAME);
+            $('#ADDRESS').val(dataItem.ADDRESS);
+
+      
+            $('#RETAILER_NAME_BANGLA').val(dataItem.RETAILER_NAME_BANGLA);
+            $('#AddressBangla').val(dataItem.AddressBangla);
+            $('#RetailerLocation').val(dataItem.RetailerLocation);
+            $('#CONTACT_PERSON').val(dataItem.CONTACT_PERSON);
+
+            $('#CONTACT_NO').val(dataItem.CONTACT_NO);
+            $('#EMAIL').val(dataItem.EMAIL);
+            $('#RETAILER_CATEGORY').val(dataItem.RETAILER_CATEGORY);
+            $('#RETAILER_TYPE').val(dataItem.RETAILER_TYPE);
+            $('#WORKSTATION').val(dataItem.WORKSTATION);
+            $('#DISTANCE').val(dataItem.DISTANCE);
+            $('#MONTHLE_AVG_SALES').val(dataItem.MONTHLE_AVG_SALES);
+            $('#CONTRIBUTION').val(dataItem.CONTRIBUTION);
+            $('#BASE_EXCHQ').val(dataItem.BASE_EXCHQ);
+      
+            $('#RETAILER_VERSION').val(dataItem.RETAILER_VERSION);
+            if (dataItem.SPEC_DISCOUNT == "Y") {
+                $('input[name=SPEC_DISCOUNT]').filter("[value='Y']").prop('checked', true);
+            }
+            else if (dataItem.SPEC_DISCOUNT == "N") {
+                $('input[name=SPEC_DISCOUNT]').filter("[value='N']").prop('checked', true);
+            }
+            else {
+                $('input[name=SPEC_DISCOUNT]').prop('checked', false);
+            }
+            $('#PRICE_TYPE').val(dataItem.PRICE_TYPE);
+            $('#DISCOUNT_VAL').val(dataItem.DISCOUNT_VAL);
+            $('#CREDIT_LIMIT_AMOUNT').val(dataItem.CREDIT_LIMIT_AMOUNT);
+            $('#CREDIT_LIMIT_DAY').val(dataItem.CREDIT_LIMIT_DAY);
+            $('#REMARKS').val(dataItem.REMARKS);
+
+            if (dataItem.STATUS == "A") {
+                $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            }
+            else if (dataItem.STATUS == "I") {
+                $('input[name=STATUS]').filter("[value='I']").prop('checked', true);
+            }
+            else {
+                $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            }
+
+            RetailerInfo.close();
+        }
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+        $('#btnSave').click(function () {
+            
+      
+            var Input = InputValidation('RETAILER_NAME') + InputValidation('MONTHLE_AVG_SALES') + InputValidation('ADDRESS') + InputValidation('CONTACT_PERSON') + InputValidation('CONTACT_NO') + InputValidation('RetailerLocation') + InputValidation('RETAILER_CATEGORY') + InputValidation('RETAILER_TYPE');
+            if (Input == 0) {
+                model_Retailer.RETAILER_CODE = $('#RETAILER_CODE').val();
+                model_Retailer.RETAILER_NAME = $('#RETAILER_NAME').val();
+                model_Retailer.ADDRESS = $('#ADDRESS').val();
+                model_Retailer.AddressBangla = $('#AddressBangla').val();
+                model_Retailer.RETAILER_NAME_BANGLA = $('#RETAILER_NAME_BANGLA').val();
+                model_Retailer.CONTACT_PERSON = $('#CONTACT_PERSON').val();
+                
+                model_Retailer.RetailerLocation = $('#RetailerLocation').val();
+                model_Retailer.CONTACT_NO = $('#CONTACT_NO').val();
+                model_Retailer.EMAIL = $('#EMAIL').val();
+                model_Retailer.RETAILER_CATEGORY = $('#RETAILER_CATEGORY').val();
+                model_Retailer.RETAILER_TYPE = $('#RETAILER_TYPE').val();
+                model_Retailer.WORKSTATION = $('#WORKSTATION').val();
+                model_Retailer.DISTANCE = $('#DISTANCE').val();
+                model_Retailer.MONTHLE_AVG_SALES = $('#MONTHLE_AVG_SALES').val();
+                model_Retailer.CONTRIBUTION = $('#CONTRIBUTION').val();
+                model_Retailer.BASE_EXCHQ = $('#BASE_EXCHQ').val();
+                model_Retailer.SPEC_DISCOUNT = $('input[name=SPEC_DISCOUNT]:checked').val();
+                model_Retailer.PRICE_TYPE = $('#PRICE_TYPE').val();
+                model_Retailer.DISCOUNT_VAL = $('#DISCOUNT_VAL').val();
+                model_Retailer.CREDIT_LIMIT_AMOUNT = $('#CREDIT_LIMIT_AMOUNT').val();
+                model_Retailer.CREDIT_LIMIT_DAY = $('#CREDIT_LIMIT_DAY').val();
+                model_Retailer.REMARKS = $('#REMARKS').val();
+                model_Retailer.STATUS = $('input[name=STATUS]:checked').val();
+                model_Retailer.RETAILER_VERSION = $('#RETAILER_VERSION').val();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "RetailerInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_Retailer, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                            $('#RETAILER_CODE').val(response.maxRetailerCode);
+                            $('#tblProductPrice tbody tr').remove();
+                         
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                            $('#tblProductPrice tbody tr').remove();
+                           
+                        }
+                        else if (response == " ORA-01400") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Entered Product Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                         
+                            $("#MessageText").html(response.Message);
+                            $("#MessageText").css("color", "red");
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("color", "red").html("Error Occured.").delay(800).fadeOut(10000);
+                        $('#tblProductPrice tbody tr').remove();
+                    }
+                });
+
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+
+        //Json Object
+        var model_Retailer = {
+            "RETAILER_CODE": "", "RETAILER_NAME": "", "ADDRESS": "", "AddressBangla": "", "RetailerLocation": "", "CONTACT_PERSON": "", "CONTACT_NO": "", "EMAIL": "", "RETAILER_CATEGORY": "", "RETAILER_TYPE": "", "WORKSTATION": "",
+            "DISTANCE": "", "MONTHLE_AVG_SALES": "", "CONTRIBUTION": "", "BASE_EXCHQ": "", "SPEC_DISCOUNT": "", "PRICE_TYPE": "", "DISCOUNT_VAL": "", "CREDIT_LIMIT_AMOUNT": "",
+            "CREDIT_LIMIT_DAY": "", "REMARKS": "", "STATUS": "", "RETAILER_VERSION": ""
+        };
+
+        });
+    </script>
+
+
+
+
+<div class="box-header with-border">
+    <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+    <div class="col-xs-0 col-sm-0 col-md-6 col-lg-6">
+        <div style="text-align:right;">
+            <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+            <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+            @*<button id="btnDelete" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-remove"></i>Delete</button>*@
+            <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+        </div>
+    </div>
+</div>
+
+
+<div class="box-body">
+    <div class="row">
+
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="hidden" id="RETAILER_CODE" name="RETAILER_CODE" class="form-control" /></div>
+    </div>
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Retailer Name (English)</div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="RETAILER_NAME" name="RETAILER_NAME" class="RequiredField form-control" /></div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                @Html.Hidden("hdnIsInsert", true)
+            <input type="hidden" id="RETAILER_VERSION" name="RETAILER_VERSION" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Retailer Name (Bangla)</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="RETAILER_NAME_BANGLA" name="RETAILER_NAME_BANGLA" class="form-control" onkeydown=" checkkeydown(event);" onkeyup="    checkKeyUp(event)" onkeypress="    return parseunijoy(event, document.getElementById('RETAILER_NAME_BANGLA'))" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Retailer Category </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="RETAILER_CATEGORY" class="RequiredField form-control">
+                @*<option value=""></option>*@
+                @*<option value="B">Bakery and Confectionary</option>
+                <option value="BP">Beauty Parlour</option>
+                <option value="C">Cometics</option>
+                <option value="D">Departmantal Store</option>
+                <option value="GS">General Store</option>
+                <option value="H">Hardware</option>
+                <option value="HC">Hospital or Clinic</option>
+                <option value="MT">Modern Trade</option>
+                <option value="P">Pharmacy</option>
+                <option value="SL">Saloon</option>
+                <option value="S">Stationary</option>
+                <option value="T">T-Shop</option>
+                <option value="O">Others</option>*@
+            </select>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Retailer Type </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="RETAILER_TYPE" class="RequiredField form-control">
+                <option value=""></option>
+                <option value="R">Retailer</option>
+                <option value="W">Whole Sale</option>
+                <option value="B">Both Retailer and Whole Sale</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Address(English)</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="ADDRESS" name="ADDRESS" class="RequiredField form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Price Type </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="PRICE_TYPE" class="form-control">
+                <option value=""></option>
+                <option value="T">TP</option>
+                <option value="M">MRP</option>
+                <option value="S">Special</option>
+                <option value="Employee">Employee</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Address(Bangla)</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="AddressBangla" name="AddressBangla" class="form-control" onkeydown=" checkkeydown(event);" onkeyup="    checkKeyUp(event)" onkeypress="    return parseunijoy(event, document.getElementById('AddressBangla'))" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">RetailerLocation </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="RetailerLocation" class="RequiredField form-control">
+                <option value=""></option>
+                <option value="R">Rular</option>
+                <option value="UM">Urban or Metro</option>
+                <option value="SU">Semi-Urban</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Contact Person</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="CONTACT_PERSON" name="CONTACT_PERSON" class="RequiredField form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Base/Ex HQ/Station</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="BASE_EXCHQ" class="form-control">
+                <option value=""></option>
+                <option value="B">Base</option>
+                <option value="EH">Ex. Head Quater</option>
+                <option value="OS">Out Station</option>
+            </select>
+        </div>
+ 
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Contact No</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="CONTACT_NO" name="CONTACT_NO" class="RequiredField form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Avg Sales </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"> <input type="text" id="MONTHLE_AVG_SALES" name="MONTHLE_AVG_SALES" class="RequiredField form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Email</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="EMAIL" name="EMAIL" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Contribution </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"> <input type="text" id="CONTRIBUTION" name="CONTRIBUTION" class="form-control" /> </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Distance</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DISTANCE" name="DISTANCE" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Discount </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"> <input type="text" id="DISCOUNT_VAL" name="DISCOUNT_VAL" class="form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Workstation</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="WORKSTATION" name="WORKSTATION" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Cre. Limit Amount </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"> <input type="text" id="CREDIT_LIMIT_AMOUNT" name="CREDIT_LIMIT_AMOUNT" class="form-control" /> </div>
+    </div>
+    <div class="row">  
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Cre. Limit Days </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"> <input type="text" id="CREDIT_LIMIT_DAY" name="CREDIT_LIMIT_DAY" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Special Discount</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            @Html.RadioButton("SPEC_DISCOUNT", "Y")
+            @Html.Label("Yes", new { @style = "font-family:Tahoma; font-size:small" })
+            @Html.RadioButton("SPEC_DISCOUNT", "N", new { @checked = "checked" })
+            @Html.Label("No", new { @style = "font-family:Tahoma; font-size:small" })
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Remarks</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="REMARKS" name="REMARKS" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        @*<div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Status</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            @Html.RadioButton("STATUS", "A", new { @checked = "checked" })
+            @Html.Label("Active", new { @style = "font-family:Tahoma; font-size:small" })
+            @Html.RadioButton("STATUS", "I")
+            @Html.Label("Inactive", new { @style = "font-family:Tahoma; font-size:small" })
+        </div>*@
+  
+    </div>
+
+ 
+
+
+
+
+
+</div>
+                       
+
+    <div id="divRetailerInfo" style="display:none">  
+             
+        <div id="PageGrid" class="MainGrid"></div>
+    </div>
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No"  />
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+ 
+

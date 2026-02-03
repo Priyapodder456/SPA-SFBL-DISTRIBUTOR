@@ -1,0 +1,130 @@
+﻿
+hr.style-two {
+    border: 0;
+    height: 1px;
+    margin-top:0px;
+    background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.50), rgba(0, 0, 0, 0));
+}
+
+.focus {
+    border: 2px solid #AA88FF;
+    background-color: #FFEEAA;
+}
+ input:focus { 
+    background-color: lightskyblue;
+}
+
+ input [type=text] {
+    /*border-color:white;
+    border: 2px solid green;*/
+    border: 2px solid #dadada;
+    border-radius: 7px;
+}
+
+ .Button {
+    float: right;
+    width: 60Px;
+    font-weight:bold;
+}
+.AlignRight {
+    float: right;
+}
+
+.RequiredSymbol {
+    color: Red;
+    margin-left: 5px;
+    margin-top: 2px;
+}
+
+.tdTextBox {
+    margin-left: 1PX;
+    margin-top: 2PX;
+    height: 20PX;
+}
+
+
+.tdLabel {
+    margin-left: 10PX;
+    margin-top: 2PX;
+    color: White;
+    font-size: small;
+    font-weight: bold;
+    padding-left: 5PX;
+    height: 15PX;
+    color:#00688B;
+}
+
+.MainGrid {
+    margin-top: 10PX;
+    margin-left: 0PX;
+    margin-right: 0PX;
+   
+}
+.TwoButtonWindow {
+    height: 25px;
+    width: 60px;
+    margin-left: 50px;
+    float: left;
+}
+
+.ThreeButtonWindow {
+    height: 25px;
+    width: 60px;
+    margin-left: 30px;
+    float: left;
+}
+
+.PopUpGrid {
+    margin-top: 5px;
+}
+
+.PopUpButton {
+    height: 25px;
+    width: 60px;
+    margin-left: 125px;
+    margin-top: 10px;
+    float: left;
+}
+
+.ReadOnlyTextbox {
+    background-color: Silver;
+    border: none;
+    height: 19px;
+    color: green;
+}
+
+
+
+
+.hideme
+{
+    display:none;
+    visibility:hidden;
+}
+.showme
+{
+    display:inline;
+    visibility:visible;
+}
+
+
+
+
+
+
+
+/* Scrolling off Popup Window       */
+
+    #PopupWindow {
+        width: auto;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: hidden;
+      
+    }
+    #SearchWindow{
+         width: auto;
+        height: auto;
+        overflow-x: hidden;
+        overflow-y: hidden;
+    }

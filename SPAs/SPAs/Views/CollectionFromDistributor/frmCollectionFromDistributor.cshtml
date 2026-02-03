@@ -1,0 +1,780 @@
+﻿@model SPAs.Models.CollDistributorModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+        //Enabled-Disabled Attribute
+        $('#btnSubmit').attr('disabled', false);
+        $('#btnDelete').attr('disabled', false);
+        //$("#PageGrid").data("kendoGrid").showColumn(14);
+       
+
+        var PageDetailGridDataSource = new kendo.data.DataSource({
+            batch: true,
+            schema: {
+                model: {
+                    id: "COLL_DIST_DTL_SLNO",
+                    fields: {
+                        CUSTOMER_CODE: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                        CUSTOMER_NAME: { type: "string", editable: true },
+                        ADDRESS: { type: "string", editable: true },
+                        VOUCHER_NO: { editable: true, nullable: true, validation: { required: true } },
+                        VOUCHER_DATE: { type: "date", editable: true, validation: { required: true } },
+                        BRANCH_CODE: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                        BRANCH_NAME: { type: "string", editable: true, defaultValue: "Press (F9)" },
+                        INVOICE_NO: { editable: true, nullable: true, validation: { required: true } },
+                        COLLECTION_MODE: { type: "string", editable: true, validation: { required: true }, defaultValue: "Cash" },
+                        COLL_RET_DTL_SLNO: { type: "string", editable: true, validation: { required: true } },
+                        COLLECTION_AMT: { type: "number", editable: true, nullable: true },
+                        TDS_AMT: { type: "number", editable: true, nullable: true, validation: { required: true } },
+                        MEMO_COST: { type: "number", editable: true, nullable: true, validation: { required: true } },
+                        BALANCE_AMOUNT: { type: "number", editable: true, nullable: true }
+                    }
+                }
+
+            },
+            pageSize: 10,
+
+            aggregate: [
+                { field: "TDS_AMT", aggregate: "sum" },
+                { field: "MEMO_COST", aggregate: "sum" },
+                { field: "COLLECTION_AMT", aggregate: "sum" }
+            ]
+
+        });
+
+        //Initializing Main page details Kendo Grid Colums
+        var PageDeailsGrid = $('#PageGrid').kendoGrid({
+            dataSource: PageDetailGridDataSource,
+            pageable: true,
+            editable: true,
+            selectable: "row",
+            navigatable: true,
+            filterable: true,
+            sortable: true,
+            scorlable: false,
+            height: 320,
+            edit: function (e) {
+                $("[name='CUSTOMER_CODE']", e.container).keyup(function (event) {
+                    if (event.keyCode == 120) {
+                        DistributorInfo();
+                        LoadDistributor();
+                    }
+                });
+
+                $("[name='BRANCH_NAME']", e.container).keyup(function (event) {
+                    if (event.keyCode == 120) {
+                        BranchInfo();
+                    }
+                });
+            },
+            toolbar: [{
+                text: "Add Items",
+                className: "btnAddContainer",
+                imageClass: "k-icon k-add"
+            }],
+            columns: [
+                //{ field: "COLL_RET_MST_SLNO", title: "Master Code", editable: false, hidden: true },
+                { field: "CUSTOMER_CODE", title: "Dis.Code", editable: false, hidden: false },
+                { field: "COLL_DIST_DTL_SLNO", title: "Detail Code", editable: false, hidden: true },
+                { field: "CUSTOMER_NAME", title: "Name", width: 110, filterable: false },
+                { field: "ADDRESS", title: "Address", filterable: false, hidden: false },
+                { field: "COLLECTION_MODE", title: "Collection Mode", filterable: false, editor: ddlCollectionMode },
+                //{ field: "Category", title: "Category", width: "180px", editor: categoryDropDownEditor, template: "#=Category.CategoryName#" },
+                { field: "VOUCHER_NO", title: "Collection No.", filterable: false, editable: true },
+                { field: "VOUCHER_DATE", title: "Date", format: "{0:yyyy-MM-dd}", filterable: false},
+                { field: "INVOICE_NO", title: "Invoice No.", filterable: false, editable: true },
+                { field: "BRANCH_CODE", title: "Branch", filterable: false, hidden: true },
+                { field: "BRANCH_NAME", title: "Branch Name", attributes: { "class": "BRANCH_NAME" }, filterable: false },
+                { field: "TDS_AMT", title: "Total Payment", filterable: false, editable: true, footerTemplate: function (data) { return "Sum: " + data["TDS_AMT"].sum; } },
+                { field: "MEMO_COST", title: "Memo Cost", filterable: false, editable: true, footerTemplate: "Total Memo Cost: #= sum # " },
+                { field: "COLLECTION_AMT", title: "Collection Amount", filterable: false, template: "#= data.TDS_AMT + data.MEMO_COST #", footerTemplate: "Total Amount : #= kendo.toString(sum, '0.00') #" },
+                { field: "BALANCE_AMOUNT", title: "Balance Amount", filterable: false },
+                { command: [{ name: "EditRow", text: "Remove", click: DeleteWindow }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove" }
+            ]
+        }).data('kendoGrid');
+
+        //Kendo Collection Mode Column
+        var CollectionMode = [
+            { text: 'Cash', value: 'Cash' },
+            { text: 'Check', value: 'Check' }
+        ];
+        function ddlCollectionMode(container, options) {
+            $('<input id="ActiveStatus"  data-text-field="text" data-value-field="value" data-bind="value:' + options.field + '"/>')
+                    .appendTo(container)
+                    .kendoDropDownList({
+                        dataTextField: "text",
+                        dataValueField: "value",
+                        change: function (e) {
+                            isValid = 1;
+                        },
+                        dataSource: CollectionMode
+                    });
+        };
+
+        //adding new row in kendo grid
+        $('.btnAddContainer').click(function () {
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data
+            if (parentFlag == 1) {
+                $("#MessageText").html("");
+                var grid = $("#PageGrid").data("kendoGrid");
+
+                $("#PageGrid").data().kendoGrid.bind('dataBound', function () {
+                    this.element.find('tbody tr:first').addClass('k-state-selected');
+                });
+                var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+                var addData = dataSource.data();
+                if (addData != null) { // For Add row when Exiting Data in Grid
+                    for (var i = 0; i < addData.length; i++) {
+                        if (addData[i].CUSTOMER_NAME == "") {
+                            addflag = 0;
+                        }
+                    }
+                }
+                if (addflag == 1) {
+                    grid.addRow();
+                }
+            }
+
+        });
+
+        //double Click event on Retailer table row
+        $('#tblDistributor').delegate('td', 'dblclick', function () {
+
+            var $this = $(this);
+            var row = $this.closest("tr");
+            var code = row.find('td:first-child').text();
+            var name = row.find('td:eq(1)').text();
+            var address = row.find('td:eq(2)').text();
+
+            var gridCiItem = $('#PageGrid').data('kendoGrid');
+            var selectedItem = (gridCiItem.dataItem(gridCiItem.select()));
+
+            var isTrue = 1;
+            var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.hasChanges) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if (data[i].CUSTOMER_CODE == code) {
+                        isTrue = 0;
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Duplicate Data!").delay(800).fadeOut(10000);
+                        $("#MessageText").css("color", "Red");
+                    }
+                }
+            }
+
+            if (isTrue == 1) {
+                selectedItem.set("CUSTOMER_CODE", code);
+                selectedItem.set("CUSTOMER_NAME", name);
+                selectedItem.set("ADDRESS", address);
+                var cell = $('#PageGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                $('#PageGrid').data('kendoGrid').editCell(cell);
+            }
+
+            confirmDeleteWindow.close();
+        });
+
+
+        //Load Branch Information
+        $('#btnSearchBranch').click(function () {
+            var name = $('#txtBranchName').val();
+            $('#ftbody').html('');
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("GetBranchInfo", "CollectionFromDistributor")',
+                    data: JSON.stringify({ name: name }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        $.each(data, function (i, val) {
+                            var trow = $('<tr class="select_row"></tr>');
+                            trow.append('<td>' + val.BRANCH_CODE + '</td>');
+                            trow.append('<td>' + val.BRANCH_NAME + '</td>');
+                            $('#tblBranch tbody').append(trow);
+                        });
+                    },
+                    failure: function (response) {
+                        var r = jQuery.parseJSON(response.responseText);
+                        alert("Message: " + r.Message);
+                        alert("StackTrace: " + r.StackTrace);
+                        alert("ExceptionType: " + r.ExceptionType);
+                    }
+                });
+            });
+
+            //double Click event on Distributor table row
+            $('#tblBranch').delegate('td', 'dblclick', function () {
+                var $this = $(this);
+                var row = $this.closest("tr");
+                var code = row.find('td:first-child').text();
+                var name = row.find('td:eq(1)').text();
+
+                var gridCiItem = $('#PageGrid').data('kendoGrid');
+                var selectedItem = (gridCiItem.dataItem(gridCiItem.select()));
+                selectedItem.set("BRANCH_CODE", code);
+                selectedItem.set("BRANCH_NAME", name);
+                var cell = $('#PageGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                $('#PageGrid').data('kendoGrid').editCell(cell);
+
+                confirmDeleteWindow.close();
+            });
+
+            //Search Batchwise Collection from Retailer
+            $('#btnSearchBatch').click(function () {
+                var batchNo = $('#txtSearch').val();
+                saveStatus = 0;
+                CheckRequiredTextBoxMaxLength('txtSearch', 5);
+                if (saveStatus == 0)
+                {
+                    $.ajax({
+                        url: '@Url.Action("GetDistributorCollectionInfo", "CollectionFromDistributor")',
+                        type: 'POST',
+                        data: { batchNo: batchNo },
+                        success: function (data) {
+                            $('#hdnIsInsert').val(false);
+                            $('#COLL_DIST_MST_SLNO').val(data.COLL_DIST_MST_SLNO);
+                            $('#BATCH_NO').val(data.BATCH_NO);
+                            $('#BATCH_DATE').val(data.BATCH_DATE);
+                            if (data.BATCH_STATUS == "A") {
+                                $('input[name=BATCH_STATUS]').filter("[value='A']").prop('checked', true);
+                            }
+                            else {
+                                $('input[name=BATCH_STATUS]').filter("[value='I']").prop('checked', true);
+                            }
+
+                            if (data.BATCH_POSTING_STATUS == "Y") {
+                                $('#btnSubmit').attr('disabled', true);
+                                $('#btnDelete').attr('disabled', true);
+                            }
+                            else {
+                                $('#btnSubmit').attr('disabled', false);
+                                $('#btnDelete').attr('disabled', false);
+                            }
+
+                            if (data.GetDetailDisData.length > 0) {
+                                $("#PageGrid").data("kendoGrid").dataSource.data(data.GetDetailDisData);
+                                if (data.BATCH_POSTING_STATUS == "Y") {
+                                    $("#PageGrid").data("kendoGrid").hideColumn(14);
+                                }
+                                else {
+                                    $("#PageGrid").data("kendoGrid").showColumn(14);
+                                }
+                            }
+                            else {
+                                var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                                $('#BATCH_DATE').data("kendocurrentDatePicker").value(todayDate);
+                                $("#PageGrid").data("kendoGrid").dataSource.data([]);
+                                $("#PageGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Batch !</b></td></tr>');
+                            }
+                        }
+                    });
+                }
+                else
+                {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Enter Batch No. Properly.").delay(800).fadeOut(10000);
+                }
+            });
+
+            //Clear Search Data
+            $('#btnClear').click(function () {
+                $('#txtSearch').val('');
+                $('#hdnIsInsert').val(true);
+            });
+
+            /**************************************All Data Delete Function********************************************************/
+            $('#btnDelete').click(function () {
+                if ($('#BATCH_NO').val() != '')
+                {
+                    DeleteWindowAll();
+                }
+                else
+                {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Select a batch !!").delay(800).fadeOut(10000);
+                    $('#BATCH_NO').css('border-color', 'red');
+                }
+            });
+            //Batch-wise delete Master and Detail Info
+            $('#btnConfirmationY').click(function () {
+                $("#hdnIsInsert").val(true);
+                model_collectionMST.COLL_DIST_MST_SLNO = $('#COLL_DIST_MST_SLNO').val();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteAllData", "CollectionFromDistributor")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_collectionMST }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                        confirmDeleteWindowAll.close();
+                        var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                        $('#BATCH_DATE').data("kendocurrentDatePicker").value(todayDate);
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                    confirmDeleteWindowAll.close();
+                }
+            });
+        });
+        /********************************End All Data Delete Function***********************************************************/
+
+        //Row-wise delete from Kendo grid
+        $('#btnConfirmationYes').click(function () {
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            var dataItem = (pageGrid.dataItem(pageGrid.select()));
+            var dtlSlNo = dataItem.COLL_DIST_DTL_SLNO;
+            if (dtlSlNo != 0) {
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteIdWiseDistributorCollection", "CollectionFromDistributor")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ dtlSlNo: dtlSlNo }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Deletesuccess") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                            var grid = $('#PageGrid').data("kendoGrid");
+                            var dataItem = grid.dataItem(grid.select());
+                            $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                            confirmDeleteWindow.close();
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                        confirmDeleteWindow.close();
+                    }
+                });
+            }
+            else {
+                $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                confirmDeleteWindow.close();
+            }
+        });
+
+        /********************Batch Posting**********************************************************/
+        $('#btnPost').click(function () {
+            model_collectionMST.BATCH_NO = $('#BATCH_NO').val();
+            model_collectionMST.BATCH_POSTING_STATUS = "Y";
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("PostBatchData", "CollectionFromDistributor")',
+                dataType: 'JSON',
+                data: JSON.stringify({ model: model_collectionMST }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Postingsuccess") {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Bacth Posted Successfully.").delay(800).fadeOut(10000);
+                        $('#btnSubmit').attr('disabled', true);
+                        $('#btnDelete').attr('disabled', true);
+                        $("#PageGrid").data("kendoGrid").hideColumn(14);
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Enter a Batch No. First.").delay(800).fadeOut(10000);
+                }
+            });
+        });
+
+        //Distributor Name wise Filter table row
+        $("#txtDistributorName").keyup(function () {
+            $("#fpbody").find("tr").hide();
+            var data = this.value.split(" ");
+            var jo = $("#fpbody").find("tr");
+            $.each(data, function (i, v) {
+                jo = jo.filter(function () {
+                    return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                });
+            });
+            jo.show();
+        }).focus(function () {
+        });
+    });
+    /**************** End of ready function **********************************/
+
+    //Load Distributor Functionality
+        function LoadDistributor() {
+            $('#fpbody').html('');
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("LoadDistributor", "CollectionFromDistributor")',
+                data: JSON.stringify({}),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        var trow = $('<tr class="select_row"></tr>');
+                        trow.append('<td>' + val.CUSTOMER_CODE + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_NAME + '</td>');
+                        trow.append('<td style="display:none">' + val.CUSTOMER_ADDRESS + '</td>');
+                        $('#tblDistributor tbody').append(trow);
+                        $('#loader').hide();
+                        $('#txtLoad').hide();
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                    $('#loader').hide();
+                    $('#txtLoad').hide();
+                }
+            });
+        }
+
+    //Function For Distributor Popup Grid
+        function DistributorInfo() {
+            $('#loader').show();
+            $('#txtLoad').show();
+            confirmDeleteWindow = $('#divDistributorInfo').kendoWindow({
+                width: "760px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Distributor Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 210 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+    //Function For Branch Popup Grid
+        function BranchInfo() {
+            $('#ftbody').html('');
+            confirmDeleteWindow = $('#divBranchInfo').kendoWindow({
+                width: "760px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Branch Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 210 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+    //Reset Function
+        function Reset() {
+            var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+            $('#BATCH_DATE').data("kendocurrentDatePicker").value(todayDate);
+            $('#hdnIsInsert').val(true);
+            $('#BATCH_NO').val('');
+            $('input[name=BATCH_STATUS]').filter("[value='A']").prop('checked', true);
+            $('#PageGrid').data("kendoGrid").dataSource.data([]);
+            $('#btnSubmit').attr('disabled', false);
+            $('#btnDelete').attr('disabled', false);
+            $('#BATCH_DATE').css('border-color', 'gray');
+            $('#txtSearch').css('border-color', 'gray');
+            $('#BATCH_NO').css('border-color', 'gray');
+            $("#PageGrid").data("kendoGrid").showColumn(14);
+        }
+
+    /***********Confirm Delete Window(both master & detail)****************/
+    var confirmDeleteWindowAll;
+    function CancelWindowAll() {
+        confirmDeleteWindowAll.close();
+    }
+
+    function DeleteWindowAll() {
+        confirmDeleteWindowAll = $('#DeleteAllDataWindow').kendoWindow({
+            width: "300px",
+            padding: "0px 0px 0px 100px",
+            title: "Do You Want To Delete All Record?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data('kendoWindow');
+
+        confirmDeleteWindowAll.open();
+    }
+
+    /***********Confirm Detail Delete Window****************/
+    var confirmDeleteWindow;
+    function CancelWindow() {
+        confirmDeleteWindow.close();
+    }
+
+    function DeleteWindow() {
+        confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+            width: "300px",
+            padding: "0px 0px 0px 100px",
+            title: "Do You Want To Delete This Record?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data('kendoWindow');
+
+        confirmDeleteWindow.open();
+    }
+
+    //Validation Grid
+    function GridValidation() {
+        gridInput = 0;
+        var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+        data = dataSource.data(); // Get Detail Grid Data
+        if (dataSource.view().length > 0) {
+            for (var i = data.length - 1; i >= 0; i--) {
+                if ((data[i].CUSTOMER_CODE == "Press (F9)") || (data[i].CUSTOMER_CODE == "")) {
+                    gridInput = 1;
+                }
+                if ((data[i].BRANCH_CODE == "Press (F9)") || (data[i].BRANCH_CODE == "")) {
+                    gridInput = 1;
+                }
+
+                if ((data[i].TDS_AMT + data[i].MEMO_COST) <= 0) {
+                    gridInput = 1;
+                }
+
+                if (data[i].INVOICE_NO == null) {
+                    gridInput = 1;
+                }
+
+                if (data[i].VOUCHER_NO == null) {
+                    gridInput = 1;
+                }
+
+                if (data[i].TDS_AMT <= 0) {
+                    gridInput = 1;
+                }
+
+                if (data[i].MEMO_COST < 0) {
+                    gridInput = 1;
+                }
+            }
+        }
+        else {
+            gridInput = 1;
+        }
+    }
+    //Save Update Function
+    var saveStatus = 0;
+    function Save() {
+        saveStatus = 0;
+        CheckRequiredTextBoxMaxLength('BATCH_DATE', 50);
+        GridValidation();
+        if (saveStatus == 0 && gridInput == 0) {
+            model_collectionMST.GetDetailDisData = [];
+            model_collectionMST.COLL_DIST_MST_SLNO = $('#COLL_DIST_MST_SLNO').val();
+            model_collectionMST.BATCH_NO = $('#BATCH_NO').val();
+            model_collectionMST.BATCH_DATE = $('#BATCH_DATE').val();
+            model_collectionMST.BATCH_STATUS = $('input[name=BATCH_STATUS]:checked').val();
+            var detailDataSource = $('#PageGrid').data("kendoGrid").dataSource;
+            var detailData = detailDataSource.data();
+
+            if (detailData.length > 0) {
+                for (var i = 0; i < detailData.length; i++) {
+                    model_collectionDTL.COLL_DIST_DTL_SLNO = detailData[i].COLL_DIST_DTL_SLNO;
+                    model_collectionDTL.CUSTOMER_CODE = detailData[i].CUSTOMER_CODE;
+                    model_collectionDTL.VOUCHER_NO = detailData[i].VOUCHER_NO;
+                    model_collectionDTL.VOUCHER_DATE = detailData[i].VOUCHER_DATE;
+                    model_collectionDTL.BRANCH_CODE = detailData[i].BRANCH_CODE;
+                    model_collectionDTL.INVOICE_NO = detailData[i].INVOICE_NO;
+                    model_collectionDTL.COLLECTION_MODE = detailData[i].COLLECTION_MODE;
+                    model_collectionDTL.TDS_AMT = detailData[i].TDS_AMT;
+                    model_collectionDTL.MEMO_COST = detailData[i].MEMO_COST;
+                    model_collectionDTL.COLLECTION_AMT = detailData[i].TDS_AMT + detailData[i].MEMO_COST;
+                    model_collectionMST.GetDetailDisData.push(model_collectionDTL);
+                    model_collectionDTL = { "COLL_DIST_DTL_SLNO": "", "COLL_DIST_MST_SLNO": "", "CUSTOMER_CODE": "", "VOUCHER_NO": "", "VOUCHER_DATE": "", "BRANCH_CODE": "", "INVOICE_NO": "", "COLLECTION_MODE": "", "COLLECTION_AMT": "", "TDS_AMT": "", "MEMO_COST": "", "BALANCE_AMOUNT": "" };
+                }
+            }
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Create", "CollectionFromDistributor")',
+                dataType: 'JSON',
+                data: JSON.stringify({ model: model_collectionMST, isInsert: $("#hdnIsInsert").val() }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Savesuccess") {
+                        $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                        $("#BATCH_NO").val(response.maxBatchNo);
+                        model_collectionMST.GetDetailRtlData = [];
+                    }
+                    else if (response.status == "Updatesuccess") {
+                        $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                        model_collectionMST.GetDetailRtlData = [];
+                    }
+                    else if (response.status == "InvalidData") {
+                        $("#MessageText").show(500).css('color', 'red').html("Enter Distributor & Branch & Required field.").delay(800).fadeOut(10000);
+                    }
+                    else if (response.status = "Error") {
+                        $("#MessageText").show(500).css('color', 'red').html("Detail Information Required.").delay(800).fadeOut(10000);
+                    }
+                    else if (response == "ORA-01400") {
+                        $("#MessageText").show(500).css('color', 'red').html("Fill Required Field.").delay(800).fadeOut(10000);
+                    }
+                    else if (response == "ORA-00001") {
+                        $("#MessageText").show(500).css('color', 'red').html("Entered Batch Already Exist.").delay(800).fadeOut(10000);
+                    }
+                    else {
+                        changeStatus = 0;
+                        $("#MessageText").show(500).css('color', 'red').html(response.Message).delay(800).fadeOut(10000);
+                    }
+                },
+
+                error: function () {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured !!.").delay(800).fadeOut(10000);
+                }
+            });
+        }
+        else {
+            $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+        }
+    }
+    //Json Model Object
+    var model_collectionMST = { "COLL_DIST_MST_SLNO": "", "BATCH_NO": "", "BATCH_DATE": "", "BATCH_STATUS": "", "BATCH_POSTING_STATUS": "", "GetDetailDisData": [] };
+    var model_collectionDTL = { "COLL_DIST_DTL_SLNO": "", "COLL_DIST_MST_SLNO": "", "CUSTOMER_CODE": "", "VOUCHER_NO": "", "VOUCHER_DATE": "", "BRANCH_CODE": "", "INVOICE_NO": "", "COLLECTION_MODE": "", "COLLECTION_AMT": "", "TDS_AMT": "", "MEMO_COST": "", "BALANCE_AMOUNT": "" };
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnPost" class="Button" value="Post" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+  
+        @using (Html.BeginForm())
+        {
+            <fieldset style="width: 65%">
+                @Html.HiddenFor(m => m.COLL_DIST_MST_SLNO)
+                @Html.Hidden("hdnIsInsert", true)
+                <table>
+                    <tr>
+                        <td class="tdLabel">@Html.Label("BATCH_NO", "Batch No")</td>
+                        <td>@Html.TextBoxFor(model => model.BATCH_NO, new { @style = "width:150px; border:1px solid gray", @readonly = "readonly" })</td>
+
+                        <td class="tdLabel">@Html.Label("BATCH_DATE", "Date")</td>
+                        <td>@Html.TextBoxFor(model => model.BATCH_DATE, new { @style = "width:200px;", @class = "currentDatePicker" })</td>
+                        <td>@Html.ValidationMessageFor(model => model.BATCH_DATE, "*", new { @style = "color:red" })</td>
+
+                        <td class="tdLabel">@Html.Label("BATCH_STATUS", "Status")</td>
+                        <td style="border:1px solid gray; width:200px">
+                            @Html.RadioButton("BATCH_STATUS", "A", new { @checked = "checked" })
+                            @Html.Label("Active", new { @style = "font-family:Tahoma; font-size:small" })
+                            @Html.RadioButton("BATCH_STATUS", "I")
+                            @Html.Label("Inactive", new { @style = "font-family:Tahoma; font-size:small" })
+                        </td>
+                    </tr>
+                </table>
+            </fieldset>
+
+            <fieldset style="width:26%; margin:0px 0px 0px 880px; position:absolute; top:17.5%">
+                <legend class="tdLabel">Search</legend>
+                <table>
+                    <tr>
+                        <td class="tdLabel"><label>Batch No.</label></td>
+                        <td><input type="text" id="txtSearch" style="width:200px; border:1px solid gray" /></td>
+                        <td><input type="button" value="Search" id="btnSearchBatch" class="Button" /></td>
+                        @*<td><input type="button" value="Clear" id="btnClear" class="Button" /></td>*@
+                    </tr>
+                </table>
+            </fieldset>
+        }
+  
+    <div id="PageGrid" class="MainGrid" style="width:95%; height:200%; margin:0px 0px 0px 20px; top:10px"></div>
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+    </div>
+
+    <div id="DeleteAllDataWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationY" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationN" value="No" onclick="CancelWindowAll()" />
+    </div>
+
+    <div id="divDistributorInfo" style="display:none">
+        <p id="txtLoad" style="position:absolute; left:100px; top:100px">Data Loading, Please Wait.....</p>
+        <img src="~/Content/Images/ajax-loader.gif" id="loader" style="position:absolute; left:300px; top:100px" />
+        <table>
+            <tr>
+                @*<td><label style="font-family:Tahoma; font-size:small;">Search By Product Code: </label></td>
+                    <td><input type="text" id="txtRetailerCode" class="form-control" placeholder="Enter Product Code" style=" border:1px solid gray" /></td>*@
+                <td><label style="font-family:Tahoma; font-size:small;">Search By Distributor Name: </label></td>
+                <td><input type="text" id="txtDistributorName" class="form-control" placeholder="Enter Distributor Name" style=" border:1px solid gray; width:200px" /></td>
+                @*<td><input type="button" id="btnSearch" class="Button" value="Search" /></td>
+                    <td><input type="button" id="btnClear" class="Button" value="Clear" /></td>*@
+            </tr>
+        </table>
+        <table class="paginated" id="tblDistributor" border="1" style="margin:0px 250px 0px 0px; font-family:Tahoma; font-size:small; width:750px">
+            <thead>
+                <tr>
+                    @*<th>SL. NO.</th>*@
+                    <th>Distributor Code</th>
+                    <th>Distributor Name</th>
+                    @*<th>Distributor Address</th>*@
+                </tr>
+            </thead>
+            <tbody id="fpbody"></tbody>
+        </table>
+    </div>
+
+    <div id="divBranchInfo" style="display:none">
+        <table>
+            <tr>
+                <td><label style="font-family:Tahoma; font-size:small;">Search By Branch Name: </label></td>
+                <td><input type="text" id="txtBranchName" class="form-control" placeholder="Enter Branch Name" style=" border:1px solid gray; width:200px" /></td>
+                <td><input type="button" id="btnSearchBranch" class="Button" value="Search" /></td>
+                @*<td><input type="button" id="btnClearBranch" class="Button" value="Clear" /></td>*@
+            </tr>
+        </table>
+        <table class="paginated" id="tblBranch" border="1" style="margin:0px 250px 0px 0px; font-family:Tahoma; font-size:small; width:750px">
+            <thead>
+                <tr>
+                    <th>Branch Code</th>
+                    <th>Branch Name</th>
+                </tr>
+            </thead>
+            <tbody id="ftbody"></tbody>
+        </table>
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+

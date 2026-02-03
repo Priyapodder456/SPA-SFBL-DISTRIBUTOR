@@ -1,0 +1,552 @@
+﻿@model SPAs.Models.PackSizeInfoModel
+@{
+   
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>@ViewBag.Title</title>
+    @*<link href="~/Content/jquery-ui-1.11.2/smoothness/jquery-ui.css" rel="stylesheet" />
+        <script src="~/Content/jquery-ui-1.11.2/jquery-ui-1.11.2/external/jquery/jquery.js"></script>
+        <script src="~/Content/jquery-ui-1.11.2/jquery-ui-1.11.2/jquery-ui.js"></script>*@
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/POPUPGrid.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script type="text/javascript">
+        var saveStatus = 0;
+        
+        ///*************Start Documnet Ready*************************//
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+            // Setting the focus to the first text box.
+            //$(".SetFocus").focus();
+            $('#PackCode').attr('disabled', true);
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var GridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "PackCode",
+                        fields: {
+                            //SlNo: { type: "Number", editable: false, nullable: true, validation: { required: true } },
+                            PackCode: { type: "string", editable: true, validation: { required: true } },
+                            PackName: { type: "string", editable: true, validation: { required: true } },
+                            Remarks: { type: "string", editable: true, validation: { required: true } }
+
+                        }
+                    }
+
+                },
+                pageSize: 10,
+                transport: {
+                    read: {
+                        url: '@Url.Action("GetPackData", "PackSizeInfo")',
+                        type:'GET'
+                    }
+                }
+
+            });
+
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDetailGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: GridDataSource,
+                pageable: true,
+               // editable: true,
+                edit: function (e) {
+                    $("[name='PackCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            // PageDetailGridReload();
+                            $("#txtAllSearch").val('');
+                            ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                            allSearchWindow.open();
+                            allSearchWindow.center();
+                        }
+                    });
+                },
+                selectable: "row",
+                navigatable: true,
+               // filterable: true,
+                sortable: true,
+                height: 300,
+                columns: [
+                    //{ field: "SlNo", title: "SLNO", hidden: "true" },
+                    { field: "PackCode", title: "Pack Code", editable: true, attributes: { "class": "PackCode" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "PackName", title: "Pack name", editable: true, attributes: { "class": "PackName" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "Remarks", title: "Remarks", editable: true, attributes: { "class": "Remarks" }, width: 120, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "Edit", width: 100 }
+                ],
+
+            }).data('kendoGrid');
+
+
+
+            // ListAllSearchWindowGrid
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "PackCode",
+                        fields: {
+                            //SLNo: { editable: false },
+                            PackCode: { editable: false },
+                            PackName: { editable: false },
+                            Remarks: {editable:false}
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                // sortable: true,
+                height: 150,
+                columns: [
+                   
+                    
+                    { field: "PackName", title: "Pack Name", attributes: { "class": "PackName" }, width: 50 },
+                    { field: "PackCode", title: "Pack Code", attributes: { "class": "PackCode" }, width: 50 },
+                    { field: "Remarks", title: "Remarks", attributes: { "class": "Remarks" }, width: 100, hidden:true }
+                ]
+                
+
+            }).data('kendoGrid');
+   
+
+            //Iteam Name wise Filter table row 
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#btnSearch").click(function () {
+                $("#txtAllSearch").val('');
+                LoadMasterData("/PackSizeInfo/ListData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                //GridEventForSelected();
+                
+                    ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                    GridEventForSelected();
+                    allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                //ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                    //GridEventForSelected("Area");
+                    //zoneWindow.close();
+                GridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                    GridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            $("#btnAllSearchByItem").click(function () {
+                var PackCode = $("#txtAllSearch").val();
+                ItemList("/PackSizeInfo/ListData", PackCode);
+                
+                //ItemList("/PackSizeInfo/ListData", $("#txtAllSearch").val());
+                    GridEventForSelected();
+                    allSearchWindow.close();
+
+            });
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');
+
+
+            //******************************************************************************************************************************
+            function LoadMasterData(RequestedURL, PackCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "PackCode": PackCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        
+                    }
+                });
+            }
+
+     //***************************************************************************************************************************************
+            function ItemList(RequestedURL, PackCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "PackCode": PackCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelected();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+
+            function GridEventForSelected() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#PackCode").val(selectedItem.PackCode);
+                $("#PackName").val(selectedItem.PackName);
+                $("#Remarks").val(selectedItem.Remarks);
+              
+            }
+
+
+            $('#btnConfirmationYes').click(function () {
+                    var packCode = $('#PackCode').val();
+
+                    {
+                        $.ajax({
+                            type: 'POST',
+                            url: '@Url.Action("Delete", "PackSizeInfo")',
+                            dataType: 'JSON',
+                            data: JSON.stringify({ packCode: packCode }),
+                            contentType: 'application/json; charset=utf-8',
+                            success: function (data) {
+                                if (data.status == "Deletesuccess") {
+                                    OperationMsg();
+                                    LoadData();
+                                    confirmDeleteWindow.close();
+                                }
+                                else if (response == "ORA-02292") {
+                                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(10000);
+                                    confirmDeleteWindow.close();
+                                }
+                                else {
+
+                                }
+                            },
+                            error: function () {
+                                $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                                LoadData();
+                                confirmDeleteWindow.close();
+                            }
+                        });
+                    }
+            });
+
+            $('#btnConfirmationNo').click(function () {
+                confirmDeleteWindow.close();
+            });
+        });
+
+
+    
+        //****** end document .ready*****//
+
+        // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+        var packModel = { "PackCode": "", "PackName": "", "Remarks": "", "CrudStatus": "" };
+        var saveStatus = 0;
+        var changeStatus = 0;
+       
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageDetailGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+
+        /*************Delete User****************/
+
+        function DeletePack() {
+            var packCode = $('#P_CODE').val();
+            $("#hdnIsInsert").val(true);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Delete", "PackSizeInfo")',
+                dataType: 'JSON',
+                data: JSON.stringify({ packCode: packCode }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        OperationMsg();
+                        LoadData();
+                        confirmDeleteWindow.close();
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+        }
+
+
+
+        /*************** Delete Window*******************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        function DeleteWindow() {
+            InputRequired('PackCode');
+            if ($("#PackCode").val() != "") {
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+
+            else {
+                ValidationMsg();
+            }
+
+        }
+
+
+        /*************** Kendo Edit Event Handler*************/
+        function _EditEvent() {
+            var PageDetailGrid = $('#PageDetailGrid').data("kendoGrid");
+            dataItem = (PageDetailGrid.dataItem(PageDetailGrid.select()));
+
+            //$('#ddlCustomer').val(dataItem.CustomerCode);
+            $('#PackCode').val(dataItem.PackCode);
+            $('#PackName').val(dataItem.PackName);
+            $('#Remarks').val(dataItem.Remarks);
+
+            //$('#OldPassword').attr('disabled', false);
+            $('#PackCode').attr('disabled', true);
+        }
+
+
+        /*********************** Reset Function********************/
+        function Reset() {
+            ClearOperationMessageTextBoxRedColor();
+            //$('#ddlCustomer').val('');
+            $('#PackCode').val('');
+            $('#PackName').val('');
+            $('#Remarks').val('');
+            //$('#OldPassword').attr('disabled', true);
+            $('#PackCode').attr('disabled', true);
+            $$("#MessageText").hide();
+            PageDetailGridReload();
+        }
+
+
+
+        /**********Save Update Data**********/
+        /////////////////////////////////////////////////////////////////////////////////
+
+        var saveStatus = 0;
+        function Save() {
+            InputRequired('PackName');
+            saveStatus = 0;
+          
+            if ($("#PackName").val() != "") {
+                packModel.PackCode = $('#PackCode').val();
+                packModel.PackName = $('#PackName').val();
+                packModel.Remarks = $('#Remarks').val();
+        
+              
+                $.ajax({
+                    url: '/PackSizeInfo/Save',
+                    data: JSON.stringify(packModel),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#PackCode").val(response.maxID);
+                            OperationMsg();
+                            LoadData();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+  
+
+
+    </script>
+</head>
+
+<body id="FormBody">
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" onclick="DeleteWindow()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+
+   
+        @using (Html.BeginForm())
+        {
+            @Html.Hidden("hdnIsInsert", true)
+            <fieldset style="width:573px;margin-left:200px">
+
+                <div id="FormBodyLeft">
+                    <table id="FormBodyLeftTable">
+                        <tr>
+                            <td class="tdLabel" style="width: 150PX;">Pack Code :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="PackCode" class="ReadOnlyTextbox RequiredTextBox" name="Pack Code" tabindex="2" style="width:50%" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Pack Name :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="PackName" class="RequiredTextBox" name="Pack Name" tabindex="3" style="width:50%;" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Remarks :<label class="RequiredSymbol"></label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Remarks" class="RequiredTextBox" name="Remarks" tabindex="4" style="width:50%;" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </fieldset>
+            <div style="width: 100%; float: left;">
+                <div style="width:600px;margin-left:200px;">
+                    <fieldset>
+                        <legend></legend>
+                        <table>
+                            <tr>
+                                <td>
+                                    <div id="PageDetailGrid" class="MainGrid" tabindex="5"></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </fieldset>
+                </div>
+            </div>
+        }
+  
+
+
+
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteWindow()" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by PackName" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+

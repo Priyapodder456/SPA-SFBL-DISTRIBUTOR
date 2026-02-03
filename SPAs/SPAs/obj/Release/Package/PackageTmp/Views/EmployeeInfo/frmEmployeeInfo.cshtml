@@ -1,0 +1,468 @@
+﻿@model SPAs.Models.EmployeeInfoModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/POPUPGrid.js"></script>
+    <style type="text/css">
+        .control-label-col-md-2 {
+            border: 1px solid gray;
+            width: 200px;
+        }
+    </style>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            //Enable Disable Attribute
+            $('#EMPLOYEE_CODE').attr('disabled', true);
+            //Kendo Initialize
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "EMPLOYEE_CODE",
+                        fields: {
+                            EMPLOYEE_CODE: { editable: false, nullable: false },
+                            EMPLOYEE_NAME: { editable: false, nullable: true },
+                            FATHER_NAME: { editable: false, nullable: true },
+                            PRESENT_ADD: { editable: false, nullable: true },
+                            PERMANENT_ADD: { editable: false, nullable: true },
+                            JOINING_DATE: { editable: false, nullable: true, type:"string" },
+                            DESIGNATION: { editable: false, nullable: true },
+                            CONTACT_NO: { editable: false, nullable: true },
+                            EMAIL: { editable: false, nullable: true },
+                            REMARKS: { editable: false, nullable: true },
+                            STATUS: { editable: false, nullable: true },
+                            check_row: { editable: false, nullable: true }
+                        }
+                    }
+                },
+                pageSize: 5,
+                transport: {
+                    read: {
+                        url: "/EmployeeInfo/GetEmployeeList",
+                        type: "GET"
+                    }
+                }
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                scorlable: false,
+                height: 200,
+                columns: [
+                    { field: "EMPLOYEE_CODE", title: "Employee Code", hidden: true },
+                    { field: "EMPLOYEE_NAME", title: "Employee Name", width: 75 },
+                    { field: "FATHER_NAME", title: "Father Name", width: 90, filterable: false, hidden: true },
+                    { field: "PRESENT_ADD", title: "Present Address", width: 175, filterable: false, hidden: true },
+                    { field: "PERMANENT_ADD", title: "Permanent Address", width: 90, filterable: false, hidden: true },
+                    { field: "JOINING_DATE", title: "Joining Date", format: "{0:dd/MM/yyyy}", width: 65, filterable: false },
+                    { field: "DESIGNATION", title: "Designation", width: 65, filterable: false },
+                    { field: "CONTACT_NO", title: "Contact No.", width: 70, filterable: false },
+                    { field: "EMAIL", title: "Email", width: 80, filterable: false },
+                    { field: "REMARKS", title: "Remarks", width: 80, filterable: false, hidden: true },
+                    { field: "STATUS", title: "Status", width: 40, filterable: true },  
+
+                    { command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 50 },
+                    //{ field: "check_row", headerTemplate: '<label>Select</label>', template: "<input class='check_row' name='check_row' type='checkbox' />", width: 50, sortable: false, filterable: false, editable: false }]
+            ]}).data('kendoGrid');
+
+            //Kendo Checkbox handler
+            //$('#checkAll').click( function () {
+            // <input type="checkbox" id="checkAll"/>
+            //    if ($(this).is(':checked') == true) {
+            //        $('input[name=check_row]').attr('checked', true);
+            //    }
+
+            //    if ($(this).is(':checked') == false) {
+            //        $('input[name=check_row]').attr('checked', false);
+            //    }
+            //});
+            //button handler search
+            $('#btnSearch').click(function () {
+                //check();
+                $('#PageGrid').find("input:checked").each(function () {
+                    var grid = $('#PageGrid').data('kendoGrid');
+                    grid.removeRow($(this).closest('tr'));
+                })
+            });
+
+            //Delete Employee Using Checkbox
+            $('#btnDeleteById').click(function () {
+                var employeeCode = $('#EMPLOYEE_CODE').val();
+                if (employeeCode != 0 && employeeCode != null) {
+                    DeleteWindow();
+                }
+                else {
+                    $("#MessageText").show(500).css("color", "red").html("Select Employee To Delete!!").delay(800).fadeOut(10000);
+                    $('#EMPLOYEE_CODE').css('border-color', 'red');
+                }
+            });
+            
+            $('#btnConfirmationYes').click(function () {
+                DeleteEmployeeById();
+                @*var employeeCode = [];
+                $('#PageGrid').find("input:checked").each(function () {
+                    var grid = $('#PageGrid').data('kendoGrid');
+                    var data = $(this).closest('tr');
+                    employeeCode.push($(data).find('td:eq(0)').text());
+                })
+
+                if (employeeCode.length>0)
+                {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("DeleteEmployeeList", "EmployeeInfo")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ employeeCode: employeeCode }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status == "Deletesuccess") {
+                                $("#MessageText").show(500).css("color", "green").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                                LoadData();
+                                confirmDeleteWindow.close();
+                            }         
+                            else if (response == "ORA-02292") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used In Another Section.").delay(800).fadeOut(10000);
+                                confirmDeleteWindow.close();
+                            }
+                            else
+                            {
+
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                            LoadData();
+                            confirmDeleteWindow.close();
+                        }
+                    });
+                }
+                else
+                {
+                    $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Select At Least One Employee To Delete.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }*@
+            });
+        });
+        /************End of ready function****************/
+        //Edit Mode Function
+        function _EditEvent() {
+            $("#hdnIsInsert").val(false);
+            $('#EMPLOYEE_CODE').attr('disabled', true);
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            dataItem = (pageGrid.dataItem(pageGrid.select()));
+            $('#EMPLOYEE_CODE').val(dataItem.EMPLOYEE_CODE);
+            $('#EMPLOYEE_NAME').val(dataItem.EMPLOYEE_NAME);
+            $('#FATHER_NAME').val(dataItem.FATHER_NAME);
+            $('#PRESENT_ADD').val(dataItem.PRESENT_ADD);
+            $('#PERMANENT_ADD').val(dataItem.PERMANENT_ADD);
+            $('#JOINING_DATE').val(dataItem.JOINING_DATE);
+            $('#DESIGNATION').val(dataItem.DESIGNATION);
+            $('#CONTACT_NO').val(dataItem.CONTACT_NO);
+            $('#EMAIL').val(dataItem.EMAIL);
+            $('#REMARKS').val(dataItem.REMARKS);
+            if (dataItem.STATUS == "Active") {
+                $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            }
+            else {
+                $('input[name=STATUS]').filter("[value='I']").prop('checked', true);
+            }
+        }
+
+        //Reset Function
+        function Reset()
+        {
+            $('#EMPLOYEE_CODE').attr('disabled', true);
+            $('#EMPLOYEE_CODE').val('');
+            $('#EMPLOYEE_NAME').val('');
+            $('#FATHER_NAME').val('');
+            $('#PRESENT_ADD').val('');
+            $('#PERMANENT_ADD').val('');
+            $('#JOINING_DATE').val('');
+            var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+            $('#JOINING_DATE').data("kendocurrentDatePicker").value(todayDate);
+            $('#DESIGNATION').val('');
+            $('#CONTACT_NO').val('');
+            $('#EMAIL').val('');
+            $('#REMARKS').val('');
+            $('input[name=STATUS]').filter("[value='A']").prop('checked', true);
+            $("#hdnIsInsert").val(true);
+            $('#EMPLOYEE_CODE').css('border-color', 'gray');
+            $('#EMPLOYEE_NAME').css('border-color', 'gray');
+        }
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+        /***********Delete Function**********************/
+        function DeleteEmployeeById() {
+            var employeeCode = $('#EMPLOYEE_CODE').val();
+            $("#hdnIsInsert").val(true);
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("DeleteEmployeeById", "EmployeeInfo")',
+                dataType: 'JSON',
+                data: JSON.stringify({ employeeCode: employeeCode }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        $("#MessageText").show(500).css("color", "green").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                        LoadData();
+                        confirmDeleteWindow.close();
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("color", "red").html("Error Occured.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+        }
+
+        
+        /***********Confirm Delete Window Close****************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        function DeleteWindow() {
+            confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "300px",
+                padding: "0px 0px 0px 100px",
+                title: "Do You Want To Delete This Record?",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 400 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+        //Save Update Function
+        var saveStatus = 0;
+        function Save() {
+            saveStatus = 0;
+            //CheckRequiredTextBoxMaxLength('EMPLOYEE_CODE', 20);
+            CheckRequiredTextBoxMaxLength('EMPLOYEE_NAME', 50);
+            //CheckNumericField($('#SPECIAL_PRICE').val());
+            if (saveStatus == 0) {
+                model_Employee.EMPLOYEE_CODE = $('#EMPLOYEE_CODE').val();
+                model_Employee.EMPLOYEE_NAME = $('#EMPLOYEE_NAME').val();
+                model_Employee.FATHER_NAME = $('#FATHER_NAME').val();
+                model_Employee.PRESENT_ADD = $('#PRESENT_ADD').val();
+                model_Employee.PERMANENT_ADD = $('#PERMANENT_ADD').val();
+                model_Employee.JOINING_DATE = $('#JOINING_DATE').val();
+                model_Employee.DESIGNATION = $('#DESIGNATION').val();
+                model_Employee.CONTACT_NO = $('#CONTACT_NO').val();
+                model_Employee.EMAIL = $('#EMAIL').val();
+                model_Employee.REMARKS = $('#REMARKS').val();
+                model_Employee.STATUS = $('input[name=STATUS]:checked').val();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "EmployeeInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_Employee, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                            $("#EMPLOYEE_CODE").val(response.empId);
+                            LoadData();
+                            //Reset();
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                            LoadData();
+                            //Reset();
+                        }
+                        else if (response == " ORA-01400") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Entered Employee Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").html(response.Message);
+                            $("#MessageText").css("color", "red");
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                        LoadData();
+                    }
+                });
+
+            }
+            else {
+                $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+            }
+        }
+
+        //Json Object
+        var model_Employee = {
+            "EMPLOYEE_CODE": "", "EMPLOYEE_NAME": "", "FATHER_NAME": "", "PRESENT_ADD": "", "PERMANENT_ADD": "", "JOINING_DATE": "", "DESIGNATION": ""
+            , "CONTACT_NO": "", "EMAIL": "", "REMARKS": "", "STATUS": ""
+        };
+
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader" >
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDeleteById" class="Button" value="Delete" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+ 
+        @using (Html.BeginForm())
+        {
+            <div class="form-horizontal">
+                @Html.ValidationSummary(true)
+                <fieldset style="width:55%; margin:0px 0px 0px 250px">
+                    @Html.Hidden("hdnIsInsert", true)
+                    <table>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("EMPLOYEE_CODE", "Employee ID.")</td>
+                            <td>@Html.ValidationMessageFor(model => model.EMPLOYEE_CODE, "*", new { @style = "color:red" })</td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.EMPLOYEE_CODE, new { @class = "control-label-col-md-2" })
+                            </td>
+
+                            <td></td>
+                            <td class="tdLabel" style="padding-left:60px">@Html.Label("DESIGNATION", "Designation")</td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.DESIGNATION, new { @class = "control-label-col-md-2" })
+                                @Html.ValidationMessageFor(model => model.DESIGNATION)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("EMPLOYEE_NAME", "Employee Name")</td>
+                            <td>@Html.ValidationMessageFor(model => model.EMPLOYEE_NAME, "*", new { @style = "color:red" })</td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.EMPLOYEE_NAME, new { @class = "control-label-col-md-2" })
+                            </td>
+
+                            <td></td>
+                            <td class="tdLabel" style="padding-left:60px">@Html.Label("EMAIL", "Email")</td>
+
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.EMAIL, new { @class = "control-label-col-md-2" })
+                                @Html.ValidationMessageFor(model => model.EMAIL)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("FATHER_NAME", "Father Name")</td>
+                            <td></td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.FATHER_NAME, new { @class = "control-label-col-md-2" })
+                            </td>
+                            <td></td>
+                            <td class="tdLabel" style="padding-left:60px">@Html.Label("CONTACT_NO", "Contact No.")</td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.CONTACT_NO, new { @class = "control-label-col-md-2" })
+                                @Html.ValidationMessageFor(model => model.CONTACT_NO)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("JOINING_DATE", "Joining Date")</td>
+                            <td></td>
+                            <td class="tdLabel">
+                                @Html.TextBoxFor(model => model.JOINING_DATE, new { @class = "currentDatePicker", @style = "border:none; width:200px" })
+                                @Html.ValidationMessageFor(model => model.JOINING_DATE)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("PRESENT_ADD", "Present Address")</td>
+                            <td></td>
+                            <td class="tdLabel">
+                                @Html.TextAreaFor(model => model.PRESENT_ADD, new { @class = "control-label-col-md-2" })
+                            </td>
+                            <td></td>
+                            <td class="tdLabel" style="padding-left:60px">@Html.Label("REMARKS", "Remarks")</td>
+                            <td class="tdLabel">
+                                @Html.TextAreaFor(model => model.REMARKS, new { @class = "control-label-col-md-2" })
+                                @Html.ValidationMessageFor(model => model.REMARKS)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("PERMANENT_ADD", "Permanent Address")</td>
+                            <td></td>
+                            <td class="tdLabel">
+                                @Html.TextAreaFor(model => model.PERMANENT_ADD, new { @class = "control-label-col-md-2" })
+                            </td>
+                            <td></td>
+                            <td class="tdLabel" style="padding-left:60px">@Html.Label("STATUS", "Status")</td>
+                            <td style="border: 1px solid gray; width: 50px; padding-left: 40px">
+                                @Html.RadioButton("STATUS", "A", new { @checked = "checked" })
+                                @Html.Label("Active", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("STATUS", "I")
+                                @Html.Label("Inactive", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.ValidationMessageFor(model => model.STATUS)
+                            </td>
+                        </tr>
+                    </table>
+                </fieldset>
+            </div>
+
+            <div id="PageGrid" class="MainGrid" style="width:71.5%; height:100%; margin:0px 0px 0px 160px"></div>
+            <div id="DeleteConfirmWindow" style="display: none;">
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+            </div>
+        }
+
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+
+</html>
+

@@ -1,0 +1,213 @@
+﻿@model SPAs.Models.DeliverySlipReportModel
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            LoadSR();
+            //LoadInvoice();
+            //LoadFromInvoice();
+            //LoadToInvoice();
+            //Disable attribute
+            $('#RetailerCode').attr('disabled', 'disabled');
+            $('#Date').attr('disabled', 'disabled');
+            $('#ddlFromInvoiceNo').attr('disabled', 'disabled');
+            $('#ddlToInvoiceNo').attr('disabled', 'disabled');
+            //Active attribute
+            $('#checkRetailer').click(function () {
+                if ($(this).is(':checked')) {
+                    $('#RetailerCode').attr('disabled', false);
+                }
+                else {
+                    $('#RetailerCode').attr('disabled', 'disabled');
+                }
+            });
+
+            $('#checkInvoice').click(function () {
+                if ($(this).is(':checked')) {
+                    $('#ddlFromInvoiceNo').attr('disabled', false);
+                    $('#ddlToInvoiceNo').attr('disabled', false);
+                }
+                else {
+                    $('#ddlFromInvoiceNo').attr('disabled', 'disabled');
+                    $('#ddlToInvoiceNo').attr('disabled', 'disabled');
+                }
+            });
+
+
+            $('#checkDate').click(function () {
+                if ($(this).is(':checked')) {
+                    $('#Date').attr('disabled', false);
+                    //$('#ToDate').attr('disabled', false);
+                }
+                else {
+                    $('#Date').attr('disabled', 'disabled');
+                    //$('#ToDate').attr('disabled', 'disabled');
+                }
+            });
+
+      
+
+            $('#RetailerCode').change(function () {
+                var retailerCode = $(this).val();
+                //LoadInvoice();
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("GetRetailerInfo", "DeliverySlip")',
+                    data: JSON.stringify({ retailerCode : retailerCode }),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    success: function (data) {
+                        $('#ddlFromInvoiceNo').empty();
+                        $('#ddlToInvoiceNo').empty();
+                        $.each(data, function (i, item) {
+                            $('#ddlFromInvoiceNo').append($('<option>', { value: item.FromInvoiceNo, html: item.FromInvoiceNo }, '<option/>'));
+                            $('#ddlToInvoiceNo').append($('<option>', { value: item.ToInvoiceNo, html: item.ToInvoiceNo }, '<option/>'));
+                        });
+                        //LoadInvoice();
+                    },
+
+                    error: function () {
+                        alert("Failed to load Product !!");
+                    }
+                });
+
+            });
+
+        });
+
+        /**************Load Retailer Combo**************/
+        function LoadSR() {
+            $.ajax({
+                url: '@Url.Action("GetEmployeeInfo", "DeliverySlip")',
+                type: 'POST',
+                dataType: 'JSON',
+                data: '{}',
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#RetailerCode').append($('<option>', { value: item.RetailerCode, html: item.RetailerName }, '<option/>'));
+                    });
+                },
+                error: function () {
+                    alert("Failed to load Retailer!!");
+                }
+            });
+
+        }
+
+        function LoadInvoice() {
+            $.ajax({
+                url: '@Url.Action("InvoiceNo", "DeliverySlip")',
+                type: 'POST',
+                dataType: 'JSON',
+                data: '{}',
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $('#ddlFromInvoiceNo').empty();
+
+                    $.each(data, function (i, item) {
+                        $('#ddlFromInvoiceNo').append($('<option>', { value: item.FromInvoiceNo, html: item.FromInvoiceNo }, '<option/>'));
+                        $('#ddlToInvoiceNo').append($('<option>', { value: item.ToInvoiceNo, html: item.ToInvoiceNo }, '<option/>'));
+                    });
+                },
+                error: function () {
+                    alert("Failed to load Retailer!!");
+                }
+            });
+
+        }
+
+
+    </script>
+</head>
+<body id="FormBody">
+    <form action="/RetailerOutstandingReport/OutstandingReportData" id="R1Form" method="post" name="H1Form" target="_blank">
+        <fieldset id="FormHeaderFieldSet" style="width:100%;">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            @*<div id="MessageText">
+
+                </div>*@
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" />
+                <input type="submit" id="btnPreview" class="Button" value="Preview" />
+                <input type="radio" id="rptPDF" name="ReportType" value="PDF" checked="checked" style="width: 2%; float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">PDF</label>
+                <input type="radio" id="rptExcel" name="ReportType" value="EXCEL" style="width: 2%; float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Excel</label>
+            </div>
+            
+
+                <fieldset style="margin-left:38%;width:15%">
+                    <legend style="font-family:Tahoma; font-size:small">Report Group</legend>
+                    <input type="radio" id="rptOutstanding" name="ReportGroup" value="Outstanding" checked="checked" style="width: 2%; float: left;" tabindex="3" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Retailer Outstanding</label><br />
+                    <input type="radio" id="rptCollection" name="ReportGroup" value="Collection" style="width: 2%; float: left;" tabindex="4" /><label style="font-size: small; float: left; font-weight: bold; color: #00688B;">Collection Register</label>
+                </fieldset>
+
+                <fieldset style="margin-left:20%; width:50%">
+                    <div id="FormBodyLeft">
+                        <table>
+                            <tr>
+                                <td class="tdLabel"><input type="checkbox" value="1" name="checkDate" id="checkDate" /> Date</td>
+                                <td><input type="text" id="Date" name="Date" class="currentDatePicker"></td>
+
+                                @*<td class="tdLabel">To Date: </td>
+                                    <td><input type="text" id="ToDate" name="ToDate" class="currentDatePicker"></td>*@
+                            </tr>
+
+                            @*<tr>*@
+                            @*<td class="tdLabel"><input type="checkbox" value="2" name="checkDistributor" id="checkDistributor" />Distributor Name</td>*@
+                            @*<td class="tdLabel" style="width: 150PX;">Retailer<label class="RequiredSymbol"></label></td>*@
+                            @*<td class="tdTextBox">
+                                    <select id="DistributorCode" name="DistributorCode" class="textField" style="width: 100%;"></select>
+                                </td>*@
+                            @*</tr>*@
+                            <tr>
+                                <td class="tdLabel"><input type="checkbox" value="3" name="checkRetailer" id="checkRetailer" />Retailer Name</td>
+
+                                <td class="tdTextBox">
+                                    <select id="RetailerCode" name="RetailerCode" class="textField" style="width: 100%;">
+                                        <option value="">----Select----</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="tdLabel"><input type="checkbox" value="4" name="checkInvoice" id="checkInvoice" />From Invoice</td>
+                                <td class="tdTextBox">
+                                    <select id="ddlFromInvoiceNo" name="FromInvoiceNo" class="textField" style="width: 100%;">
+                                        @*<option value="">----Select----</option>*@
+                                    </select>
+                                </td>
+                                <td class="tdLabel">To Invoice</td>
+                                <td class="tdTextBox">
+                                    <select id="ddlToInvoiceNo" name="ToInvoiceNo" class="textField" style="width: 100%;">
+                                        @*<option value="">----Select----</option>*@
+                                    </select>
+                                </td>
+                            </tr>
+
+
+                        </table>
+                    </div>
+                </fieldset>
+          
+        </fieldset>
+    </form>
+</body>
+</html>
+
+

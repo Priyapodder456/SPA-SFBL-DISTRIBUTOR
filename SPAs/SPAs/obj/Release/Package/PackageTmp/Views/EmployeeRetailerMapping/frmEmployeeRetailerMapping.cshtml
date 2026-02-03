@@ -1,0 +1,794 @@
+﻿
+@{
+ 
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.formTitle</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/RowAddToGrid.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script type="text/javascript">
+
+
+        var isDeleteGrid = 0;
+        var gridInput = 0;
+        var saveStatus = 0;
+        var updateStatus = 0;
+        $(document).ready(function () {
+            // ListAllSearchWindowGrid
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "SLNo",
+                        fields: {
+                            SLNo: { editable: false },
+                            EmployeeName: { editable: false },
+                            EmployeeCode: { editable: false }
+                           
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height:250,
+                columns: [
+                    { field: "SLNo", title: "SLNo", attributes: { "class": "SLNo" }, width: 50, hidden:true },
+                    { field: "EmployeeName", title: "EmployeeName", attributes: { "class": "EmployeeName" }, width: 50 },
+                    { field: "EmployeeCode", title: "EmployeeCode", attributes: { "class": "EmployeeCode" }, width: 50 },
+                    ]
+
+
+            }).data('kendoGrid');
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "EmployeeCode",
+                        fields: {
+                            EmployeeName: { editable: false },
+                            EmployeeCode: { editable: false }
+                            
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListEmployeeWindowGrid').kendoGrid({
+                dataSource: DS,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                     { field: "EmployeeName", title: "EmployeeName", attributes: { "class": "EmployeeName" }, width: 50 },
+                    { field: "EmployeeCode", title: "EmployeeCode", attributes: { "class": "EmployeeCode" }, width: 50 },
+                   ]
+
+
+            }).data('kendoGrid');
+
+
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var RetailerDS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RetailerCode",
+                        fields: {
+                            RetailerCode: { editable: false },
+                            RetailerName: { editable: false },
+                            Status:{ editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListRetailerWindowGrid').kendoGrid({
+                dataSource: RetailerDS,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                height: 250,
+                columns: [
+                    { field: "RetailerName", title: "RetailerName", attributes: { "class": "RetailerName" }, width: 50 },
+                    { field: "RetailerCode", title: "RetailerCode", attributes: { "class": "RetailerCode" }, width: 50 },
+                    
+                { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 50, hidden:true }]
+
+
+            }).data('kendoGrid');
+
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DetailsDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RetailerCode",
+                        fields: {
+                            RetailerCode: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                            RetailerName: { type: "string", editable: true, validation: { required: true } },
+                            SLNo: { type: "Number", validation: { required: true } },
+                            Status: { type: "string", editable: true, editable: true, validation: { required: true }, defaultValue: "Active" }
+                        }
+                    }
+                },
+                pageSize: 20
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var DiscountGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: DetailsDataSource,
+                pageable: true,
+                editable: true,
+                edit: function (e) {
+                    $("[name='RetailerCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            // PageDetailGridReload();
+                            $("#txtRetailerCode").val('');
+                            ItemList1("/EmployeeRetailerMapping/ListRetailerData", $("#txtRetailerCode").val());
+                            retailerWindow.open();
+                            retailerWindow.center();
+                        }
+                    });
+                },
+                selectable: "row",
+                toolbar: [{ text: "Add Item", className: "btnDiscountGrid", imageClass: "k-icon k-add" }],
+                navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 350,
+                columns: [
+                      { field: "RetailerCode", title: "Retailer Code", attributes: { "class": "RetailerCode" }, width: 120 },
+                      { field: "RetailerName", title: "Retailer Name", attributes: { "class": "RetailerName" }, width: 200 },
+                      { field: "SLNo", title: "SLNo", hidden: true, width: 50 },
+                      { field: "Status", title: "Status", editor: ddlActiveInactive, width: 100 },
+                      { command: [{ name: "DeltedRow", text: "Remove", click: _handleDelete }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove", width: 70 }]
+            }).data('kendoGrid');
+            //********End*********
+            $(".btnDiscountGrid").click(function () {
+                if (updateStatus == 0)
+                {
+                    DataAddToGridDataForER();
+                }
+               
+            });
+
+            function DataAddToGridDataForER() {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data     
+                var check = $("#EmployeeCode").val();
+
+                if (jQuery.trim($(".RequiredTextBox").val()).length == 0) {
+                    parentFlag = 0;
+                }
+
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].RetailerName == "") {
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+                    }
+                }
+            }
+
+            //***************************************************************************************************************
+
+
+            //Iteam Name wise Filter table row 
+            $("#txtItemCode").keyup(function () {
+                //alert('afd');
+                $("#ListEmployeeWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListEmployeeWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#txtRetailerCode").keyup(function () {
+                //alert('afd');
+                $("#ListRetailerWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListRetailerWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //Handling Delete event for PageDeailsGrid row
+            var dataitem = {};
+            function _handleDelete(event) {
+                dataitem = DiscountGrid.dataItem($(event.currentTarget).closest("tr"));
+                isDeleteGrid = 1;
+                OpenConfirmationDialog();
+
+            };
+
+            //Handling Yes button click for master Delete Confirmation[Yes Button]
+            $('#btnConfirmationYes').click(function () {
+                if (isDeleteGrid == 1) {
+                    var DetailCode = dataitem.RetailerCode;
+                    //DeletePageDetailsGridRow('/EmployeeRetailerMapping/DeletedGridData', DetailCode);
+                    DiscountGrid.dataSource.remove(dataitem);
+                }
+
+                CloseConfirmationDialog();
+            });
+
+            //Handling No button click for grid row Delete Confirmation[No Button]
+            $('#btnConfirmationNo').click(function () {
+                dataitem = {};
+                CloseConfirmationDialog();
+            });
+            //*************************************************************************************************************************
+            // Click Event Reset Button
+            $("#btnReset").click(function () {
+                updateStatus = 0;
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+                PageDetailGridReload();
+            });
+
+            $("#btnSearch").click(function () {
+                updateStatus = 1;
+                $("#txtAllSearch").val('');
+                LoadMasterData("/EmployeeRetailerMapping/ListData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+            $("#btnSave").click(function () {
+                Save();
+            });
+            //  Open List Of Value Popup window by key pressing F9--------------------------------//
+          
+            $("#EmployeeCode").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    PageDetailGridReload();
+                    ItemList("/EmployeeRetailerMapping/ListEmployeeData", $("#txtEmployeeCode").val());
+                    employeeWindow.open();
+                    employeeWindow.center();
+                }
+            });
+           
+            //******************************************************************************************************************************
+            function LoadMasterData(RequestedURL, EmployeeCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "EmployeeCode": EmployeeCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+
+                    }
+                });
+            }
+
+            function MDGridEventForSelected() {
+
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                var EmployeeCode = selectedItem.EmployeeCode;
+                GetMasterDetailsData("/EmployeeRetailerMapping/ListDataAll", EmployeeCode);
+
+            }
+
+
+            //----------------------------------------------------------------------------------------------
+            function GetMasterDetailsData(RequestedURL, EmployeeCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "EmployeeCode": EmployeeCode },
+                    success: function (data) {
+                        $("#CrudStatus").val(data.CrudStatus);
+                        SetMasterDetailsData(data);
+                    }
+                });
+            }
+
+
+            function SetMasterDetailsData(data) {
+                $.each(data, function (key, value) {
+                    $('#' + key).val(value);
+                });
+                $("#PageDetailGrid").data("kendoGrid").dataSource.data(data.dtLlist);
+                noOfRow = data.LastRow;
+                $(".SetFocus").focus();
+            }
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                MDGridEventForSelected();
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                MDGridEventForSelected();
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    MDGridEventForSelected();
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            $("#btnAllSearchByItem").click(function () {
+                var CodeDate = $("#txtAllSearch").val();
+                GetMasterDetailsData("/RouteRetailerMapping/ListDataAll", CodeDate);
+                allSearchWindow.close();
+
+            });
+
+
+            $("#btnRetailerGridSearch").click(function () {
+                var CodeDate = $("#txtRetailerCode").val();
+                ItemList1("/EmployeeRetailerMapping/ListRetailerData", CodeDate);
+                GridEventForSelected();
+                retailerWindow.close();
+
+            });
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, EmployeeCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "EmployeeCode": EmployeeCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListEmployeeWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSingleRow();
+                            employeeWindow.close();
+                        }
+                    }
+                });
+            }
+
+            function ItemList1(RequestedURL, RetailerCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "RetailerCode": RetailerCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelected();
+                            retailerWindow.close();
+                        }
+                    }
+                });
+            }
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow() {
+                var gridData = $("#ListEmployeeWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                    $("#EmployeeCode").val(selectedItem.EmployeeCode);
+                    $("#EmployeeName").val(selectedItem.EmployeeName);
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected() {
+                var isTrue = 1;
+                var gridData = $("#ListRetailerWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                 {
+
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    data = dataSource.data(); // Get Detail Grid Data
+                    if (dataSource.hasChanges) {
+                        for (var i = data.length - 1; i >= 0; i--) {
+                            if (data[i].RetailerCode == selectedItem.RetailerCode) {
+                                isTrue = 0;
+                                WarningMsg();
+                            }
+                        }
+                    }
+                    if (isTrue == 1) {
+                        var gridCiItem = $("#PageDetailGrid").data("kendoGrid");
+                        var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                        selectedCiigItem.set("RetailerCode", selectedItem.RetailerCode);
+                        selectedCiigItem.set("RetailerName", selectedItem.RetailerName);
+                        selectedCiigItem.set("Status", selectedItem.Status);
+                        var cell = $('#PageDetailGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                        $('#PageDetailGrid').data('kendoGrid').editCell(cell);
+                    }
+
+                }
+
+
+            }
+
+
+
+
+
+  
+            //Handling Yes button click for grid row Selection
+            $('#btnListEmployeeWindowOK').click(function () {
+                GridEventForSingleRow();
+                employeeWindow.close();
+            });
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListRetailerWindowOK').click(function () {
+                    GridEventForSelected();
+                    retailerWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListEmployeeWindowCancel').click(function () {
+                employeeWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListRetailerWindowCancel').click(function () {
+                retailerWindow.close();
+            });
+
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListEmployeeWindow").dblclick(function () {
+                GridEventForSingleRow();
+                employeeWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListRetailerWindow").dblclick(function () {
+                GridEventForSelected();
+                retailerWindow.close();
+            });
+
+            // Enter Key Event For  Data grid
+            $("#ListEmployeeWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    GridEventForSingleRow();
+                    employeeWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    employeeWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            // Enter Key Event For  Data grid
+            $("#ListRetailerWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                        GridEventForSelected();
+                        retailerWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    retailerWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+
+
+            var employeeWindow = $('#ListEmployeeWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+            var retailerWindow = $('#ListRetailerWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+        });  //****** end document .ready*****//
+        //*******************************************************************************************
+        //*******************************************************************************************
+
+        var details = { "SLNo": "", "RetailerCode": "", "RetailerName": "", "Status": "" };
+        var master = { "SLNo": "", "EmployeeCode": "", "EmployeeName": "", "detailsList": [] };
+
+
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].RetailerCode == "Press (F9)") || (data[i].RetailerCode == "")) {
+                        gridInput = 1;
+                    }
+
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+
+
+        // Click Event Search Button
+
+        function Save() {
+            saveStatus = 0;
+            GridValidation();
+            InputRequired('EmployeeCode');
+            InputRequired('EmployeeName');
+            if ((gridInput == 0) && (saveStatus == 0)) {
+                master.EmployeeCode = $("#EmployeeCode").val();
+                master.EmployeeName = $("#EmployeeName").val();
+                master.SLNo = $("#SLNo").val();
+
+                var PageDetailsdts = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = PageDetailsdts.data(); // Get Detail Grid Data
+                master.detailsList = [];
+                if (PageDetailsdts.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+
+
+                        details.RetailerCode = data[i].RetailerCode;
+                        details.RetailerName = data[i].RetailerName;
+                        details.SLNo = data[i].SLNo;
+                        details.Status = data[i].Status;
+                        master.detailsList.push(details);
+
+                        details = { "SLNo": "", "RetailerCode": "", "RetailerName": "", "Status": "" };
+                    }
+
+                }
+                $.ajax({
+                    url: '/EmployeeRetailerMapping/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#SLNo").val(response.maxID);
+                            //$("#SLNo").val(response.SLNo);
+                            OperationMsg();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+
+    </script>
+
+</head>
+
+<body id="FormBody">
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.formTitle</div>
+
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSave" class="Button" value="Save" />
+            </div>
+        </fieldset>
+    </div>
+
+        @using (Html.BeginForm())
+        {
+
+            <div style="width: 70%; height: 100%; margin-left: 100px; ">
+
+
+
+                <fieldset style="width:650px;">
+
+                    <div id="FormBodyLeft">
+                        <table id="FormBodyLeftTable">
+                            <tr>
+                                <td class="tdLabel" style="width: 100PX;">Employee :<label class="RequiredSymbol">*</label></td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="EmployeeCode" class="RequiredTextBox SetFocus" name="EmployeeCode" style="width: 20%;" placeholder="Press (F9)" tabindex="1" />
+                                    <input type="text" id="EmployeeName" readonly="true" class="ReadOnlyTextbox RequiredTextBox" name="EmployeeName" style="width: 70%px;" tabindex="2" />
+
+
+                                <td class="tdTextBox">
+                                    <input type="text" id="SLNo" readonly="true" class="ReadOnlyTextbox" name="SLNo" style="width: 40%;" tabindex="1" />
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </fieldset>
+            </div>
+        }
+        <div style="width: 72%; height: 100%; margin-left: 100px; ">
+            <fieldset>
+
+                <div id="PageDetailGrid" class="MainGrid" style="width: 100%; height: 100%; margin: 0px 0px 0px 0px"></div>
+            </fieldset>
+        </div>
+   
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListEmployeeWindow" style="display: none;">
+        @*<div class="row" style="width: 596px;">
+                <label style="margin-left: 20px;">Item :</label>
+                <input type="text" id="txtEmployeeCode" placeholder="Searching by Employee Name" style="width: 250px;" /><input type="button" id="btnEmployeeGridSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+            </div>*@
+        <div id="ListEmployeeWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListEmployeeWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListEmployeeWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="ListRetailerWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtRetailerCode" placeholder="Searching by Retailer Name" style="width: 250px;" /><input type="button" id="btnRetailerGridSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListRetailerWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListRetailerWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListRetailerWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+    <div id="ListAllSearchWindow" style="display: none;">
+
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+
+

@@ -1,0 +1,289 @@
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMPartyIMS_New.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSales.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSalesOrder2.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptInvoiceDeliverySummary.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\AdminLTE\bootstrap\fonts\glyphicons-halflings-regular.woff2
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCollectionRegister.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrder.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrderVsSales.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusDis.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusList.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseRequisitionReceived.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseSalesRegister.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegister.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockWithPipeline.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptProductPriceList.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerOutstandingInfo.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerReturnProduct.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRouteRetailerList.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptSRWiseRoutePlan.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTradeOfferParticipation.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOStockRegister.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOSalesRegister.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheet.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS2.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptInvoiceDeliverySummary.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementReceiveFromRetailer.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegisterReplacement.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRequisitionToFactory.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_New.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TP6x8.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TPLQ6x8.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNew.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary_Test.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryReport.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ_Replacement.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryOutofPolicyReport.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNewOutofPolicy.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReport.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportValue.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLifting.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingValue.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLifting.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingValue.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLifting.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingValue.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportTon.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingTon.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingTon.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingTon.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement2.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewEng.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceFrmDS_GroupBy.rpt
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReport.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportTon.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportValue.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLifting.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingTon.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingValue.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCollectionRegister.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryOutofPolicyReport.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryReport.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement2.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary_Test.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewEng1.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_New.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ_Replacement.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TP6x8.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TPLQ6x8.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceFrmDS_GroupBy.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrder.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrderVsSales.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusDis.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusList.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseRequisitionReceived.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseSalesRegister.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegister.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegisterReplacement.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockWithPipeline.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS2.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLifting.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingTon.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingValue.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMPartyIMS_New.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSales.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSalesOrder2.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOStockRegister.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOSalesRegister.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLifting.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingTon.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingValue.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptProductPriceList.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementReceiveFromRetailer.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheet.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNew.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNewOutofPolicy.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRequisitionToFactory.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerOutstandingInfo.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerReturnProduct.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRouteRetailerList.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptSRWiseRoutePlan.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTradeOfferParticipation.cs
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\SPAs.dll.config
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\SPAs.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\SPAs.pdb
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Microsoft.Web.Infrastructure.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Newtonsoft.Json.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Net.Http.Formatting.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Helpers.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.WebHost.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Mvc.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Razor.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Deployment.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Razor.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\Newtonsoft.Json.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Net.Http.Formatting.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Helpers.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.WebHost.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Mvc.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.Razor.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Deployment.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Razor.xml
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.dll
+E:\Officials Projects\Year 2016\SPA\SPA_SFBL_V2\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.pdb
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMPartyIMS_New.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSales.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSalesOrder2.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptInvoiceDeliverySummary.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\AdminLTE\bootstrap\fonts\glyphicons-halflings-regular.woff2
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCollectionRegister.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrder.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrderVsSales.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusDis.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusList.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseRequisitionReceived.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseSalesRegister.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegister.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockWithPipeline.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptProductPriceList.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerOutstandingInfo.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerReturnProduct.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRouteRetailerList.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptSRWiseRoutePlan.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTradeOfferParticipation.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOStockRegister.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOSalesRegister.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheet.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS2.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptInvoiceDeliverySummary.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementReceiveFromRetailer.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegisterReplacement.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRequisitionToFactory.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_New.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TP6x8.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TPLQ6x8.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNew.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary_Test.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryReport.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ_Replacement.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryOutofPolicyReport.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNewOutofPolicy.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReport.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportValue.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLifting.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingValue.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLifting.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingValue.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLifting.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingValue.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportTon.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingTon.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingTon.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingTon.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement2.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewEng.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceFrmDS_GroupBy.rpt
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReport.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportTon.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\LiftingReportValue.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLifting.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingTon.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptAreaLiftingValue.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCollectionRegister.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryOutofPolicyReport.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptCustomerwiseReplacementSummaryReport.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement2.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDamageStockTransferForReplacement.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceChallanSummary_Test.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewEng1.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_New.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS6x8_NewLQ_Replacement.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TP6x8.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceForPOS_TPLQ6x8.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseInvoiceFrmDS_GroupBy.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrder.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseOrderVsSales.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusDis.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseProductBonusList.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseRequisitionReceived.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseSalesRegister.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegister.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockRegisterReplacement.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDateWiseStockWithPipeline.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS2.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDistributorWiseSalesSummaryIMS.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLifting.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingTon.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDivisionToCustomerProductLiftingValue.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMPartyIMS_New.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSales.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMSalesOrder2.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOStockRegister.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptDSMTSOSalesRegister.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLifting.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingTon.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTsoLiftingValue.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptProductPriceList.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementReceiveFromRetailer.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheet.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNew.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptReplacementSummarySheetNewOutofPolicy.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRequisitionToFactory.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerOutstandingInfo.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRetailerReturnProduct.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptRouteRetailerList.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptSRWiseRoutePlan.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Reports\rptTradeOfferParticipation.cs
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\SPAs.dll.config
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\SPAs.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\SPAs.pdb
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.CrystalReports.Engine.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportSource.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.Shared.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Microsoft.Web.Infrastructure.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Newtonsoft.Json.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Net.Http.Formatting.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Helpers.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.WebHost.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Mvc.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Razor.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Deployment.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Razor.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.DataDefModel.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.ClientDoc.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.ReportDefModel.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.Controllers.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.CommLayer.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.DataSetConversion.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.Prompting.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.XmlSerialize.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.CubeDefModel.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.CommonObjectModel.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.ObjectFactory.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\CrystalDecisions.ReportAppServer.CommonControls.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\stdole.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\Newtonsoft.Json.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Net.Http.Formatting.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Helpers.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Http.WebHost.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Mvc.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.Razor.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Deployment.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\bin\System.Web.WebPages.Razor.xml
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.csproj.AssemblyReference.cache
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.csproj.CoreCompileInputs.cache
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.csproj.Up2Date
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.dll
+D:\projects\SPA_SFBL\SPA_SFBL\SPAs\SPAs\obj\Debug\SPAs.pdb

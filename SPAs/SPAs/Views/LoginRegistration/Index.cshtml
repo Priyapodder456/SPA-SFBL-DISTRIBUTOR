@@ -1,0 +1,285 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+
+<head>
+    <meta charset="UTF-8" />
+    <!-- <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  -->
+    <title>Login Form</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Login and Registration Form with HTML5 and CSS3" />
+    <meta name="keywords" content="html5, css3, form, switch, animation, :target, pseudo-class" />
+    <meta name="author" content="Codrops" />
+    <link rel="shortcut icon" href="../favicon.ico">
+    <link rel="stylesheet" type="text/css" href="~/Content/LoginRegistration/css/demo.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/LoginRegistration/css/style.css" />
+    <link rel="stylesheet" type="text/css" href="~/Content/LoginRegistration/css/animate-custom.css" />
+
+    <script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+    <script src="~/Scripts/jquery.cookie.min.js"></script>
+    <script src="~/Content/JS/Validation.js"></script>
+    <script src="~/Content/JS/ResetText.js"></script>
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+           chkRemember();
+            function chkRemember()
+            {
+                var remember = $.cookie('loginkeeping');
+                if (remember == 'true') {
+              
+                    var userId = $.cookie('UserID');
+                    var password = $.cookie('Password');
+
+                    $("#loginkeeping").attr('checked', true);
+                    $('#UserID').attr('value', userId);
+                    $('#Password').attr('value', password);
+                }
+
+               
+            }
+            $('#loginkeeping').click(function () {
+          
+                var chk = $(this).is(':checked');
+                if (chk==true)
+                {
+                    var UserID = $('#UserID').val();
+                    var Password = $('#Password').val();
+
+                    $.cookie('UserID', UserID, { expires: 30 });
+                    $.cookie('Password', Password, { expires: 30 });
+                    $.cookie('loginkeeping', true, { expires: 30 });
+                }
+                else {
+                    $.cookie('UserID', null);
+                    $.cookie('Password', null);
+                    $.cookie('loginkeeping', null);
+                }
+                
+            });
+            function Login() {
+               
+                var Input = InputValidation('UserID') + InputValidation('Password');
+                if (Input == 0) {
+                    master.UserID = $('#UserID').val();
+                    master.Password = $('#Password').val();
+                    $.ajax({
+                        url: '/LoginRegistration/CheckUser',
+                        data: JSON.stringify(master),
+                        type: 'POST',
+                        contentType: 'application/json;',
+                        dataType: 'json',
+                        success: function (data) {
+                            if (data.status == 'success') {
+                                window.location.href = '@Url.Action("frmHome", "Home")';
+                            }
+                            if (data.status == 'failed') {
+                                $('#txtPassword').val('');
+                                $("#MessageText").show(500).css("color", "red").html("Enter Valid User !!").fadeOut(1000);
+                            }
+                            else {
+                                // ErrorFrmServerMsg(response.status);
+                            }
+                        },
+                        error: function () { ErrorFrmClientMsg(); },
+                        // complete: function () { CompletedMsg(); },
+                    }); //End of ajax call
+                }
+            }
+                $('#btnLogin').click(function () {
+                    Login();
+                });
+                $('#Password').keydown(function (e) {
+                    if (e.keyCode === 13) {
+                        Login();
+                    }
+                });
+                $('#UserID').keydown(function (e) {
+                    if (e.keyCode === 13) {
+                        var Input = InputValidation('UserID')
+                        if (Input == 0) {
+                            $("#Password").focus();
+                        }
+                    }
+                });
+
+                $("input[type=text]").focus(function () {
+                    ClearBorderRequiredMsg();
+
+                });
+     /*
+                $('#divDistributorInfo').dialog({ autoOpen: false });
+                $('#forgotPassword').click(function () {
+                    $('#divDistributorInfo').dialog("open");
+                });
+  
+                $("#divDistributorInfo").dialog("widget").find(".ui-dialog-titlebar-close").hide();
+
+                $('#btnClose').click(function () {
+
+                    $("#divDistributorInfo").dialog('close');
+                    Reset();
+                });
+
+            //action for retrive password
+                $('#forgotPassword').click(function () {
+                    var CustomerCode = $('#txtCustomerId').val();
+                    var UserID = $('#txtUserId').val();
+
+                    $('#txtCustomerId').val() != '' ? $('#txtCustomerId').css('border', '1px solid gray') : $('#txtCustomerId').css('border', '1px solid red');
+                    $('#txtUserId').val() != '' ? $('#txtUserId').css('border', '1px solid gray') : $('#txtUserId').css('border', '1px solid red');
+
+                    $.ajax({
+                        type: 'POST',
+                        url: '/LoginRegistration/ForgotPassword',
+                        data: JSON.stringify({ CustomerCode: CustomerCode, UserID: UserID }),
+                        dataType: 'JSON',
+                        contentType: "application/json; charset=utf-8",
+                        success: function (data) {
+                            if (data != null) {
+                                $('#txtPassword').val(data);
+                            }
+                            else {
+                                alert('Invalid User.');
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").html("Inalid User !!").delay(800).fadeOut(10000);
+                        }
+                    });
+                });
+
+                */
+
+
+
+
+
+
+
+
+                var master = { "UserID": "", "Password": "", "loginkeeping": "" };
+       });
+    </script>
+
+</head>
+<body>
+    <div class="container ">
+        <header>
+            <h1>@*<b>SPA</b>*@<span> Sales Process Automation</span></h1>
+        </header>
+        <section>
+            <div id="container_demo">
+
+                <a class="hiddenanchor" id="toregister"></a>
+                <a class="hiddenanchor" id="tologin"></a>
+                <div id="wrapper">
+                    <div id="login" class="animate form">
+                        <h1>Log in</h1>
+                        <div id="MessageText"></div>
+                        <p>
+                            <label for="UserID" class="UserID" data-icon="u"> User ID </label>
+                            <input type="text" id="UserID" name="UserID" required="required" class="RequiredField" placeholder="User ID" />
+                        </p>
+                        <p>
+                            <label for="Password" class="Password" data-icon="p"> Password </label>
+                            <input type="Password"  id="Password" name="Password" required="required" class="RequiredField" placeholder="Password" />
+                        </p>
+                        <p class="keeplogin">
+                            <input type="checkbox" name="loginkeeping" id="loginkeeping" value="loginkeeping" />
+                            <label for="loginkeeping">Keep me logged in</label>   
+                            @*<a href="#" id="forgotPassword" name="forgotPassword"><label for="forgotPassword">forgot Password?</label></a>*@                        
+                         </p>   
+                                    
+                        <p class="login button">
+                            <input type="button" id="btnLogin" value="Login" />
+                        </p>
+
+                        <p class="change_link">
+                            Powered by: SQUARE InformatiX Ltd.
+                            <!--
+                                                            Not a member yet ?
+                                                            <a href="#toregister" class="to_register">Join us</a>
+                            -->
+                        </p>
+
+                    </div>
+
+                    <div id="register" class="animate form">
+                        <form action="mysuperscript.php" autocomplete="on">
+                            <h1> Sign up </h1>
+                            <p>
+                                <label for="usernamesignup" class="uname" data-icon="u">Your username</label>
+                                <input id="usernamesignup" name="usernamesignup" required="required" type="text" placeholder="mysuperusername690" />
+                            </p>
+                            <p>
+                                <label for="emailsignup" class="youmail" data-icon="e"> Your email</label>
+                                <input id="emailsignup" name="emailsignup" required="required" type="email" placeholder="mysupermail@mail.com" />
+                            </p>
+                            <p>
+                                <label for="passwordsignup" class="youpasswd" data-icon="p">Your password </label>
+                                <input id="passwordsignup" name="passwordsignup" required="required" type="password" placeholder="eg. X8df!90EO" />
+                            </p>
+                            <p>
+                                <label for="passwordsignup_confirm" class="youpasswd" data-icon="p">Please confirm your password </label>
+                                <input id="passwordsignup_confirm" name="passwordsignup_confirm" required="required" type="password" placeholder="eg. X8df!90EO" />
+                            </p>
+                            <p class="signin button">
+                                <input type="submit" value="Sign up" />
+                            </p>
+                            <p class="change_link">
+                                Already a member ?
+                                <a href="#tologin" class="to_register"> Go and log in </a>
+                            </p>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;top: 0px; width: 100%; height: 100%; background-color:silver; z-index:10001;opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;"><img src="~/Content/Images/ajax-loader.gif" /> </p>
+</div>
+
+
+
+<div id="divDistributorInfo" style="margin-left:-8px; width:180%; height:200%; margin-top:-140px; background-color:whitesmoke; border-style:groove; border-width:5px 5px 10px 10px; display:none">
+    <img id="btnClose" src="~/Content/Images/crossicon.png" style="position:absolute;right:-1%; margin-top:-2%" />
+
+    <p style="background-color:silver;font-size:small; font-weight:bold; font-family:Tahoma; text-align:center">Retrive Password</p>
+    <table id="tblLogin">
+        <tr>
+            <td class="tdLabel">Customer Id: </td>
+            <td class="tdTextBox"><input type="text" id="txtCustomerId" /></td>
+        </tr>
+        <tr>
+            <td class="tdLabel">User Id: </td>
+            <td class="tdTextBox"><input type="text" id="txtUserId" /></td>
+        </tr>
+        <tr>
+            <td class="tdLabel">Password: </td>
+            <td class="tdTextBox"><input type="text" id="txtPassword" readonly="readonly" /></td>
+        </tr>
+        <tr>
+            <td class="submit"><input type="button" id="btnReset" value="Reset" /></td>
+            <td class="submit">
+                <input type="button" id="btnForgotPassword" value="Retrive Password" />
+            </td>
+        </tr>
+    </table>
+</div>

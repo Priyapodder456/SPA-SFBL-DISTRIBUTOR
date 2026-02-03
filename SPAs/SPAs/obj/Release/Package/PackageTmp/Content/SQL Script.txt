@@ -1,0 +1,197 @@
+﻿CREATE OR REPLACE FUNCTION FN_ISSUE_QTY(vINVOICE_NO varchar2,vCODE VARCHAR2)
+RETURN CHAR
+IS
+vBRAND_CODE VARCHAR2(200);
+BEGIN
+Select   NVL(Sum(NVL (II.Issued_Qty, 0)),0) INTO vBRAND_CODE 
+          FROM Invoice_MST M,
+          Invoice_DTL D,
+           Invoice_issue II
+    WHERE     M.INV_MST_SLNO = D.INV_MST_SLNO       
+              AND D.INV_DTL_SLNO = II.INV_DTL_SLNO
+          AND M.INVOICE_NO=vINVOICE_NO and D.PRODUCT_CODE=vCODE;
+RETURN vBRAND_CODE;
+EXCEPTION
+WHEN NO_DATA_FOUND THEN
+RETURN '';
+END;
+/
+
+
+
+DROP VIEW VW_MENUINSCREEN;
+/* Formatted on 08/12/2016 10:02:07 AM (QP5 v5.227.12220.39724) */
+CREATE OR REPLACE FORCE VIEW VW_MENUINSCREEN
+
+AS
+   SELECT M.MenuID,
+          S.ScreenCode,
+          M.MenuName,
+          M.ItemOrder,
+          M.ParentID,
+          S.URL,
+          sp.RoleID,    
+          SP.SETBY
+     FROM Sa_Screens S,Sa_MenuItems M ,Sa_RoleWiseScreenPermissions SP
+     Where  M.ScreenCode = S.ScreenCode
+          AND SP.ScreenCode = S.ScreenCode AND m.SETBY = SP.SETBY 
+    AND M.IsActive = 'True';
+
+
+--------------------------------------------------------
+
+Create Table SA_ROLE(
+ROLE_ID varchar(2) Constraint pk_ROLE_ROLE_ID Primary key,
+Role_NAME varchar(50)
+);
+
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('1','SA')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('2','SuperAdmin')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('3','Admin')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('4','SuperUser')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('5','User')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('6','MIS')
+
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('10','DSM')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('15','RSM')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('20','ASM')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('25','TSO')
+Insert Into SA_ROLE(ROLE_ID,Role_NAME) Values('30','Dist')
+
+
+
+CREATE  TABLE SA_USER
+(
+  USER_ID       VARCHAR(300)  constraint pk_SA_USER_USER_ID Primary key,
+  PASSWORD      VARCHAR(300)              NOT NULL,
+  OLD_PASSWORD  VARCHAR(300),
+  IS_ACTIVE     VARCHAR2(5 BYTE)                 DEFAULT 'True',
+  ROLE_ID        VARCHAR(300),
+  MENU_TERMINAL_CODE varchar(10) NOT NULL, 
+  TYPE_CODE varchar(10) NOT NULL
+);
+
+Create Table SA_USER_DETAIL(
+USER_CODE varchar(10),
+USER_NAME varchar(50),
+USER_CODE_TYPE_CODE varchar(10)
+);
+
+INSERT INTO SA_USER_DETAIL(USER_CODE,USER_NAME,USER_CODE_TYPE_CODE) Values('0','User Admin0','UA')
+INSERT INTO SA_USER_DETAIL(USER_CODE,USER_NAME,USER_CODE_TYPE_CODE) Values('01','User Admin01','UA')
+INSERT INTO SA_USER_DETAIL(USER_CODE,USER_NAME,USER_CODE_TYPE_CODE) Values('02','User MIS02','UM')
+INSERT INTO SA_USER_DETAIL(USER_CODE,USER_NAME,USER_CODE_TYPE_CODE) Values('03','User MIS03','UM')
+
+
+VW_ALL_USER_INFO:
+      UNION ALL      
+      SELECT  USER_CODE,USER_NAME,'CHQ',USER_CODE_TYPE_CODE,USER_NAME FROM SA_USER_DETAIL
+
+
+
+CREATE TABLE SA_SCREEN
+(
+  SCREEN_CODE   VARCHAR2(5 BYTE) Constraint pk_SA_SCREEN_SCREEN_CODE Primary Key, 
+  SCREEN_NAME  VARCHAR2(100 BYTE)               NOT NULL,
+  IS_ACTIVE     VARCHAR2(5 BYTE)                 DEFAULT 'True',
+  URL          VARCHAR2(100 BYTE)               NOT NULL
+);
+---------------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------------
+INSERT INTO SA_SCREEN(SCREEN_CODE,SCREEN_NAME,IS_ACTIVE,URL)
+Select distinct SCREENCODE,SCREENSNAME,ISACTIVE,URL from SA_SCREENS ORDER BY SCREENCODE
+
+CREATE  TABLE SA_MENU
+(
+  MENU_ID     INTEGER,
+  SCREEN_CODE      VARCHAR2(5 BYTE),
+  MENU_NAME   VARCHAR(100),
+  PARENT_ID   INTEGER, 
+  ROLE_ID     INTEGER,
+  USER_ID      VARCHAR(300),
+  IS_ACTIVE     VARCHAR2(5 BYTE)                 DEFAULT 'True'
+);
+
+Select * from SA_MENU;
+
+Insert Into SA_MENU(MENU_ID,SCREEN_CODE,MENU_NAME,PARENT_ID,ROLE_ID,USER_ID,IS_ACTIVE)
+Select MENUID,SCREENCODE,MENUNAME,PARENTID,ROLEID,'','True' from VW_MENUINSCREEN
+
+
+Update SA_MENU Set ROLE_ID=30 Where ROLE_ID =5;
+Update SA_MENU Set ROLE_ID=5 Where ROLE_ID =1;
+Update SA_MENU Set ROLE_ID=6 Where ROLE_ID =3;
+
+
+
+Insert Into SA_USER(USER_ID,PASSWORD,OLD_PASSWORD,IS_ACTIVE,ROLE_ID,MENU_TERMINAL_CODE,TYPE_CODE) 
+Select USER_ID,PASSWORD,OLD_PASSWORD,'True',USERID,CUSTOMER_CODE,'D' from USER_LOGIN_INFO
+
+
+Select * from SA_USER 
+Update SA_USER Set ROLE_ID=30 Where ROLE_ID=5
+Update SA_USER Set ROLE_ID=6 Where ROLE_ID=3
+Update SA_USER Set ROLE_ID=5 Where ROLE_ID=1
+
+
+ Update SA_USER Set Type_Code='UA' Where ROLE_ID='5'
+ Update SA_USER Set Type_Code='UM' Where ROLE_ID='6'
+
+
+--STL Where User tso/tso asm/asm rsm/rsm dsm/dsm:
+ Insert Into SA_USER(USER_ID,PASSWORD,OLD_PASSWORD,IS_ACTIVE,ROLE_ID,MENU_TERMINAL_CODE,TYPE_CODE)  
+ Select '7DIfVsHTxHzTdCb6TBcaJg==','7DIfVsHTxHzTdCb6TBcaJg==','','True','25','251','T' from Dual
+  Union All 
+  Select 'g8U1U9uJUMrVG6ubcW+ftg==','g8U1U9uJUMrVG6ubcW+ftg==','','True','20','06','R' from Dual
+   Union All 
+   Select 'gCaDroIC+tJfVsiIaXRR1g==','gCaDroIC+tJfVsiIaXRR1g==','','True','15','06','A' from Dual
+  Union All
+   Select 'yuFoiFYQ7kNm7rJt0MFVMA==','yuFoiFYQ7kNm7rJt0MFVMA==','','True','10','C','Z' from Dual
+   -----------------------------------------
+    Insert Into SA_USER(USER_ID,PASSWORD,OLD_PASSWORD,IS_ACTIVE,ROLE_ID,MENU_TERMINAL_CODE,TYPE_CODE)  
+	Select 'tHsK5hAqitDi+SidJR4e5A==','tHsK5hAqitDi+SidJR4e5A==','','True','25','251','T' from Dual
+	 Union All 
+	 Select 'nDt+XBoJhMpY5FTOdN6UNw==','nDt+XBoJhMpY5FTOdN6UNw==','','True','20','06','A' from Dual 
+	 Union All 
+	 Select 'nDt+XBoJhMpY5FTOdN6UNw==','nDt+XBoJhMpY5FTOdN6UNw==','','True','15','06','R' from Dual
+	  Union All 
+	  Select 'h223RofeX/BvQQE9Yptwhw==','h223RofeX/BvQQE9Yptwhw==','','True','10','C','Z' from Dual
+
+  -- SFBL Where User tso/tso asm/asm rsm/rsm dsm/dsm::
+    Insert Into SA_USER(USER_ID,PASSWORD,OLD_PASSWORD,IS_ACTIVE,ROLE_ID,MENU_TERMINAL_CODE,TYPE_CODE)  
+ Select '7DIfVsHTxHzTdCb6TBcaJg==','7DIfVsHTxHzTdCb6TBcaJg==','','True','25','010','T' from Dual
+  Union All 
+  Select 'g8U1U9uJUMrVG6ubcW+ftg==','g8U1U9uJUMrVG6ubcW+ftg==','','True','20','01','R' from Dual
+   Union All 
+   Select 'gCaDroIC+tJfVsiIaXRR1g==','gCaDroIC+tJfVsiIaXRR1g==','','True','15','01','A' from Dual
+  Union All
+   Select 'yuFoiFYQ7kNm7rJt0MFVMA==','yuFoiFYQ7kNm7rJt0MFVMA==','','True','10','A','Z' from Dual
+---------------------------------------------------------------------------------------------------------------
+ Insert Into SA_USER(USER_ID,PASSWORD,OLD_PASSWORD,IS_ACTIVE,ROLE_ID,MENU_TERMINAL_CODE,TYPE_CODE) 
+  Select 'aj/whlKNFP643aOCkOeOdA==','aj/whlKNFP643aOCkOeOdA==','','True','25','016','T' from Dual
+   Union All 
+   Select 'YKZ8SI1TAe2R6UGUwgED3Q==','YKZ8SI1TAe2R6UGUwgED3Q==','','True','20','03','A' from Dual 
+   Union All 
+   Select 'i78lQ/F8hnDXhFMRFxu0QA==','i78lQ/F8hnDXhFMRFxu0QA==','','True','15','02','R' from Dual 
+   Union All 
+   Select 'OH07Iz8VmpakV/RMWRX94Q==','OH07Iz8VmpakV/RMWRX94Q==','','True','10','B','Z' from Dual
+
+
+
+
+
+    INSERT INTO SA_SCREEN(SCREEN_CODE,SCREEN_NAME,IS_ACTIVE,URL) Values('00085','Sales Order','True','frmDSMSalesOrderReport')
+
+   Insert Into SA_MENU(MENU_ID,SCREEN_CODE,MENU_NAME,PARENT_ID,ROLE_ID,USER_ID,IS_ACTIVE) Values(85,'00085','Sales Order',10009,10,'','True')
+   Insert Into SA_MENU(MENU_ID,SCREEN_CODE,MENU_NAME,PARENT_ID,ROLE_ID,USER_ID,IS_ACTIVE) Values(10009,'10009','Reports',0,10,'','True')
+
+
+
+
+   Delete from Customer_info Where Customer_Code in('0','01','02','03')
+Select * from Customer_info Where Customer_Code in('0','01','02','03')
+
+Insert Into Customer_info(Customer_Code,Customer_name,Customer_Address,Customer_Status) Values('0','Administrator0','CHQ','A')
+Insert Into Customer_info(Customer_Code,Customer_name,Customer_Address,Customer_Status) Values('01','Administrator01','CHQ','A')
+Insert Into Customer_info(Customer_Code,Customer_name,Customer_Address,Customer_Status) Values('02','MIS02','CHQ-DGM','A')
+Insert Into Customer_info(Customer_Code,Customer_name,Customer_Address,Customer_Status) Values('03','MIS03','CHQ-M','A')

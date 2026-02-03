@@ -1,0 +1,474 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script src="~/Content/JS/ResetText.js"></script>
+<script src="~/Content/JS/OperationalMessage.js"></script>
+
+
+<script type="text/javascript">
+
+    var DistributorCode = "";
+    var CauseTypeCode = "";
+    var ChallanDate = "";
+
+    $(document).ready(function () {
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+        DistributorCode = sessionStorage.getItem('keyDistributorCode');
+        CauseTypeCode = sessionStorage.getItem('keyCauseTypeCode');
+        ChallanDate = sessionStorage.getItem('keyChallanDate');
+
+        LoadCustomer();
+        function LoadCustomer() {
+            $.ajax({
+                url: '/TopSheetFinalizeFromDamage/GetDefaultDataForTopSheetFinalizeFromDamage2',
+                type: 'POST',
+                dataType: 'JSON',
+                data: JSON.stringify({ DistributorCode: DistributorCode, CauseTypeCode: CauseTypeCode, ChallanDate: ChallanDate }),
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    //$('#DistributorName').empty();
+                    $.each(data, function (i, item) {
+                        //$('#DistributorName').append($('<option>', { value: item.DistributorCode, html: item.DistributorName }, '<option/>'));
+                        $('#SendDate').val(item.SendDate);
+                        $('#TerritoryCode').val(item.TerritoryCode);
+                        $('#TerritoryName').val(item.TerritoryName);
+                        $('#TSOCode').val(item.TSOCode);
+                        $('#TSOName').val(item.TSOName);
+                        $('#TSOContactNo').val(item.TSOContactNo);
+                        $('#DistributorCode').val(item.DistributorCode);
+                        $('#DistributorName').val(item.DistributorName);
+                        $('#DBLocation').val(item.DBLocation);
+                        $('#DistributorsContactPerson').val(item.DistributorsContactPerson);
+                        $('#DistributorsContactPersonNo').val(item.DistributorsContactPersonNo);
+                        $('#ChallanDate').val(item.ChallanDate);
+                        $('#ChallanNo').val(item.ChallanNo);
+                        $('#Market').val(item.Market);
+                        $('#CauseTypeCode').val(item.CauseTypeCode);
+                        $('#CauseTypeName').val(item.CauseTypeName);
+
+                        $('#SLNO').val(item.SLNO);
+                        $('#DriverName').val(item.DriverName);
+                        $('#DriverContactNo').val(item.DriverContactNo);
+                        $('#VehicleNo').val(item.VehicleNo);
+                        $('#SendBagQty').val(item.SendBagQty);
+                        $('#SendCartonQty').val(item.SendCartonQty);
+
+                    });
+                },
+                error: function () {
+                    alert("Failed to load Customer");
+                }
+            });
+        }
+        //********Start*********
+        var searchWindow = $('#ListSearchWindow').kendoWindow({
+            actions: ["Minimize", "Maximize", "Close"],
+            visible: false,
+            width: "600px",
+            height: "auto",
+            title: "List Items",
+            position: { top: 50, left: 5 },
+            modal: true,
+            draggable: true
+        }).data('kendoWindow');
+
+
+        //To Define Columns for Info For Window Grid
+        var GridSearch = $("#ListSearchWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                schema: {
+                    model: {
+                        id: "TerritoryCode",
+                        fields: {
+                            TerritoryCode: { editable: false },
+                            SLNO: { editable: false },
+
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                //refresh: true,
+                pageSizes: true, buttonCount: 5
+            },
+
+            dataBound: function (e) {
+                AutoFitColumn(this.element[0].id);
+            },
+            toolbar: [{ template: "<input type='text' id='txtInput'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            pageable: true,
+            selectable: "row",
+            sortable: true,
+            columns: [
+                { field: "SLNO", title: "SLNO" },
+                { field: "SendDate", title: "SendDate" },
+                { field: "TerritoryCode", title: "TerritoryCode", hidden: true },
+                { field: "TerritoryName", title: "TerritoryName" },
+                { field: "TSOCode", title: "TSOCode", hidden: true },
+                { field: "TSOName", title: "TSOName", hidden: true },
+                { field: "TSOContactNo", title: "TSOContactNo", hidden: true },
+                { field: "DistributorCode", title: "DistributorCode", hidden: true },
+                { field: "DistributorName", title: "DistributorName" },
+                { field: "DBLocation", title: "DBLocation", hidden: true },
+                { field: "DistributorsContactPerson", title: "DistributorsContactPerson", hidden: true },
+                { field: "DistributorsContactPersonNo", title: "DistributorsContactPersonNo", hidden: true },
+                { field: "ChallanDate", title: "ChallanDate" },
+                { field: "ChallanNo", title: "ChallanNo" },
+                { field: "Market", title: "Market", hidden: true },
+                { field: "DistributorsContactPersonNo", title: "DistributorsContactPersonNo", hidden: true },
+                { field: "CauseTypeCode", title: "CauseTypeCode", hidden: true },
+                { field: "CauseTypeName", title: "CauseTypeName" },
+                { field: "DriverName", title: "DriverName", hidden: true },
+                { field: "DriverContactNo", title: "DriverContactNo", hidden: true },
+                { field: "VehicleNo", title: "VehicleNo", hidden: true },
+                { field: "SendBagQty", title: "SendBagQty", hidden: true },
+                { field: "SendCartonQty", title: "SendCartonQty", hidden: true },
+            ]
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtInput").keyup(function () {
+            var val = $(this).val();
+            $("#ListSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "SendDate", operator: "contains", value: val },
+
+
+                ]
+            });
+        });
+
+
+        //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+        $("#ListSearchWindowGrid").dblclick(function () {
+            var gridData = $("#ListSearchWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+            setInputData(selectedItem);
+
+            searchWindow.close();
+        });
+
+
+
+        function setInputData(item) {
+
+
+            $('#SLNO').val(item.SLNO);
+            $('#SendDate').val(item.SendDate);
+            $('#TerritoryCode').val(item.TerritoryCode);
+            $('#TerritoryName').val(item.TerritoryName);
+            $('#TSOCode').val(item.TSOCode);
+            $('#TSOName').val(item.TSOName);
+            $('#TSOContactNo').val(item.TSOContactNo);
+            $('#DistributorCode').val(item.DistributorCode);
+            $('#DistributorName').val(item.DistributorName);
+            $('#DBLocation').val(item.DBLocation);
+            $('#DistributorsContactPerson').val(item.DistributorsContactPerson);
+            $('#DistributorsContactPersonNo').val(item.DistributorsContactPersonNo);
+            $('#ChallanDate').val(item.ChallanDate);
+            $('#ChallanNo').val(item.ChallanNo);
+            $('#Market').val(item.Market);
+            $('#CauseTypeCode').val(item.CauseTypeCode);
+            $('#CauseTypeName').val(item.CauseTypeName);
+
+
+            $('#DriverName').val(item.DriverName);
+            $('#DriverContactNo').val(item.DriverContactNo);
+            $('#VehicleNo').val(item.VehicleNo);
+            $('#SendBagQty').val(item.SendBagQty);
+            $('#SendCartonQty').val(item.SendCartonQty);
+
+        }
+
+
+
+
+
+
+
+
+        function Save() {
+            var master = {};
+
+            var Input = InputValidation('SendDate') + InputValidation('DriverName') + InputValidation('DriverContactNo') + InputValidation('VehicleNo') + InputValidation('SendBagQty') + InputValidation('SendCartonQty');
+
+            if (Input == 0) {
+
+                master.SLNO = $("#SLNO").val();
+                master.SendDate = $("#SendDate").val();
+                master.TerritoryCode = $("#TerritoryCode").val();
+                master.TerritoryName = $("#TerritoryName").val();
+                master.TSOName = $("#TSOName").val();
+                master.TSOCode = $("#TSOCode").val();
+                master.TSOContactNo = $("#TSOContactNo").val();
+                master.DistributorCode = $("#DistributorCode").val();
+                master.DistributorName = $("#DistributorName").val();
+                master.DBLocation = $("#DBLocation").val();
+                master.DistributorsContactPerson = $("#DistributorsContactPerson").val();
+                master.DistributorsContactPersonNo = $("#DistributorsContactPersonNo").val();
+                master.ChallanDate = $("#ChallanDate").val();
+                master.ChallanNo = $("#ChallanNo").val();
+         
+                master.Market = $("#Market").val();
+
+                master.CauseTypeCode = $("#CauseTypeCode").val();
+                master.CauseTypeName = $("#CauseTypeName").val();
+
+
+                master.DriverName = $("#DriverName").val();
+                master.DriverContactNo = $("#DriverContactNo").val();
+                master.VehicleNo = $("#VehicleNo").val();
+                master.SendBagQty = $("#SendBagQty").val();
+                master.SendCartonQty = $("#SendCartonQty").val();
+                $.ajax({
+                    url: '/TopSheetFinalizeFromDamage/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#SLNO").val(response.maxID);
+                            OperationMsg();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+        // Click Event Reset Button
+        $("#btnReset").click(function () {
+
+        });
+        $("#btnSave").click(function () {
+            Save();
+        });
+
+
+
+        $("#btnSearch").click(function () {
+            searchWindow.center();
+            searchWindow.open();
+
+
+            $.ajax({
+                url: '/TopSheetFinalizeFromDamage/GetViewList',
+                type: 'GET',
+                dataType: "JSON",
+                success: function (data) {
+                    if (data != "") {
+                        $("#ListSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        $("#divLoading").hide();
+                    }
+                    else {
+                        searchWindow.close();
+                        AcknowledgeMsg();
+                    }
+
+                }
+            });
+
+        });
+
+
+
+
+    });
+
+
+
+
+
+
+</script>
+
+<div class="box-header with-border">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4" style="color: green; text-align: left; font-size:25px; font-weight: bold;">➥ Top Sheet Finalize</div>
+    </div>
+    <div class="row">
+
+        <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8"><div id="MessageText"></div></div>
+        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+            <div style="text-align:right;">
+                <button id="btnReset" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                <button id="btnSearch" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+                <button id="btnSave" class="btn btn-primary btn-sm" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="box-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Send Date:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+            <div class="input-group">
+                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                <input type="text" id="SendDate" name="SendDate" readonly="readonly" class="RequiredField form-control" placeholder="dd/MM/yyyy" />
+            </div>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="SLNO" name="SLNO" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Territory:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="TerritoryName" name="TerritoryName" readonly="readonly" class="form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="TerritoryCode" name="TerritoryCode" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">TSO:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="TSOName" name="TSOName"  class="RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="TSOCode" name="TSOCode"  class="RequiredField form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">TSO Contact:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="TSOContactNo" name="TSOContactNo"  class="RequiredField form-control" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Distributor:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DistributorName" name="DistributorName" readonly="readonly" class="form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="DistributorCode" name="DistributorCode" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">DB Location:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="DBLocation" name="DBLocation" readonly="readonly" class="form-control" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Distributor Contact Person:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DistributorsContactPerson" name="DistributorsContactPerson"  class="RequiredField form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Distributor Contact No:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="DistributorsContactPersonNo" name="DistributorsContactPersonNo"  class="RequiredField form-control" />
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Challan Date:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <div class="input-group">
+                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                <input type="text" id="ChallanDate" name="ChallanDate" readonly="readonly" class="RequiredField form-control" placeholder="dd/MM/yyyy" />
+            </div>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Challan No:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="ChallanNo" name="ChallanNo" style="font-size:small" readonly="readonly" class="RequiredField form-control" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Market:</div>
+        <div class="col-xs-0 col-sm-0 col-md-10 col-lg-10"><input type="text" id="Market" name="Market" readonly="readonly" class="RequiredField form-control" /></div>
+    </div>
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Cause Type:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="CauseTypeName" name="CauseTypeName" readonly="readonly" class="RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="CauseTypeCode" name="CauseTypeCode" readonly="readonly" class="RequiredField form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+        </div>
+    </div>
+
+    <hr />
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Driver Name:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DriverName" name="DriverName" class="RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Contact No:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="text" id="DriverContactNo" name="DriverContactNo" class="RequiredField form-control" />
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Vehicle No:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="VehicleNo" name="VehicleNo" class="RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Send Bag Qty:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="number" id="SendBagQty" name="SendBagQty" min="0" class="RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Send Cartoon Qty:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <input type="number" id="SendCartonQty" name="SendCartonQty" min="0"  class="RequiredField form-control" />
+        </div>
+    </div>
+</div>
+
+
+
+
+
+
+<div id="ListSearchWindow" style="display: none;">
+    <div id="ListSearchWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+
+
+

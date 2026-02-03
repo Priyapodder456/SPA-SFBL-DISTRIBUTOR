@@ -1,0 +1,849 @@
+﻿@model SPAs.Models.TradeProgramCategoryModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+        //Load Category
+            LoadCategory();
+
+            //display/hide no of invoice textbox
+
+            $('#txtNoOfInv').prop('disabled', true);
+            $('input[id^=rbDateRangeInvoice]').click(function () {
+                $('#txtNoOfInv').prop('disabled', false);
+            });
+            $('input[id^=rbIndividualInvoice]').click(function () {
+                $('#txtNoOfInv').prop('disabled', true);
+            });
+
+
+            //Check textbox input must grater than 1
+            CheckNoOfInv();
+
+        //Search Information
+        $('#btnSearch').click(function () {
+            var categoryCode = $('#ddlCategory').val();
+            var status = $('input[name=Status]:checked').val();
+            var fromDate = $('#txtFromDate').val();
+            var toDate = $('#txtToDate').val();
+            if (categoryCode != null) {
+                $.ajax({
+                    url: '@Url.Action("GetTPInfoCategorywise", "ProductTradeProgram")',
+                    type: 'POST',
+                    data: { categoryCode: categoryCode, status: status, fromDate: fromDate, toDate: toDate },
+                    success: function (data) {
+                        $("#IsInsert").val(false)
+                        $('#TradeMstSl').val(data.TradeMstSl);
+
+                        if (data.TradeType == "II") {
+                            $('input[name=TradeType]').filter("[value='II']").prop('checked', true);
+                            $('input[name=TradeType]').filter("[value='IDR']").prop('disabled', true);
+                        }
+                        else if (data.TradeType == "IDR") {
+                            $('input[name=TradeType]').filter("[value='IDR']").prop('checked', true);
+                            $('input[name=TradeType]').filter("[value='II']").prop('disabled', true);
+                        }
+                        else {
+                            $('input[name=TradeType]').filter("[value='II']").prop('checked', true);
+                            $('input[name=TradeType]').filter("[value='II']").prop('disabled', false);
+                            $('input[name=TradeType]').filter("[value='IDR']").prop('disabled', false);
+                        }
+
+                        $('#txtNoOfInv').val(data.NoOfInv);
+
+                        if (data.TradeProgramProducts == null) {
+                            $("#PageGridProduct").data("kendoGrid").dataSource.data([]);
+                            $("#PageGridProduct").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Category !</b></td></tr>');
+                        }
+                        else {
+                            //$("#PageGridProduct").data("kendoGrid").dataSource.data([]);
+                            $("#PageGridProduct").data("kendoGrid").dataSource.data(data.TradeProgramProducts);
+                        }
+
+                        if (data.TradeProgramDiscounts != null) {
+                            //$("#PageGrid").data("kendoGrid").dataSource.data([]);
+                            $("#PageGrid").data("kendoGrid").dataSource.data(data.TradeProgramDiscounts);
+                        }
+                        else {
+                            $("#PageGrid").data("kendoGrid").dataSource.data([]);
+                            $("#PageGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Category !</b></td></tr>');
+                        }
+                        //$("#PageGrid").find(".btnAddContainer").css("display", "none");
+                    }
+                });
+            }
+            else {
+                //$('#txtProductCode').css('border-color', 'red');
+                $("#MessageText").show(500).css('color', 'red').html('Enter a product first.').delay(800).fadeOut(10000);
+            }
+        });
+
+
+        //Row-wise delete amount from Kendo grid
+        $('#btnConfirmationYes').click(function () {
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            var dataItem = (pageGrid.dataItem(pageGrid.select()));
+            var dtlSlNo = dataItem.TradeDiscSlNo;
+            if (dtlSlNo != null) {
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteTPCateAmt", "ProductTradeProgram")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ SlNo: dtlSlNo }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Deletesuccess") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                            var grid = $('#PageGrid').data("kendoGrid");
+                            var dataItem = grid.dataItem(grid.select());
+                            $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                            confirmDeleteWindow.close();
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                        confirmDeleteWindow.close();
+                    }
+                });
+            }
+            else {
+                $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                confirmDeleteWindow.close();
+            }
+        });
+
+        //Row-wise delete Product from Kendo grid
+        $('#btnConfirmationY').click(function () {
+            var pageGrid = $('#PageGridProduct').data("kendoGrid");
+            var dataItem = (pageGrid.dataItem(pageGrid.select()));
+            var dtlSlNo = dataItem.TradeProdSlNo;
+            if (dtlSlNo != null) {
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteCatProduct", "ProductTradeProgram")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ slNo: dtlSlNo }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Deletesuccess") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                            var grid = $('#PageGridProduct').data("kendoGrid");
+                            var dataItem = grid.dataItem(grid.select());
+                            $("#PageGridProduct").data("kendoGrid").dataSource.remove(dataItem);
+                            confirmDelete.close();
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                        confirmDelete.close();
+                    }
+                });
+            }
+            else {
+                $("#PageGridProduct").data("kendoGrid").dataSource.remove(dataItem);
+                confirmDelete.close();
+            }
+        });
+
+        //Initializing kendo grid for trade discount information
+        var PageDetailGridDataSource = new kendo.data.DataSource({
+            batch: true,
+            schema: {
+                model: {
+                    id: "TradeMstSl",
+                    fields: {
+                        TradeAmount: { type: "number", editable: true, validation: { required: true } },
+                        TradeDiscount: { type: "number", editable: true, validation: { required: true } }
+                    }
+                }
+            },
+            pageSize: 5
+        });
+
+        //Initializing Main page details Kendo Grid Colums
+        var PageDeailsGrid = $('#PageGrid').kendoGrid({
+            dataSource: PageDetailGridDataSource,
+            pageable: true,
+            editable: true,
+            selectable: "row",
+            navigatable: true,
+            filterable: true,
+            sortable: true,
+            scorlable: false,
+            height: 250,
+            toolbar: [{
+                text: "Add Items",
+                className: "btnAddContainer",
+                imageClass: "k-icon k-add"
+            }],
+            columns: [
+                { field: "TradeDiscSlNo", title: "SL", hidden: true, width: 70, filterable: false },
+                { field: "TradeAmount", title: "Trade Amount", width: 70, filterable: false },
+                { field: "TradeDiscount", title: "Trade Discount", width: 90, filterable: false },
+                { command: [{ name: "RemoveRow", text: "Delete", click: DeleteWindow }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Delete", width: 50 }
+            ]
+        }).data('kendoGrid');
+
+        //adding new row
+        $('.btnAddContainer').click(function () {
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var parentFlag = 1;
+            if (parentFlag == 1) {
+                $("#MessageText").html("");
+                var grid = $("#PageGrid").data("kendoGrid");
+
+                $("#PageGrid").data().kendoGrid.bind('dataBound', function () {
+                    this.element.find('tbody tr:first').addClass('k-state-selected');
+                });
+                var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+                var addData = dataSource.data();
+                if (addData != null) { // For Add row when Exiting Data in Grid
+                    for (var i = 0; i < addData.length; i++) {
+                        if (addData[i].TradeAmount == "") {
+                            addflag = 0;
+                        }
+                    }
+                }
+                if (addflag == 1) {
+                    grid.addRow();
+                }
+            }
+
+        });
+
+        //Initializing kendo grid for trade Product information
+        var PageDetailGridDataSource = new kendo.data.DataSource({
+            batch: true,
+            schema: {
+                model: {
+                    id: "TradeMstSl",
+                    fields: {
+                        PRODUCT_CODE: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                        PRODUCT_NAME: { type: "string", editable: true }
+                    }
+                }
+            },
+            pageSize: 5
+        });
+
+        //Initializing Main page Product Information Kendo Grid Columns
+        var PageDeailsGrid = $('#PageGridProduct').kendoGrid({
+            dataSource: PageDetailGridDataSource,
+            pageable: true,
+            editable: true,
+            selectable: "row",
+            navigatable: true,
+            filterable: true,
+            sortable: true,
+            scorlable: false,
+            height: 250,
+            edit: function (e) {
+                $("[name='PRODUCT_CODE']", e.container).keyup(function (event) {
+                    if (event.keyCode == 120) {
+                        ProductInfo();
+                        LoadAllProducts();
+                    }
+                });
+            },
+            toolbar: [{
+                text: "Add Items",
+                className: "btnAddProduct",
+                imageClass: "k-icon k-add"
+            }],
+            columns: [
+                { field: "TradeProdSlNo", title: "SL", hidden: true, width: 70, filterable: false },
+                { field: "PRODUCT_CODE", title: "Product Code", width: 70, filterable: false,placeholder:"Press F9" },
+                { field: "PRODUCT_NAME", title: "Product Name", width: 90, filterable: false },
+                { field: "PACK_SIZE", title: "Pack Size", width: 90, filterable: false },
+                { command: [{ name: "RemoveRow", text: "Delete", click: DeleteWindowP }], title: "Delete", width: 50 }
+            ]
+        }).data('kendoGrid');
+
+        //adding new row
+        $('.btnAddProduct').click(function () {
+            var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+            var parentFlag = 1;
+            if (parentFlag == 1) {
+                $("#MessageText").html("");
+                var grid = $("#PageGridProduct").data("kendoGrid");
+
+                $("#PageGridProduct").data().kendoGrid.bind('dataBound', function () {
+                    this.element.find('tbody tr:first').addClass('k-state-selected');
+                });
+                var dataSource = $("#PageGridProduct").data("kendoGrid").dataSource;
+                var addData = dataSource.data();
+                if (addData != null) { // For Add row when Exiting Data in Grid
+                    for (var i = 0; i < addData.length; i++) {
+                        if (addData[i].PRODUCT_NAME == "" && addData[i].PRODUCT_NAME == null) {
+                            addflag = 0;
+                        }
+                    }
+                }
+                if (addflag == 1) {
+                    grid.addRow();
+                }
+            }
+
+        });
+
+        //double Click event on Retailer table row
+        $('#tblProduct').delegate('td', 'dblclick', function () {
+
+            var $this = $(this);
+            var row = $this.closest("tr");
+            var code = row.find('td:first-child').text();
+            var name = row.find('td:eq(1)').text();
+            var packsize = row.find('td:eq(2)').text();
+
+            var gridCiItem = $('#PageGridProduct').data('kendoGrid');
+            var selectedItem = (gridCiItem.dataItem(gridCiItem.select()));
+
+            var isTrue = 1;
+            var dataSource = $("#PageGridProduct").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data              
+            if (dataSource.hasChanges) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if (data[i].PRODUCT_CODE == code) {
+                        isTrue = 0;
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Duplicate Data!").delay(800).fadeOut(10000);
+                        $("#MessageText").css("color", "Red");
+                    }
+                }
+            }
+
+            if (isTrue == 1) {
+                selectedItem.set("PRODUCT_CODE", code);
+                selectedItem.set("PRODUCT_NAME", name);
+                selectedItem.set("PACK_SIZE", packsize);
+                var cell = $('#PageGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                $('#PageGridProduct').data('kendoGrid').editCell(cell);
+            }
+
+            confirmProductWindow.close();
+        });
+
+        //Load Product on change category
+        $('#ddlCategory').change(function () {
+            var categoryId = $(this).val();
+            //alert(categoryId);
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("LoadProductByCategory", "ProductTradeProgram")',
+                data: JSON.stringify({ categoryId: categoryId }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    if (data.length > 0) {
+                        $("#PageGridProduct").data("kendoGrid").dataSource.data(data);
+                    }
+                    else {
+                        $("#PageGridProduct").data("kendoGrid").dataSource.data([]);
+                        $("#PageGridProduct").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Category !</b></td></tr>');
+                    }
+                },
+
+                error: function () {
+                    alert("Failed to load Product !!");
+                }
+            });
+        });
+
+        //Check Date range
+        $('#txtFromDate,#txtToDate').change(function () {
+            var startDate = $("#txtFromDate").data("kendocurrentDatePicker").value();
+            var endDate = $("#txtToDate").data("kendocurrentDatePicker").value();
+
+            var diff = Math.round((endDate - startDate) / 1000 / 60 / 60 / 24);
+
+            if (diff < 0) {
+                var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                $('#txtFromDate').data("kendocurrentDatePicker").value(todayDate);
+                $('#txtToDate').data("kendocurrentDatePicker").value(lastDay());
+                $("#MessageText").show(500).css("color", "Red").html("From Date Must Less Than To Date.").delay(800).fadeOut(3000);
+            }
+        });
+        //Datepicker for to date of last date
+        $("#txtToDate").kendocurrentDatePicker({
+            format: 'dd/MM/yyyy',
+            value: lastDay()
+        });
+
+        //readonly activation
+        $("#txtToDate").attr("readonly", "readonly");
+    });
+    /**************End of ready function**********************/
+    //Function for last day of month
+    function lastDay() {
+        var currentTime = new Date();
+        var startDateTo = new Date(currentTime.getFullYear(), currentTime.getMonth() + 1, 0);
+        return startDateTo;
+    }
+
+    //Function Kendo Event Handeler
+    function removeData() {
+        var grid = $('#PageGrid').data("kendoGrid");
+        var dataItem = (grid.dataItem(grid.select()));//select grid row
+        $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+    }
+
+    //Function Kendo Event Handeler
+    function removeProductData() {
+        var grid = $('#PageGridProduct').data("kendoGrid");
+        var dataItem = (grid.dataItem(grid.select()));//select grid row
+        $("#PageGridProduct").data("kendoGrid").dataSource.remove(dataItem);
+    }
+
+    /**************Load Category Info Combo****************/
+
+    function LoadCategory() {
+        $.ajax({
+            url: '@Url.Action("CategoryInfo", "ProductTradeProgram")',
+            type: 'GET',
+            dataType: 'JSON',
+            data: "{}",
+            contentType: "application/json; charset=utf-8",
+            success: function (data) {
+                $.each(data, function (i, item) {
+                    $('#ddlCategory').append($('<option>', { value: item.CategoryCode, html: item.CategoryName }, '<option/>'));
+                });
+            },
+
+            error: function () {
+                alert("Failed to load Category !!");
+            }
+        });
+    }
+
+    //Reset
+    function Reset() {
+        var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+        $('#PageGrid').data("kendoGrid").dataSource.data([]);
+        $('#PageGridProduct').data("kendoGrid").dataSource.data([]);
+        $('#txtFromDate').data("kendocurrentDatePicker").value(todayDate);
+        $('#txtToDate').data("kendocurrentDatePicker").value(lastDay());
+        $('input[name=Status]').filter("[value='A']").prop('checked', true);
+        $('input[name=TradeType]').filter("[value='II']").prop('checked', true);
+        $('#ddlCategory').val('');
+        $("#IsInsert").val(true);
+        $('input[name=TradeType]').filter("[value='II']").prop('disabled', false);
+        $('input[name=TradeType]').filter("[value='IDR']").prop('disabled', false);
+        $('#txtNoOfInv').css('border-color', 'gray');
+        $('#txtNoOfInv').prop('disabled', true);
+        $('#txtNoOfInv').val('');
+    }
+    //Confirm Delete window Cat Amount
+    var confirmDeleteWindow;
+    function CancelWindow() {
+        confirmDeleteWindow.close();
+    }
+
+    function DeleteWindow() {
+        confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+            width: "300px",
+            padding: "0px 0px 0px 100px",
+            title: "Do You Want To Delete This Record?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data('kendoWindow');
+
+        confirmDeleteWindow.open();
+    }
+
+    //Confirm Delete window Cat Product
+    var confirmDelete;
+    function CancelWindowP() {
+        confirmDelete.close();
+    }
+
+    function DeleteWindowP() {
+        confirmDelete = $('#DeleteConfirmWindowP').kendoWindow({
+            width: "300px",
+            padding: "0px 0px 0px 100px",
+            title: "Do You Want To Delete This Record?",
+            visible: false,
+            draggable: true,
+            position: { top: 200, left: 400 }
+        }).data('kendoWindow');
+
+        confirmDelete.open();
+    }
+
+    //Json Model
+    var model_TradeCatMst = { "TradeMstSl": "", "FromDate": "", "ToDate": "", "CategoryCode": "", "TradeType": "", "NoOfInv": "", "TradeProgramProducts": [], "TradeProgramDiscounts": [] };
+    var model_TradeProduct = { "TradeProdSlNo": "", "TradeMstSl": "", "ProductCode": "" };
+    var model_TradeAmount = { "TradeDiscSlNo": "", "TradeMstSl": "", "TradeDiscount": "", "TradeAmount": "" };
+
+    //Save Update Function
+    var saveStatus = 0;
+    function Save() {
+        saveStatus = 0;
+
+        if ($('input[id^=rbDateRangeInvoice]').is(':checked')) {
+            CheckNoOfInv();
+            CheckRequiredTextBoxMaxLength('txtNoOfInv', 50);
+        }
+
+        //AmountGridValidation();
+        ProductGridValidation();
+        GridValidation();
+
+        if (saveStatus == 0 && gridInput == 0) {
+            model_TradeCatMst.TradeProgramProducts = [];
+            model_TradeCatMst.TradeProgramDiscounts = []
+            model_TradeCatMst.TradeMstSl = $('#TradeMstSl').val();
+            model_TradeCatMst.Status = $('input[name=Status]:checked').val();
+            model_TradeCatMst.FromDate = $('#txtFromDate').val();
+            model_TradeCatMst.ToDate = $('#txtToDate').val();
+            model_TradeCatMst.TradeType = $('input[name=TradeType]:checked').val();
+            model_TradeCatMst.NoOfInv = $('#txtNoOfInv').val();
+            model_TradeCatMst.CategoryCode = $('#ddlCategory').val();
+
+            var detailAmountSource = $('#PageGrid').data("kendoGrid").dataSource;
+            var detailProductSource = $('#PageGridProduct').data("kendoGrid").dataSource;
+
+            var detailAmountData = detailAmountSource.data();
+            var detailProductData = detailProductSource.data();
+            //Product part
+            if (detailProductData.length > 0) {
+                for (var i = 0; i < detailProductData.length; i++) {
+                    model_TradeProduct.TradeProdSlNo = detailProductData[i].TradeProdSlNo;
+                    model_TradeProduct.ProductCode = detailProductData[i].PRODUCT_CODE;
+                    model_TradeCatMst.TradeProgramProducts.push(model_TradeProduct);
+                    model_TradeProduct = { "TradeProdSlNo": "", "TradeMstSl": "", "ProductCode": "" };
+                }
+            }
+
+            //trade amount part
+            if (detailAmountData.length > 0) {
+                for (var i = 0; i < detailAmountData.length; i++) {
+                    model_TradeAmount.TradeDiscSlNo = detailAmountData[i].TradeDiscSlNo;
+                    model_TradeAmount.TradeAmount = detailAmountData[i].TradeAmount;
+                    model_TradeAmount.TradeDiscount = detailAmountData[i].TradeDiscount;
+                    model_TradeCatMst.TradeProgramDiscounts.push(model_TradeAmount);
+                    model_TradeAmount = { "TradeDtlSl": "", "TradeMstSl": "", "TradeAmount": "", "TradeDiscount": "" };
+                }
+            }
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("Insert", "ProductTradeProgram")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_TradeCatMst, IsInsert: $("#IsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                        }
+
+                        else if (response == "ORA-01400") {
+                            $("#MessageText").show(500).css('color', 'red').html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").show(500).css('color', 'red').html(response.Message).delay(800).fadeOut(10000);
+                        }
+                    },
+
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured !!.").delay(800).fadeOut(10000);
+                    }
+                });
+            }
+            else {
+                $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+            }
+        }
+        //Validation amount Grid
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].TradeAmount <= 0 )) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+        //Validation amount Grid
+        //function AmountGridValidation() {
+        //    gridInput = 0;
+        //    var dataSource = $("#PageGrid").data("kendoGrid").dataSource;
+        //    data = dataSource.data(); // Get Detail Grid Data
+        //    if (dataSource.view().length > 0) {
+        //        GridValidation();
+        //        for (var i = data.length - 1; i >= 0; i--) {
+        //            if ((data[i].TradeAmount <= 0)) {
+        //                gridInput = 1;
+        //            }
+        //        }
+        //    }
+        //    else {
+        //        gridInput = 1;
+        //    }
+        //}
+
+        //Validation Grid
+        function PGridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageGridProduct").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].PRODUCT_NAME == "")) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+        //Validation Product Grid
+        function ProductGridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageGridProduct").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                PGridValidation();
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].PRODUCT_NAME =="")) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+        //Function For Product Grid
+        var confirmProductWindow;
+        function ProductInfo() {
+            confirmProductWindow = $('#divProductInfo').kendoWindow({
+                width: "620px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Product Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 300 }
+            }).data('kendoWindow');
+
+            confirmProductWindow.open();
+        }
+
+        //Function for load product Information
+        function LoadProduct() {
+            $('#txtProduct').val('');
+            var categoryId = $('#ddlCategory').val();
+            $('#ftbody').html('');
+            $.ajax({
+                type: "POST",
+                url: '@Url.Action("LoadProductByCategory", "ProductTradeProgram")',
+                data: JSON.stringify({ categoryId: categoryId }),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        var trow = $('<tr></tr>');
+                        trow.append('<td>' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td>' + val.PACK_SIZE + '</td>');
+                        trow.append('<td style="display:none">' + val.PACK_SIZE + '</td>');
+                        $('#tblProduct tbody').append(trow);
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                }
+            });
+
+        }
+
+        //Function for load product Information INSIDE KENDO GRID 
+        function LoadAllProducts() {
+            $('#ftbody').html('');
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("GetProductInfo", "ProductTradeProgram")',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        var trow = $('<tr></tr>');
+                        trow.append('<td>' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td>' + val.PACK_SIZE + '</td>');
+                        trow.append('<td style="display:none">' + val.PACK_SIZE + '</td>');
+                        $('#tblProduct tbody').append(trow);
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                }
+            });
+
+        }
+
+        //Check function for No Of invoice
+        function CheckNoOfInv() {
+            $('#txtNoOfInv').change(function () {
+                var NoOfInv = $(this).val();
+                if (NoOfInv == 1 || NoOfInv <= 0) {
+                    $(this).val('');
+                }
+                else {
+                    return false;
+                }
+            });
+        }
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick=Save() />
+            </div>
+        </fieldset>
+    </div>
+
+        <div style="border: 1px solid gray; background-color: lightgray; width: 6.9%; font-family: Tahoma; font-size: small; font-weight: bold; border-radius:5px; margin-top:3%">
+            @Html.ActionLink("Product TP", "frmProductTradeProgram")
+        </div>
+        <fieldset style="width:40%; margin:0px 0px 0px 350px">
+            @Html.HiddenFor(m => m.TradeMstSl)
+            @Html.Hidden("IsInsert", true)
+            <legend style="font-family:Tahoma; font-size:small">Sales Product Info</legend>
+            <table>
+                <tr>
+                    <td class="tdLabel"><label>Effect From</label></td>
+                    <td class="tdTextBox"><input type="text" id="txtFromDate" name="FromDate" class="advancedDatePicker" /></td>
+
+                    <td class="tdLabel"><label>Effect To</label></td>
+                    <td class="tdTextBox"><input type="text" id="txtToDate" name="ToDate" /></td>
+                </tr>
+                <tr>
+                    <td class="tdLabel"><label>Trade Status</label></td>
+                    <td style="border:1px solid gray" colspan="3">
+                        <input type="radio" value="A" id="rbActive" name="Status" checked="checked"><label style="font-family:Tahoma; font-size:small">Active</label>
+                        <input type="radio" value="I" id="rbInActive" name="Status"><label style="font-family:Tahoma; font-size:small">InActive</label>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+        <fieldset style="width:40%; margin:0px 0px 0px 350px">
+            <legend style="font-family:Tahoma; font-size:small">Invoice Type</legend>
+            <table>
+                <tr>
+                    <td>
+                        <input type="radio" value="II" id="rbIndividualInvoice" name="TradeType" checked="checked"><label style="font-family:Tahoma; font-size:small">Individual Invoice</label>
+                    </td>
+                    <td>
+                        <input type="radio" value="IDR" id="rbDateRangeInvoice" name="TradeType"><label style="font-family:Tahoma; font-size:small">Date Range Of Invoice</label>
+                    </td>
+                    <td style="font-family: Tahoma; font-size: small; left:53%; position:absolute"><label>No.Of Invoice</label></td>
+                    <td>
+                        <input type="text" id="txtNoOfInv" name="NoOfInv" placeholder="Enter Min val 2" style="border:1px solid gray; position:absolute; left:59%; top:39%; width:7%" />
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+        <fieldset style="width:40%; margin:0px 0px 0px 350px">
+            <legend style="font-family:Tahoma; font-size:small">Category</legend>
+            <table>
+                <tr>
+                    <td class="tdLabel">Category Name</td>
+                    <td>
+                        <select id="ddlCategory" name="ProductCateCode" class="textField" style="width: 100%; border:1px solid gray">
+                            <option>--Select--</option>
+                        </select>
+                    </td>
+                </tr>
+            </table>
+        </fieldset>
+ 
+    <div id="PageGridProduct" class="MainGrid" style="width: 40%; height: 5%; margin: 0px 0px 0px 180px; margin-top: 1%"></div>
+    <div id="DeleteConfirmWindowP" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationY" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationN" value="No" onclick="CancelWindowP()" />
+    </div>
+    <div id="PageGrid" class="MainGrid" style="width:40%; height:5%; margin:0px 0px 0px 720px; margin-top:-19.2%"></div>
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+    </div>
+    <div id="divProductInfo" style="display:none">
+        <table>
+            <tr>
+                <td><label style="font-family:Tahoma; font-size:small;">Search By Product Name: </label></td>
+                <td><input type="text" id="txtProduct" class="form-control" placeholder="Enter Product Name" style=" border:1px solid gray; width:200px" /></td>
+            </tr>
+        </table>
+        <table class="paginated" id="tblProduct" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:590px">
+            <thead>
+                <tr>
+                    <th>Product Code</th>
+                    <th>Product Name</th>
+                    <th>Pack Size</th>
+                </tr>
+            </thead>
+            <tbody id="ftbody"></tbody>
+        </table>
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>

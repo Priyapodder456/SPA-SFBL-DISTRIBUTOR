@@ -1,0 +1,824 @@
+﻿
+@{
+    
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.formTitle</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/RowAddToGrid.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script type="text/javascript">
+
+
+        var isDeleteGrid = 0;
+        var gridInput = 0;
+        var saveStatus = 0;
+        var updateStatus = 0;
+        $(document).ready(function () {
+            // ListAllSearchWindowGrid
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "SLNo",
+                        fields: {
+                            SLNo: { editable: false },
+                            DistributorCode1: { editable: false },
+                            DistributorName1: { editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 250,
+                columns: [
+                    { field: "SLNo", title: "SLNo", attributes: { "class": "SLNo" }, width: 50, hidden: true },
+                    { field: "DistributorName1", title: "Distributor Name", attributes: { "class": "DistributorName1" }, width: 50 },
+                    { field: "DistributorCode1", title: "Distributor Code", attributes: { "class": "DistributorCode1" }, width: 50 }
+                ]
+
+
+            }).data('kendoGrid');
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "DistributorCode1",
+                        fields: {
+                            DistributorName1: { editable: false },
+                            DistributorCode1: { editable: false }
+
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListZoneWindowGrid').kendoGrid({
+                dataSource: DS,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                    { field: "DistributorName1", title: "Distributor Name", attributes: { "class": "DistributorName1" }, width: 50 },
+                    { field: "DistributorCode1", title: "Distributor Code", attributes: { "class": "DistributorCode1" }, width: 50 }]
+
+
+            }).data('kendoGrid');
+
+
+
+
+            //To Define Data Source for Main page detail Kendo Grid
+            var MarketDS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "MarketCode",
+                        fields: {
+                            MarketName: { editable: false },
+                            MarketCode: { editable: false },
+                            Status: { editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListMarketWindowGrid').kendoGrid({
+                dataSource: MarketDS,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 250,
+                columns: [
+                    { field: "MarketName", title: "Market Name", attributes: { "class": "MarketName" }, width: 50 },
+                    { field: "MarketCode", title: "Market Code", attributes: { "class": "MarketCode" }, width: 50 },
+                    { field: "Status", title: "Status", editor: ddlActiveInactive, attributes: { "class": "Status" }, width: 50, defaultValue: "Active" }
+
+
+                ]
+
+            }).data('kendoGrid');
+
+
+
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DetailsDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "MarketCode",
+                        fields: {
+                            MarketCode: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                            MarketName: { type: "string", editable: true, validation: { required: true } },
+                            SLNo: { type: "Number", validation: { required: true } },
+                            Status: { type: "string", editable: true, editable: true, validation: { required: true }, defaultValue: "Active" }
+                        }
+                    }
+                },
+                pageSize: 20
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var DiscountGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: DetailsDataSource,
+                pageable: true,
+                editable: true,
+                edit: function (e) {
+                    $("[name='MarketCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            // PageDetailGridReload();
+                            $("#txtMarketCode").val('');
+                            ItemList2("/DistributorMarketMapping/ListMarketData", $("#txtMarketCode").val());
+                            marketWindow.open();
+                            marketWindow.center();
+                        }
+                    });
+
+                    $('input[name = "MarketName"]').attr("readonly", true);
+                },
+                selectable: "row",
+                toolbar: [{ text: "Add Items", className: "btnDiscountGrid", imageClass: "k-icon k-add" }],
+                navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 350,
+                columns: [
+                      { field: "MarketCode", title: "Market Code", attributes: { "class": "MarketCode" }, width: 120 },
+                      { field: "MarketName", title: "Market Name", attributes: { "class": "MarketName" }, width: 150 },
+                      { field: "SLNo", title: "SLNo", hidden: true, width: 50 },
+                      { field: "Status", title: "Status", filterable: false, editor: ddlActiveInactive, width: 90 },
+                      { command: [{ name: "DeltedRow", text: "Remove", click: _handleDelete }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove", width: 70 }]
+            }).data('kendoGrid');
+            //********End*********
+            $(".btnDiscountGrid").click(function () {
+                if (updateStatus == 0)
+                {
+                    DataAddToGridDataForDistributor();
+                }
+                
+            });
+
+            function DataAddToGridDataForDistributor() {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data     
+                var check = $("#DistributorCode1").val();
+                if (jQuery.trim($(".RequiredTextBox").val()).length == 0) {
+                    parentFlag = 0;
+                }
+
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].MarketName == "") {
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+                    }
+                }
+            }
+            //***************************************************************************************************************
+
+
+            //Iteam Name wise Filter table row 
+            $("#txtItemCode").keyup(function () {
+                //alert('afd');
+                $("#ListZoneWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListZoneWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#txtMarketCode").keyup(function () {
+                //alert('afd');
+                $("#ListMarketWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListMarketWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            //Handling Delete event for PageDeailsGrid row
+            var dataitem = {};
+            function _handleDelete(event) {
+                dataitem = DiscountGrid.dataItem($(event.currentTarget).closest("tr"));
+                isDeleteGrid = 1;
+                OpenConfirmationDialog();
+
+            };
+
+            //Handling Yes button click for master Delete Confirmation[Yes Button]
+            $('#btnConfirmationYes').click(function () {
+                if (isDeleteGrid == 1) {
+                    var DetailCode = dataitem.MarketCode;
+                    //DeletePageDetailsGridRow('/DistributorMarketMapping/DeletedGridData', DetailCode);
+                    DiscountGrid.dataSource.remove(dataitem);
+                }
+
+                CloseConfirmationDialog();
+            });
+
+            //Handling No button click for grid row Delete Confirmation[No Button]
+            $('#btnConfirmationNo').click(function () {
+                dataitem = {};
+                CloseConfirmationDialog();
+            });
+            //*************************************************************************************************************************
+            // Click Event Reset Button
+            $("#btnReset").click(function () {
+                updateStatus = 0;
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+                PageDetailGridReload();
+            });
+            $("#btnSearch").click(function () {
+                updateStatus = 1;
+                $("#txtAllSearch").val('');
+                ItemList1("/DistributorMarketMapping/ListData");
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+            $("#btnSave").click(function () {
+                Save();
+            });
+
+
+           
+            $("#DistributorCode1").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    PageDetailGridReload();
+                    ItemList("/DistributorMarketMapping/ListDistributorData", $("#txtItemCode").val());
+                    distributorWindow.open();
+                    distributorWindow.center();
+                }
+            });
+
+          
+
+
+
+            function MDGridEventForSelected() {
+
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                var DistributorCode1 = selectedItem.DistributorCode1;
+                GetMasterDetailsData("/DistributorMarketMapping/ListDataAll", DistributorCode1);
+
+            }
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    MDGridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            $("#btnAllSearchByItem").click(function () {
+                var DistributorCode1 = $("#txtAllSearch").val();
+                ItemList1("/DistributorMarketMapping/ListData", DistributorCode1);
+                MDGridEventForSelected();
+                allSearchWindow.close();
+
+            });
+
+
+            //----------------------------------------------------------------------------------------------
+            function GetMasterDetailsData(RequestedURL, DistributorCode1) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "DistributorCode1": DistributorCode1 },
+                    success: function (data) {
+                        $("#CrudStatus").val(data.CrudStatus);
+                        SetMasterDetailsData(data);
+                    }
+                });
+            }
+
+
+            function SetMasterDetailsData(data) {
+                $.each(data, function (key, value) {
+                    $('#' + key).val(value);
+                });
+                $("#PageDetailGrid").data("kendoGrid").dataSource.data(data.dtLlist);
+                noOfRow = data.LastRow;
+                $(".SetFocus").focus();
+            }
+
+
+
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, DistributorCode1) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "DistributorCode1": DistributorCode1 },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListZoneWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSingleRow();
+                            distributorWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            function ItemList2(RequestedURL, MarketCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "MarketCode": MarketCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListMarketWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelected();
+                            marketWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            function ItemList1(RequestedURL, DistributorCode1) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "DistributorCode1": DistributorCode1 },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            MDGridEventForSelected();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow(data) {
+                var gridData = $("#ListZoneWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                $("#DistributorCode1").val(selectedItem.DistributorCode1);
+                $("#DistributorName1").val(selectedItem.DistributorName1);
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected() {
+                var isTrue = 1;
+                var gridData = $("#ListMarketWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                {
+
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    data = dataSource.data(); // Get Detail Grid Data
+                    if (dataSource.hasChanges) {
+                        for (var i = data.length - 1; i >= 0; i--) {
+                            if (data[i].MarketCode == selectedItem.MarketCode) {
+                                isTrue = 0;
+                                WarningMsg();
+                            }
+                        }
+                    }
+                    if (isTrue == 1) {
+                        var gridCiItem = $("#PageDetailGrid").data("kendoGrid");
+                        var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                        selectedCiigItem.set("MarketCode", selectedItem.MarketCode);
+                        selectedCiigItem.set("MarketName", selectedItem.MarketName);
+                        selectedCiigItem.set("Status", selectedItem.Status);
+                        var cell = $('#PageDetailGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                        $('#PageDetailGrid').data('kendoGrid').editCell(cell);
+                    }
+
+                }
+
+            }
+
+
+
+
+
+            $("#btnItemGridSearch").click(function () {
+                var DistributorCode1 = $("#txtItemCode").val();
+                ItemList("/DistributorMarketMapping/ListDistributorData", DistributorCode1);
+                GridEventForSingleRow();
+                distributorWindow.close();
+            });
+
+
+            $("#btnMarketGridSearch").click(function () {
+                var MarketCode = $("#txtMarketCode").val();
+                ItemList2("/DistributorMarketMapping/ListMarketData", MarketCode);
+                GridEventForSelected();
+                marketWindow.close();
+
+            });
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListZoneWindowOK').click(function () {
+                GridEventForSingleRow();
+                distributorWindow.close();
+
+            });
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListMarketWindowOK').click(function () {
+                GridEventForSelected();
+                marketWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListZoneWindowCancel').click(function () {
+                distributorWindow.close();
+            });
+
+            $('#btnListMarketWindowCancel').click(function () {
+                marketWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListZoneWindow").dblclick(function () {
+
+
+                GridEventForSingleRow();
+                distributorWindow.close();
+            });
+
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListMarketWindow").dblclick(function () {
+
+                GridEventForSelected();
+                marketWindow.close();
+            });
+
+            // Enter Key Event For  Data grid
+            $("#ListZoneWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    GridEventForSingleRow();
+                    distributorWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    distributorWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            // Enter Key Event For  Data grid
+            $("#ListMarketWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    GridEventForSelected();
+                    marketWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    marketWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+
+
+
+
+            var marketWindow = $('#ListMarketWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+
+            var distributorWindow = $('#ListZoneWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+        });  //****** end document .ready*****//
+        //*******************************************************************************************
+        //*******************************************************************************************
+
+        var details = { "SLNo": "", "MarketCode": "", "MarketName": "", "Status": "" };
+        var master = { "SLNo": "", "DistributorCode1": "", "DistributorName1": "", "detailsList": [] };
+
+
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].DistributorCode1 == "Press (F9)") || (data[i].DistributorCode1 == "")) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+        // Click Event Search Button
+
+        function Save() {
+            saveStatus = 0;
+            GridValidation();
+            InputRequired('DistributorCode1');
+            InputRequired('DistributorName1');
+            if ((gridInput == 0) && (saveStatus == 0)) {
+                master.DistributorCode1 = $("#DistributorCode1").val();
+                master.DistributorName1 = $("#DistributorName1").val();
+                master.SLNo = $("#SLNo").val();
+
+                var PageDetailsdts = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = PageDetailsdts.data(); // Get Detail Grid Data
+                master.detailsList = [];
+                if (PageDetailsdts.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+
+
+                        details.MarketCode = data[i].MarketCode;
+                        details.MarketName = data[i].MarketName;
+                        details.SLNo = data[i].SLNo;
+                        details.Status = data[i].Status;
+                        master.detailsList.push(details);
+
+                        details = { "SLNo": "", "MarketCode": "", "MarketName": "", "Status": "" };
+                    }
+
+                }
+                $.ajax({
+                    url: '/DistributorMarketMapping/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#SLNo").val(response.maxID);
+                            OperationMsg();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+
+    </script>
+
+</head>
+
+<body id="FormBody">
+
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.formTitle</div>
+
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSave" class="Button" value="Save" />
+            </div>
+        </fieldset>
+    </div>
+  
+        @using (Html.BeginForm())
+        {
+            @*@Html.HiddenFor(m => m.CrudStatus)*@
+            <div style="width: 70%; height: 100%; margin-left: 100px; ">
+                <fieldset style="width:673px;">
+                    <legend></legend>
+                    <div id="FormBodyLeft">
+                        <table id="FormBodyLeftTable">
+                            <tr>
+                                <td class="tdLabel" style="width: 120PX;">Distributor :<label class="RequiredSymbol">*</label></td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="DistributorCode1" class="RequiredTextBox SetFocus" name="DistributorCode1" style="width: 20%;" placeholder="Press (F9)" tabindex="1" />
+                                    <input type="text" id="DistributorName1" readonly="true" class="ReadOnlyTextbox RequiredTextBox" name="DistributorName1" style="width: 60%;" tabindex="2" />
+                                </td>
+
+                                <td class="tdTextBox">
+                                    <input type="text" id="SLNo" readonly="true" class="ReadOnlyTextbox" name="SLNo" style="width: 60%;" tabindex="1" />
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </fieldset>
+            </div>
+        }
+        <div style="width: 72%; height: 100%; margin-left: 100px; ">
+            <fieldset>
+                <legend></legend>
+                <div id="PageDetailGrid" class="MainGrid" style="width: 100%; height: 100%; margin: 0px 0px 0px 0px"></div>
+            </fieldset>
+        </div>
+    
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListZoneWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtItemCode" placeholder="Searching by Item Name" style="width: 250px;" /><input type="button" id="btnItemGridSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListZoneWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListZoneWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListZoneWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+    <div id="ListMarketWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtMarketCode" placeholder="Searching by Item Name" style="width: 250px;" /><input type="button" id="btnMarketGridSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListMarketWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListMarketWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListMarketWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by Market Name" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+
+

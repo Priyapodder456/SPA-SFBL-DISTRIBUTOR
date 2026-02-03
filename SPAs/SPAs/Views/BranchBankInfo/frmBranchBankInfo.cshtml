@@ -1,0 +1,654 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+    <script type="text/javascript">
+
+
+    $(document).ready(function () {
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+        $('#BranchCode').attr('disabled', true);
+
+
+
+            var MainGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "BranchCode",
+                            fields: {
+                                BranchCode: { type: "string" },
+                            }
+                        }
+                    },
+                    pageSize: 20,
+                    transport: {
+                        read: {
+                            url: '@Url.Action("ListLoadData", "BranchBankInfo")',
+                            type: 'GET'
+                        }
+                    }
+                }),
+                pageSize: 10
+
+            }),
+                pageable: {
+                    //refresh: true,
+            pageSizes: true, buttonCount: 5
+                },
+        //editable: true,
+        selectable: "row",
+        navigatable: true,
+        //filterable: true,
+        // sortable: true,
+        height: 300,
+                scrollable: true,
+                sortable: true,
+                filterable: true,
+                editable: false,
+                selectable: "row",
+                navigatable: true,
+                height: 500,
+                groupable: { messages: { empty: "Branch List" } },
+                //groupable: true,
+                columnMenu: true,
+                reorderable: true,
+                resizable: true,
+                columns: [
+                   { field: "BankCode", title: "Bank Code", editable: true,  hidden: true },
+                    { field: "BranchCode", title: "Branch Code", editable: true, },
+                    { field: "BranchName", title: "Branch Name", editable: true, },
+                    { field: "BankName", title: "Bank Name", editable: true,  },
+                    { field: "BranchAddress", title: "Address", editable: true},
+                    { field: "Status", title: "Status", editable: true,},
+                   { command: [{ name: "EditRow", text: "Edit", click: ClickEdit }], title: "Edit" }
+
+
+                ]
+            }).data('kendoGrid');
+
+
+
+        function ClickEdit(event) {
+            var selectRow = MainGrid.dataItem($(event.currentTarget).closest("tr"));
+            $('#TypeCode').val(selectRow.TypeCode);
+            $('#ddlCustomer').val(selectRow.CustomerCode);
+            $('#txtUserId').val(selectRow.UserID);
+            $('#txtAddress').val(selectRow.Address);
+            $('#OldPassword').val(selectRow.Password);
+            $('#OldPassword').attr('disabled', true);
+            $('#txtUserId').attr('disabled', true);
+            $("#hdnIsInsert").val(false);
+
+        };
+
+            LoadBank();
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "BankCode",
+                        fields: {
+
+                            BankName: { editable: false },
+                            BankCode: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListBankWindowGrid').kendoGrid({
+                dataSource: DS,
+                pageable: true,
+                selectable: "row",
+                navigatable: true,
+                //filterable: true,
+                height: 150,
+                columns: [
+
+                    { field: "BankName", title: "Bank Name", attributes: { "class": "BankName" }, width: 70 },
+                    { field: "BankCode", title: "Bank Code", attributes: { "class": "BankCode" }, width: 50 }
+                ]
+
+
+            }).data('kendoGrid');
+
+
+
+            // ListAllSearchWindowGrid
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "BranchCode",
+                        fields: {
+
+                            BankCode: { editable: false },
+                            BranchCode: { editable: false },
+                            BranchName: { editable: false },
+                            BranchAddress: { editable: false },
+                            Status: { editable: false }
+
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                 sortable: true,
+                height: 150,
+                columns: [
+
+                    { field: "BankCode", title: "Bank Code", attributes: { "class": "BankCode" }, width: 50, hidden: true },
+                    { field: "BranchName", title: "Branch Name", attributes: { "class": "BranchName" }, width: 50 },
+                    { field: "BranchCode", title: "Branch Code", attributes: { "class": "BranchCode" }, width: 50 },
+                    { field: "BranchAddress", title: "Branch Address", attributes: { "class": "BranchAddress" }, width: 50, hidden: true },
+                    { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 50, hidden : true }
+                    //{ field: "BankName", title: "Bank Name", attributes: { "class": "BankName" }, width: 100 },
+                ]
+
+
+            }).data('kendoGrid');
+
+
+            //Iteam Name wise Filter table row
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            $("#btnSearch").click(function () {
+                $("#txtAllSearch").val('');
+                ItemList1("/BranchBankInfo/ListAllData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+
+
+
+            $("#btnAllSearchByItem").click(function () {
+                var BranchCode = $("#txtAllSearch").val();
+                ItemList1("/BranchBankInfo/ListAllData", BranchCode);
+                GridEventForSelectedRow();
+                allSearchWindow.close();
+
+            });
+
+
+            $("#btnItemBankSearch").click(function () {
+                var BankCode = $("#txtBankCode").val();
+                ItemList("/BranchBankInfo/ListData", BankCode);
+                GridEventForSingleRow();
+                bankWindow.close();
+
+            });
+
+
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListBankWindowOK').click(function () {
+                GridEventForSingleRow();
+                bankWindow.close();
+            });
+
+
+            $('#btnListAllSearchWindowOK').click(function () {
+                GridEventForSelectedRow();
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListBankWindowCancel').click(function () {
+                bankWindow.close();
+            });
+
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList1("/BranchBankInfo/ListAllData", $("#txtAllSearch").val());
+                    GridEventForSelectedRow()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+
+            });
+
+
+            $("#ListBankWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList("/BranchBankInfo/ListData", $("#txtBankCode").val());
+                    GridEventForSingleRow()
+                    bankWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    bankWindow.close();
+                }
+
+            });
+
+            //  Open List Of Value Popup window by key pressing F9--------------------------------//
+            $(document.body).keypress(function (e) {
+                if ($("#BankCode").is(":focus")) {
+                    if (e.keyCode == 120) {
+                        ItemList("/BranchBankInfo/ListData", $("#txtItemCode").val());
+                        bankWindow.open();
+                        bankWindow.center();
+                    }
+                }
+            });
+
+            function ItemList(RequestedURL,BankCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "bankCode": BankCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListBankWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSingleRow();
+                            bankWindow.close();
+                        }
+                    }
+                });
+            }
+
+            function ItemList1(RequestedURL, BranchCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "BranchCode": BranchCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelectedRow();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');
+
+
+            var bankWindow = $('#ListBankWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "500px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+            //Handling double click for Selected InfoFor Kendo Grid(Bank Popup)
+            $("#ListBankWindow").dblclick(function () {
+
+                GridEventForSingleRow();
+                bankWindow.close();
+            })
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+
+                GridEventForSelectedRow()
+                allSearchWindow.close();
+            })
+
+            //To Bring Data from List of Value Grid to Main Page
+
+            function GridEventForSingleRow() {
+                var gridData = $("#ListBankWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#BankCode").val(selectedItem.BankCode);
+                $("#BankName").val(selectedItem.BankName);
+
+            }
+
+
+            function GridEventForSelectedRow() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#BankCode").val(selectedItem.BankCode);
+                $("#BranchCode").val(selectedItem.BranchCode);
+                $("#BranchName").val(selectedItem.BranchName);
+                $("#BranchAddress").val(selectedItem.BranchAddress);
+                $("#Status").val(selectedItem.Status);
+            }
+
+
+            $('#btnConfirmationYes').click(function () {
+
+                var Input = InputValidation('BranchCode');
+                if (Input == 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Delete", "BranchBankInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ BranchCode: $("#BranchCode").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (data) {
+                        if (data.status == "Deletesuccess") {
+                            OperationMsg();
+                            LoadData();
+                            confirmDeleteWindow.close();
+                            Reset();
+                        }
+                        else if (response == "ORA-02292") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(10000);
+                            confirmDeleteWindow.close();
+                        }
+                        else {
+
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                        confirmDeleteWindow.close();
+                        Reset();
+
+                    }
+                });
+            }
+        });
+
+        $('#btnConfirmationNo').click(function () {
+            confirmDeleteWindow.close();
+        });
+
+
+
+
+        /**************Load Customer Combo**************/
+        function LoadBank() {
+            $.ajax({
+                url: '@Url.Action("ListData", "BranchBankInfo")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#BankCode').append($('<option>', { value: item.BankCode, html: item.BankName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Customer");
+                }
+            });
+
+        }
+
+
+
+
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageDetailGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+
+
+
+        /*************** Delete Window*******************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        $('#btnDelete').click(function () {
+
+            var Input = InputValidation('BranchCode');
+            if (Input == 0) {
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+
+            else {
+                ValidationMsg();
+            }
+
+        });
+
+
+
+        /*********************** Reset Function********************/
+        $('#btnReset').click(function () {
+
+            $('#BankCode').val('');
+            $('#BankName').val('');
+            $('#BranchCode').val('');
+            $('#BranchName').val('');
+            $('#BranchAddress').val('');
+            $('#Status').val('');
+            $('#BranchCode').attr('disabled', true);
+            $$("#MessageText").hide();
+            PageDetailGridReload();
+        });
+
+
+
+        function ClickEdit(event) {
+            var selectRow = MainGrid.dataItem($(event.currentTarget).closest("tr"));
+           
+            $('#BankCode').val(selectRow.BankCode);
+            $('#BranchCode').val(selectRow.BranchCode);
+            $('#BranchName').val(selectRow.BranchName);
+            $('#BankName').val(selectRow.BankName);
+            $('#BranchAddress').val(selectRow.BranchAddress);
+            $('#Status').val(selectRow.Status);
+            $('#BranchCode').attr('disabled', true);
+
+        };
+
+        $("#PageDetailGrid").on('keyup keypress keydown click dblclick', function (e) {
+
+            var grid = $(this).data('kendoGrid');
+            var selectRow = grid.dataItem(grid.select());
+            $('#BankCode').val(selectRow.BankCode);
+            $('#BranchCode').val(selectRow.BranchCode);
+            $('#BranchName').val(selectRow.BranchName);
+            $('#BankName').val(selectRow.BankName);
+            $('#BranchAddress').val(selectRow.BranchAddress);
+            $('#Status').val(selectRow.Status);
+            $('#BranchCode').attr('disabled', true);
+
+        });
+
+
+        $('#btnSave').click(function () {
+
+            var Input = InputValidation('BranchName');
+            if (Input == 0) {
+
+                model.BankCode = $('#BankCode').val();
+                model.BranchCode = $('#BranchCode').val();
+                model.BranchName = $('#BranchName').val();
+                model.BranchAddress = $('#BranchAddress').val();
+                model.Status = $('#Status').val();
+                model.CrudStatus = $('#CrudStatus').val();
+
+
+                $.ajax({
+                    url: '/BranchBankInfo/Save',
+                    data: JSON.stringify(model),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#BranchCode").val(response.maxID);
+                          
+                            OperationMsg();
+                            LoadData();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+
+    });
+
+    var model = { "BankCode": "", "BankName": "", "BranchCode": "", "BranchName": "", "BranchAddress": "", "Status": "" };
+    </script>
+<div class="box-header with-border">
+    <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+    <div class="col-xs-0 col-sm-0 col-md-6 col-lg-6">
+        <div style="text-align:right;">
+            <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+            <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+            <button id="btnDelete" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-remove"></i>Delete</button>
+            <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="box-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Bank Name:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><select id="BankCode" class="RequiredField form-control"></select></div>
+      
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Branch Code:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="text" id="BranchCode" class="RequiredField form-control" name="BranchCode" /></div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Branch Name:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="text" id="BranchName" class="RequiredField form-control" name="BranchName" /></div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Branch Address:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3"><input type="text" id="BranchAddress" class="RequiredField form-control" name="BranchAddress" /></div>
+
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-6 col-md-2 col-lg-2">Status:</div>
+        <div class="col-xs-0 col-sm-6 col-md-3 col-lg-3">
+            <select id="Status"  class="RequiredField form-control">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+            <div id="PageDetailGrid" class="MainGrid"></div>
+        </div>
+    </div>
+
+</div> 
+
+    
+  
+    <div id="ListBankWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtBankCode" placeholder="Searching by Bank Name" style="width: 250px;" /><input type="button" id="btnItemBankSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListBankWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListBankWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListBankWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteWindow()" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by Branch Name" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+

@@ -1,0 +1,439 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+   
+    <script type="text/javascript">
+
+        $(document).ready(function () {
+
+
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            //Check Numeric figure
+            $("#PaymentAmount").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#MemoCharge").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+
+            $("#OtherCharge").keypress(function (e) {
+                if (e.which != 8 && e.which != 0 && (e.which < 48 || e.which > 57)) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    return false;
+                }
+            });
+          
+
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "SlNo",
+                        fields: {
+                            PaymentDate: { editable: false, nullable: false },
+                            PaymentMode: { type: "string" },
+                            TransitMode: { type: "string" },
+                            DocumentNo: { type: "string" },
+                            MaturityDate: { type: "string" },
+                            Destination: { type: "string" },
+                            DepositDate: { type: "string" },
+                            IssueBank: { type: "string", nullable: true },
+                            DrawnBank: { type: "string", nullable: true },
+                            IssueSlipNo: { type: "number", nullable: true },
+                            MemoCharge: { type: "number", nullable: true },
+                            PaymentAmount: { type: "number" },
+                            OtherCharge: { type: "number" }
+                        }
+                    }
+
+                },
+                pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                scorlable: false,
+                height: 220,
+                columns: [
+                    //{ field: "COLL_RET_MST_SLNO", title: "Master Code", editable: false, hidden: true },
+                    { field: "PaymentDate", title: "Date", format: "{0:dd/MM/yyyy}",  filterable: false },
+                    { field: "PaymentMode", title: "Mode", filterable: false, editable: false },
+                    { field: "TransitMode", title: "Transit Mode", width: 110, filterable: false },
+                    { field: "DocumentNo", title: "Doc. No", filterable: false },
+                    { field: "MaturityDate", title: "Maturity Date", format: "{0:dd/MM/yyyy}", filterable: false },
+                    { field: "Destination", title: "Destination", filterable: false, editable: true },
+                    { field: "DepositDate", title: "Deposit Date", format: "{0:dd/MM/yyyy}", filterable: false },
+                    { field: "IssueBank", title: "Issue Bank", filterable: false, editable: true },
+                    { field: "DrawnBank", title: "Drawn Bank", filterable: false, editable: true },
+                    { field: "IssueSlipNo", title: "Issue Slip No", filterable: false, editable: true },
+                    { field: "MemoCharge", title: "Memo Charge", filterable: false, editable: true },
+                    { field: "PaymentAmount", title: "Payment Amount", filterable: false, editable: true },
+                    { field: "OtherCharge", title: "Others Charge", filterable: false, editable: true },
+                    { command: [{ name: "EditRow", text: "Edit" , click: editEvent }], title: "Edit" }
+                ]
+            }).data('kendoGrid');
+
+            //Load Branch Info
+            LoadBranch();
+            //Load Distributor Info
+            LoadCustomer();
+
+            //Payment customer & Date wise data search information
+            $('#btnSearch').click(function () {
+                $("#PageGrid").data("kendoGrid").dataSource.data([]);
+                var customerCode = $('#Distributor').val();
+                var payDate = $('#PaymentDate').val();
+
+                $.ajax({
+                    url: '@Url.Action("GetPaymentData", "PaymentToFactory")',
+                    type: 'POST',
+                    data: { customerCode: customerCode, payDate: payDate },
+                    success: function (data) {
+                        if (data != '') {
+                            $("#PageGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            $("#PageGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found On The Date !!</b></td></tr>');
+                        }
+                    }
+                });
+            });
+
+            //Check for delete data
+            $('#btnDelete').click(function () {
+                var Input = InputValidation('SlNo');
+                if (Input == 0) {          
+                    DeleteWindowBySlNo();
+                }
+                else {
+                    ValidationMsg();
+                }
+            });
+
+            //Row-wise delete from Kendo grid
+            $('#btnConfirmationYes').click(function () {
+                var Input = InputValidation('SlNo');
+                var slNo = $('#SlNo').val();
+                if (Input == 0) {   
+             
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Delete", "PaymentToFactory")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ slNo: slNo }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status !=null) {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                                var grid = $('#PageGrid').data("kendoGrid");
+                                var dataItem = grid.dataItem(grid.select());
+                                $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                                confirmDeleteWindow.close();
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(10000);
+                            confirmDeleteWindow.close();
+                        }
+                    });
+                }
+                else {
+                    $("#PageGrid").data("kendoGrid").dataSource.remove(dataItem);
+                    confirmDeleteWindow.close();
+                }
+            });
+      
+        /****************End of ready function************************/
+
+        //Kendo Edit Event Handler
+            function editEvent(event) {
+                var selectRow = PageDeailsGrid.dataItem($(event.currentTarget).closest("tr"));
+
+            
+            $("#hdnIsInsert").val(false);
+            $('#SlNo').val(selectRow.SlNo);
+            $('#PaymentDate').val(selectRow.PaymentDate);
+            $('#DocumentNo').val(selectRow.DocumentNo);
+            $('#Destination').val(selectRow.Destination);
+            $('#IssueBank').val(selectRow.IssueBank);
+            $('#DrawnBank').val(selectRow.DrawnBank);
+            $('#PaymentAmount').val(selectRow.PaymentAmount);
+            $('#PaymentMode').val(selectRow.PaymentMode);
+            $('#TransitMode').val(selectRow.TransitMode);
+            $('#MaturityDate').val(selectRow.MaturityDate);
+            $('#DepositDate').val(selectRow.DepositDate);
+            $('#IssueSlipNo').val(selectRow.IssueSlipNo);
+            $('#MemoCharge').val(selectRow.MemoCharge);
+            $('#OtherCharge').val(selectRow.OtherCharge);
+        }
+
+
+        //Serial wise Confirm Delete Window
+        var confirmDeleteWindow;
+        function DeleteWindowBySlNo() {
+            confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "300px",
+                padding: "0px 0px 0px 100px",
+                title: "Do You Want To Delete This Record?",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 400 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+        //Cancel Window
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+        /**************Load Branch Combo**************/
+        function LoadBranch() {
+            $.ajax({
+                url: '@Url.Action("GetBranch", "PaymentToFactory")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#IssueBank').append($('<option>', { value: item.BRANCH_CODE, html: item.BRANCH_NAME }, '<option/>'));
+                        $('#DrawnBank').append($('<option>', { value: item.BRANCH_CODE, html: item.BRANCH_NAME }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Branch Info.");
+                }
+            });
+        }
+
+        /**************Load Customer Combo**************/
+        function LoadCustomer() {
+            $.ajax({
+                url: '@Url.Action("GetDistributor", "PaymentToFactory")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {  
+                        $('#Distributor').append($('<option>', { value: item.CustomerCode, html: item.CustomerName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Customer");
+                }
+            });
+
+        }
+
+        $('#btnReset').click(function () {
+            $('#hdnIsInsert').val(true);
+            $('#SlNo').val('');
+            $('#DocumentNo').val('');
+            $('#Destination').val('');
+            $('#PaymentAmount').val('');
+            $('#IssueSlipNo').val('');
+            $('#MemoCharge').val('');
+            $('#OtherCharge').val('');
+            $('#PaymentAmount').css('border-color', 'gray');
+            $('#SlNo').css('border-color', 'gray');
+            var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+            $('#PaymentDate').data("kendocurrentDatePicker").value(todayDate);
+            $('#MaturityDate').data("kendocurrentDatePicker").value(todayDate);
+            $('#DepositDate').data("kendocurrentDatePicker").value(todayDate);
+            $('#PageGrid').data("kendoGrid").dataSource.data([]);
+        });
+
+    
+        $('#btnSave').click(function () {
+            var Input = InputValidation('PaymentDate') + InputValidation('PaymentAmount');
+            if (Input == 0) {
+                model_Payment.SlNo = $('#SlNo').val();
+                model_Payment.DistributorCode = $('#Distributor').val();
+                model_Payment.PaymentDate = $('#PaymentDate').val();
+                model_Payment.PaymentMode = $('#PaymentMode').val();
+                model_Payment.TransitMode = $('#TransitMode').val();
+                model_Payment.DocumentNo = $('#DocumentNo').val();
+                model_Payment.MaturityDate = $('#MaturityDate').val();
+                model_Payment.Destination = $('#Destination').val();
+                model_Payment.DepositDate = $('#DepositDate').val();
+                model_Payment.IssueBank = $('#IssueBank').val();
+                model_Payment.IssueSlipNo = $('#IssueSlipNo').val();
+                model_Payment.DrawnBank = $('#DrawnBank').val();
+                model_Payment.MemoCharge = $('#MemoCharge').val();
+                model_Payment.PaymentAmount = $('#PaymentAmount').val();
+                model_Payment.OtherCharge = $('#OtherCharge').val();
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "PaymentToFactory")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_Payment, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status != null) {
+                            $("#MessageText").show(500).css("color", "green").html(response.status).delay(800).fadeOut(10000);
+                            $('#SlNo').val(response.maxSlNo);
+                        }
+                        else {
+                            $("#MessageText").show(500).css("color", "Red").html(response.Message).delay(800).fadeOut(10000);
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured !!.").delay(800).fadeOut(10000);
+                    }
+                });
+
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+     
+        //Json object
+        var model_Payment = { "SlNo": "", "DistributorCode": "", "PaymentDate": "", "PaymentMode": "", "TransitMode": "", "DocumentNo": "", "MaturityDate": "", "Destination": "", "DepositDate": "", "IssueBank": "", "IssueSlipNo": "", "DrawnBank": "", "MemoCharge": "", "PaymentAmount": "", "OtherCharge": "" };
+        });
+    </script>
+    <div class="box-header with-border">
+        <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+        <div class="col-xs-0 col-sm-0 col-md-6 col-lg-6">
+            <div style="text-align:right;">
+                <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+                <button id="btnDelete" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-remove"></i>Delete</button>
+                <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+            </div>
+        </div>
+    </div>
+
+
+
+<div class="box-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Distributor:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="Distributor" class="form-control"> </select>
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            @Html.Hidden("hdnIsInsert", true)
+            <input type="text" id="SlNo" name="SlNo" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Payment Date:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <div class="input-group">
+                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                <input type="text" id="PaymentDate" name="PaymentDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy" />
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Document No:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DocumentNo" name="DocumentNo" class="form-control" />      </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Transit Mode: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="TransitMode" class="form-control">
+                @*<option value="">-- Select --</option>*@
+                <option value="1">Delivered</option>
+                <option value="2 HQ">On Hand</option>
+            </select>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Destination:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="Destination" name="Destination" class="form-control" />      </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Maturity Date: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="MaturityDate" name="MaturityDate" class="date form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Issue Bank: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><select id="IssueBank" class="form-control">  </select>  </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Deposit/Issue Date: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DepositDate" name="DepositDate" class="date form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Drawn Bank: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><select id="DrawnBank" class="form-control">  </select>  </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Issue Slip No: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="IssueSlipNo" name="IssueSlipNo" class="form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Payment Amount: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="PaymentAmount" name="PaymentAmount" class="form-control" /> </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Memo/Online Charge: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="MemoCharge" name="MemoCharge" class="form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Payment Mode: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="PaymentMode" class="form-control">  
+                                                             @*<option value="">-- Select --</option>*@
+                                                             <option value="Cash">Cash</option>
+                                                             <option value="Cheque">Cheque</option>
+            </select> 
+         </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">  </div>
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Issue Slip No: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="IssueSlipNo" name="IssueSlipNo" class="form-control" /> </div>
+    </div>
+    <div class="row">
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">Others Charge: </div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="OtherCharge" name="OtherCharge" class="form-control" /> </div>
+      </div>
+
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+            <div id="PageGrid" class="MainGrid"></div>
+        </div>
+    </div>
+    </div>
+
+
+
+
+
+
+<div id="DeleteConfirmWindow" style="display: none;">
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+</div>
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>

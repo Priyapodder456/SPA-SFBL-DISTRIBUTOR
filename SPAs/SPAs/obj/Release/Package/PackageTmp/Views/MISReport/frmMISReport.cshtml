@@ -1,0 +1,355 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.js"></script>
+<link href="~/AdminLTE/download/jquery-ui-1.11.4/jquery-ui.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script>
+
+
+    ///*************Start Documnet Ready*************************//
+    $(document).ready(function () {
+
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+
+        $("#DistributorName").keyup(function (e) {
+            if (e.keyCode == 120) {
+                SearchWindow.open();
+                $.ajax({
+                    url: '/MISReport/GetDistributorList',
+                    method: 'get',
+                    data: 'json',
+                    success: function (data) {
+                        if (data != "") {
+                            $('#SearchWindowGrid').data('kendoGrid').dataSource.data(data);
+                        }
+                        else {
+                            SearchWindow.close();
+                            AcknowledgeMsg();
+                        }
+                    },
+                    error: function () {
+                        alert('Error occured!');
+                    },
+                    //complete: function () { },
+                });
+            }
+        });
+
+
+        //Function For Batch List Information Window
+        var SearchWindow = $('#SearchWindow').kendoWindow({
+            width: "50%",
+            height: "50%",
+            draggable: true,
+            modal: true,
+            title: "List Of Values."
+        }).data("kendoWindow").center();
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var SearchGrid = $('#SearchWindowGrid').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "DistributorCode",
+                        fields: {
+                            DistributorCode: { type: "string" },
+                            DistributorName: { type: "string" },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+
+            pageable: {
+                // refresh: true,
+                pageSizes: true,
+                buttonCount: 5
+            },
+
+            scrollable: true,
+            sortable: true,
+            filterable: true,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtSearch'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+            height: 400,
+            // groupable: true,
+            groupable: { messages: { empty: "Distributor List" } },
+            columnMenu: true,
+            reorderable: true,
+            resizable: true,
+            columns: [
+                  { field: "DistributorCode", title: "DistributorCode" },
+                 { field: "DistributorName", title: "DistributorName" }
+
+            ]
+
+        }).data('kendoGrid');
+
+        $('#SearchWindowGrid').dblclick(function () {
+            var grid = $(this).data('kendoGrid');
+            var selectRow = grid.dataItem(grid.select());
+            SearchWindow.close();
+            SetMasterData(selectRow);
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtSearch").keyup(function () {
+            var val = $('#txtSearch').val();
+            $("#SearchWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "DistributorCode", operator: "contains", value: val },
+                    { field: "DistributorName", operator: "contains", value: val },
+                ]
+            });
+        });
+
+
+
+
+
+
+        $("#SRName").keyup(function (e) {
+
+            var Input = 0;
+
+            //var Input = InputRequired('DistributorCode') + InputRequired('DistributorName');
+            var DistributorCode = $("#DistributorCode").val();
+
+            if (Input == 0) {
+                if (e.keyCode == 120) {
+                    SearchWindow2.open();
+
+                    $.ajax({
+                        url: '/MISReport/GetDistributorWiseSR',
+                        method: 'POST',
+                        contentType: 'application/json;charset=utf-8',
+                        data: JSON.stringify({ DistributorCode: DistributorCode }),
+                        dataType: 'json',
+                        success: function (data) {
+                            if (data != "") {
+                                $('#SearchWindowGrid2').data('kendoGrid').dataSource.data(data);
+                            }
+                            else {
+                                SearchWindow2.close();
+                                AcknowledgeMsg();
+                            }
+
+                        },
+                        error: function () {
+                            alert('Error occured!');
+                        },
+
+                    });
+                }
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+
+        //Function For Batch List Information Window
+        var SearchWindow2 = $('#SearchWindow2').kendoWindow({
+            width: "50%",
+            height: "70%",
+            draggable: true,
+            modal: true,
+            title: "List Of Values."
+        }).data("kendoWindow").center();
+
+
+
+
+
+        //Initializing Main page details Kendo Grid Colums
+        var SearchGrid2 = $('#SearchWindowGrid2').kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "SRCode",
+                        fields: {
+                            SRCode: { type: "string" },
+                            SRName: { type: "string" },
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+
+            pageable: {
+                // refresh: true,
+                pageSizes: true,
+                buttonCount: 5
+            },
+
+            scrollable: true,
+            sortable: true,
+            filterable: true,
+            editable: false,
+            selectable: "row",
+            //selectable: "multiple",
+            toolbar: [{ template: "<input type='text' id='txtSearch2'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+            navigatable: true,
+            height: 400,
+            // groupable: true,
+            groupable: { messages: { empty: "Sales Representative List" } },
+            columnMenu: true,
+            reorderable: true,
+            resizable: true,
+            columns: [
+                  { field: "SRCode", title: "SRCode" },
+                  { field: "SRName", title: "SRName" },
+                  { field: "MarketCode", title: "MarketCode" },
+                  { field: "MarketName", title: "MarketName" }
+            ]
+
+        }).data('kendoGrid');
+
+        $('#SearchWindowGrid2').dblclick(function () {
+            var grid = $(this).data('kendoGrid');
+            var selectRow = grid.dataItem(grid.select());
+            SearchWindow2.close();
+            SetMasterData(selectRow);
+        });
+
+        //Produc Name twise Filter table row
+        $("#txtSearch2").keyup(function () {
+            var val = $('#txtSearch2').val();
+            $("#SearchWindowGrid2").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "SRCode", operator: "contains", value: val },
+                    { field: "SRName", operator: "contains", value: val },
+                    { field: "MarketCode", operator: "contains", value: val },
+                    { field: "MarketName", operator: "contains", value: val },
+                ]
+            });
+        });
+
+
+
+
+        $('#chkDateBetween').change(function () {
+            if ($(this).is(':checked')) {
+                $('#FromDate').attr('disabled', false);
+                $('#ToDate').attr('disabled', false);
+            }
+            else {
+                $('#FromDate').attr('disabled', true);
+                $('#ToDate').attr('disabled', true);
+            }
+        });
+
+
+
+
+
+
+    });
+
+
+</script>
+<div class="box-header with-border">
+    <form class="form" action="/MISReport/RV" id="R1Form" method="post" name="H1Form" target="_blank">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+        </div>
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8">
+                    <div class="btn-group">
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptPDF" name="ReportType" checked="checked" value="PDF" /> PDF
+                        </label>
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptExcel" name="ReportType" value="EXCEL" />EXCEL
+                        </label>
+                        <label class="btn btn-default blue">
+                            <input type="radio" id="rptRawExcel" name="ReportType" value="RAWEXCEL" />RAW EXCEL
+                        </label>
+                    </div>
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+                    <div style="text-align:right;">
+                        <button id="btnPreview" class="btn btn-primary btn-lg" type="submit"><i class="glyphicon glyphicon-search"></i>View</button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="box-body">
+            <div class="row">
+                <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><input type="checkbox" value="chkTrue" name="chkDateBetween" id="chkDateBetween" /> From Date:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="FromDate" name="FromDate" readonly="readonly" class="date RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div>                      
+                        </div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">To Date:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="ToDate" name="ToDate" readonly="readonly" class="addOneDay RequiredField form-control" placeholder="dd/MM/yyyy">
+                            </div> 
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3"><input type="checkbox" value="chkTrue" name="chkDistributorCode" id="chkDistributorCode" /> Distributor:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="DistributorName" name="DistributorName" readonly="readonly" placeholder="Press F9" class="RequiredField form-control" /><input type="hidden" id="DistributorCode" name="DistributorCode" readonly="readonly" class="RequiredField form-control" /></div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="checkbox" value="chkTrue" name="chkSRCode" id="chkSRCode" /> SR Name:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="SRName" readonly="readonly" placeholder="Press F9" class="RequiredField form-control" /><input type="hidden" id="SRCode" name="SRCode" readonly="readonly" class="RequiredField form-control" /></div>
+                    </div>
+                </div>
+                <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4">
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <input type="radio" id="rbDis0" name="ReportName" value="SalesRegister" checked="checked" />
+                            <label style="font-size: small; font-weight: bold; color: #00688B;"> Sales Register Report</label>
+                        </div>
+                        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                            <input type="radio" id="rptDis7" name="ReportName" value="DistributorSalesReport" />
+                            <label style="font-size: small;  font-weight: bold; color: #00688B;"> Distributor Sales Report</label>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+        </div>
+
+        <div id="SearchWindow" style="display: none;">
+            <div id="SearchWindowGrid" class="PopUpGrid"></div>
+        </div>
+        <div id="SearchWindow2" style="display: none;">
+            <div id="SearchWindowGrid2" class="PopUpGrid"></div>
+        </div>
+
+        <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+            <p style="position: absolute; top: 50%; left: 50%; color: White;"> <img src="~/Content/Images/ajax-loader.gif" /></p>
+        </div>
+
+

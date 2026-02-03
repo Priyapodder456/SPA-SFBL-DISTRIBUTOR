@@ -1,0 +1,1369 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+<script src="~/Content/JS/ResetText.js"></script>
+<script src="~/Content/JS/OperationalMessage.js"></script>
+<link href="https://code.jquery.com/ui/1.10.4/themes/ui-lightness/jquery-ui.css" rel="stylesheet">
+<script src="https://code.jquery.com/jquery-1.10.2.js"></script>
+<script src="https://code.jquery.com/ui/1.10.4/jquery-ui.js"></script>
+
+
+<form class="form" action="/RetailerDisplayProgramParticipation/frmRetailerDisplayProgramParticipation" onsubmit="return validateForm()" id="R1Form" method="post" name="H1Form" target="_blank">
+    <div class="box-header with-border">
+    <div class="col-xs-12 col-sm-12 col-md-6 col-lg-6"><div id="MessageText"></div></div>
+        <div class="col-xs-0 col-sm-0 col-md-6 col-lg-6">
+            <div style="text-align:right;">
+                <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+                <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+                <button id="btnReport" class="btn btn-primary btn-lg" type="submit"><i class="glyphicon glyphicon-search"></i>Report</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-body">
+    <fieldset>
+        <legend>Display Program (For Report & Search) :</legend>
+        <div class="row">
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-4">
+                <input type="hidden" id="SLNO" name="SLNO" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+                <input type="text" id="DisplayProgramNameForReport" name="DisplayProgramNameForReport" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+
+            </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                <input type="text" id="DisplayProgramCodeForReport" name="DisplayProgramCodeForReport" readonly="readonly" class="form-control input-sm" />
+            </div>
+        </div>
+    </fieldset>
+        <fieldset>
+    
+            <legend>Program Participate Details:</legend>
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" >Retailer :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="RetailerName" name="RetailerName" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="RetailerCode" name="RetailerCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Route :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="RouteName" name="RouteName" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="RouteCode" name="RouteCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+            </div>
+            <div class="row">
+        
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Market :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="MarketName" name="MarketName" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="MarketCode" name="MarketCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Distributor :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="DistributorName" name="DistributorName" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="DistributorCode" name="DistributorCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+            </div>
+            <div class="row">
+
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Territory :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="TerritoryName" name="TerritoryName" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="TerritoryCode" name="TerritoryCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">DB Location :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="DBLocation" name="DbLocation" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:6px">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Display Program :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-4">
+                    <input type="hidden" id="SLNO" name="SLNO" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+                    <input type="text" id="DisplayProgramName" name="DisplayProgramName" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                    <input type="text" id="DisplayProgramCode" name="DisplayProgramCode" readonly="readonly" class="form-control input-sm" />
+                </div>
+
+                <div class="col-xs-0 col-sm-0 col-md-1 col-lg-1" style="margin-top:6px">Status:</div>
+                <div class="col-xs-0 col-sm-0 col-md-1 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="Status" name="Status" readonly="readonly" class="form-control input-sm" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Effect From Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+                    <input type="text" id="FromDate" name="FromDate" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">Effect To Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="ToDate" name="ToDate" readonly="readonly" class="form-control input-sm" />
+                </div>
+            
+            </div>
+            <div class="row">
+              
+             
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Allocation Limit:</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="AllowcationLimit" name="AllowcationLimit" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">No of Participet:</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="NoOfParticipet" name="NoOfParticipet" readonly="readonly" class="form-control input-sm" />
+                </div>
+            </div>
+            <div class="row">
+             
+            </div>
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Participation For Month :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="hidden" id="ParticipationMonthCode" name="ParticipationMonthCode" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+                    <input type="text" id="ParticipationMonthName" name="ParticipationMonthName" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Participate Start Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <div class="input-group">
+                        
+                        <input type="text" id="ParticipationDate" name="ParticipationDate" readonly="readonly" class="form-control" >
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Participate End Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <div class="input-group">
+                       
+                        <input type="text" id="ParticipationEndDate" name="ParticipationEndDate" readonly="readonly" class="form-control" >
+                    </div>
+                </div>
+            
+            </div>
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Maturity Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">              
+                  <input type="text" id="MaturityDate" name="MaturityDate" readonly="readonly" class="form-control" >                   
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Settlement Start Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <div class="input-group">
+                        <input type="text" id="SettlementStartDate" name="SettlementStartDate" readonly="readonly" class="form-control" >
+                    </div>
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Settlement End Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <div class="input-group">
+                        <input type="text" id="SettlementEndDate" name="SettlementEndDate" readonly="readonly" class="form-control">
+                    </div>
+                </div>
+            </div>
+          
+    
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Invoice No :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <input type="text" id="InvoiceNo" name="InvoiceNo" placeholder="Press (F9)" readonly="readonly" class="form-control input-sm" />
+
+                </div>
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2" style="margin-top:6px">Invoice date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2" style="margin-top:6px">
+                    <div class="input-group">
+                     
+                        <input type="text" id="InvoiceDate" name="InvoiceDate" readonly="readonly" class="RequiredField form-control">
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-7 col-lg-7"> </div>
+
+            </div>
+        </fieldset>
+    </div><!-- /.box-body -->
+    <div class="box-body">
+        <fieldset>
+            <legend>Program Discount Details:</legend>
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">Program Continue Status : </div>
+
+                <label class="radio-inline">
+                    <input type="radio" id="ContinueStatus" name="ContinueStatus" value="Active" checked /> Active
+                </label>
+                <label class="radio-inline">
+                    <input type="radio" name="ContinueStatus" value="Inactive" /> Inactive
+                </label>
+            </div>
+            <br>
+            <div class="row">
+            
+                <div class="col-xs-12 col-sm-12 col-md-2 col-lg-3">Discontinue/Inactive reason :</div>
+                <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            
+                    <textarea id="InactiveReason" name="InactiveReason" rows="4" cols="40"> </textarea>
+
+                </div>
+
+           
+
+                <div class="col-xs-12 col-sm-12 col-md-3 col-lg-3">Discontinue/Inactive Date :</div>
+                <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+                    <div class="input-group">
+                        <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                        <input type="text" id="InactiveDate" name="InactiveDate" class="RequiredField form-control" placeholder="dd/MM/yyyy" value="@ViewBag.CurrentDate">
+                    </div>
+
+                </div>
+            </div>
+
+        </fieldset>
+    </div>
+</form>
+
+<div id="DeleteConfirmWindow" style="display: none;">
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+    <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+</div>
+
+<div id="ListRetailerWindow" style="display: none;">
+    <div id="ListRetailerWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="ListProgramWindow" style="display: none;">
+    <div id="ListProgramWindowGrid" class="PopUpGrid"></div>
+</div>
+<div id="ListAllProgramWindow" style="display: none;">
+    <div id="ListAllProgramWindowGrid" class="PopUpGrid"></div>
+</div>
+<div id="ListMonthWindow" style="display: none;">
+    <div id="ListMonthWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="ListInvoiceWindow" style="display: none;">
+    <div id="ListInvoiceWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="ListSearchWindow" style="display: none;">
+    <div id="ListSearchWindowGrid" class="PopUpGrid"></div>
+</div>
+
+<div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+    <p style="position: absolute; top: 50%; left: 50%; color: White;">
+        <img src="~/Content/Images/ajax-loader.gif" />
+    </p>
+</div>
+
+
+<script type="text/javascript">
+
+    
+    var updateStatus = 0;
+    var search = 0;
+    var CurrentDate = '@ViewBag.CurrentDate';
+    $('#InactiveDate').attr('disabled', true);
+    $('#InactiveReason').attr('disabled', true);
+    
+
+
+    function validateForm() {
+        var x = document.forms["H1Form"]["DisplayProgramCodeForReport"].value;
+        if (x == "") {
+            //alert("Name must be filled out");
+            $('#DisplayProgramNameForReport').css("border", "1px solid red");
+            $('#DisplayProgramCodeForReport').css("border", "1px solid red");
+            return false;
+        }
+    }
+
+    $(document).ready(function () {
+     
+        $('#InactiveDate').datepicker({
+            changeYear: false,
+            changeMonth: false,
+        });
+      
+        $.ajaxSetup({
+            beforeSend: function () {
+                $("#divLoading").show();
+            },
+            complete: function () {
+                $("#divLoading").hide();
+            }
+        });
+
+      
+        $("#InactiveDate").datepicker("option", "disabled", true);
+
+        $('input:radio[name=ContinueStatus]').change(function () {
+            if (this.value == 'Active') {
+                //alert("Active");
+                $('#InactiveDate').attr('disabled', true);
+                $('#InactiveReason').attr('disabled', true);
+               
+            }
+            else if (this.value == 'Inactive') {
+                //$('#InactiveDate').attr('disabled', false);
+                $('#InactiveReason').attr('disabled', false);
+                $('#InactiveDate').val(CurrentDate);
+            }
+        });
+        
+      
+        var ListAllProgramWindow = $('#ListAllProgramWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,         
+            title: "List of Program",
+        }).data('kendoWindow');
+       
+        var AllDisplayPageGrid = $("#ListAllProgramWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: false,
+                schema: {
+                    model: {
+                        id: "DisplayProgramName",
+                        fields: {
+                            DisplayProgramName: { editable: false },
+                            DisplayProgramCode: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 5
+            },
+            editable: false,
+            selectable: "row",
+            navigatable: true,     
+            height: 400,      
+            scrollable: true,
+            sortable: true,
+            toolbar: [{ template: "<input type='text' id='txtAllProgramCode'  style='float:right' placeholder='Program Code...' class='k-textbox'>" }, { template: "<input type='text' id='txtAllProgramName'  style='float:right' placeholder='Program Name...' class='k-textbox'>" }, ],
+            columns: [
+                { field: "DisplayProgramName", title: "Program Name", filterable: true, hidden: false, sortable: true, width: "150px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "DisplayProgramCode", title: "PCode", width: "40px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "FromDate", title: "From Date", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "ToDate", title: "To Date", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "Status", title: "Status", width: "50px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+              
+            ]
+        });
+
+        $("#txtAllProgramName").keyup(function () {
+            var val = $(this).val();
+            $("#ListAllProgramWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "DisplayProgramName", operator: "contains", value: val },
+                  
+                ]
+            });
+        });
+        $("#txtAllProgramCode").keyup(function () {
+            var val = $(this).val();
+            $("#ListAllProgramWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [             
+                    { field: "DisplayProgramCode", operator: "contains", value: val },
+               
+                ]
+            });
+        });
+
+
+        var ListProgramWindow = $('#ListProgramWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+            title: "List of Program",
+        }).data('kendoWindow').center();
+
+
+        var DisplayPageGrid = $("#ListProgramWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: false,
+                schema: {
+                    model: {
+                        id: "DisplayProgramName",
+                        fields: {
+                            DisplayProgramName: { editable: false },
+                            DisplayProgramCode: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 5
+            },
+            toolbar: [{ template: "<input type='text' id='txtGDisplayProgramName'  style='float:right' placeholder='Program Name...' class='k-textbox'>" }, { template: "<input type='text' id='txtGDisplayProgramCode'  style='float:right' placeholder='Program Code...' class='k-textbox'>" }, ],
+
+            editable: false,
+            selectable: "row",
+            navigatable: true,
+            height: 300,
+            scrollable: true,
+            sortable: true,
+           
+          columns: [
+                { field: "DisplayProgramName", title: "Program Name", filterable: true, hidden: false, sortable: true, width: "150px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "DisplayProgramCode", title: "PCode", width: "40px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "FromDate", title: "From Date", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "ToDate", title: "To Date", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "Status", title: "Status", width: "50px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "ALLOCATION_LIMIT", title: "Allocation Limit", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                { field: "NO_OF_PARTICIPATE", title: "No Of Participate", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            ]
+        });
+        $("#txtGDisplayProgramName").keyup(function () {
+            var val = $(this).val();
+            $("#ListProgramWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "DisplayProgramName", operator: "contains", value: val },
+                   
+                ]
+            });
+        });
+        $("#txtGDisplayProgramCode").keyup(function () {
+            var val = $(this).val();
+            $("#ListProgramWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+               
+                    { field: "DisplayProgramCode", operator: "contains", value: val },
+          
+
+                ]
+            });
+        });
+       
+
+   
+        function AllProgramWindowEvent() {
+            var gridData = $("#ListAllProgramWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+            //var WindowGridItem = WindowGrid.dataItem(WindowGridRow);
+
+            $("#DisplayProgramNameForReport").val(selectedItem.DisplayProgramName);
+            $("#DisplayProgramCodeForReport").val(selectedItem.DisplayProgramCode);
+         
+        };
+        //Handling button click for ZONE_NAME window grid
+        function ProgramWindowEvent() {
+            var gridData = $("#ListProgramWindowGrid").data("kendoGrid");
+            var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+            //var WindowGridItem = WindowGrid.dataItem(WindowGridRow);
+
+            $("#DisplayProgramName").val(selectedItem.DisplayProgramName);
+            $("#DisplayProgramCode").val(selectedItem.DisplayProgramCode);
+            $("#FromDate").val(selectedItem.FromDate);
+            $("#ToDate").val(selectedItem.ToDate);
+            $("#Status").val(selectedItem.Status);
+            $("#AllowcationLimit").val(selectedItem.ALLOCATION_LIMIT);
+            $("#NoOfParticipet").val(selectedItem.NO_OF_PARTICIPATE);
+            changeStatus = 1;
+        };
+    
+        //To select the first row as default & to clear the filter while loading the grid
+        function SelectedItemOfListOfValue(gridName) {
+        
+            console.log(gridName);
+            var grid = $('#' + gridName).data("kendoGrid");
+            //Reload Grid
+            grid.dataSource.read();
+            //Clear Filter
+            $('#' + gridName).data("kendoGrid").dataSource.filter([]);
+            //Select First Row
+            $('#' + gridName).data().kendoGrid.bind('dataBound', function (e) {
+                this.element.find('tbody tr:first').addClass('k-state-selected');
+            });
+        }
+
+        $('#btnInstitutionWindowOK').click(function () {
+            InstitutionWindowEvent();
+            ListProgramWindow.close();
+        });
+
+        $('#btnInstitutionWindowCancel').click(function () {
+            ListProgramWindow.close();
+        });
+
+        // Select Data through double Click From PopUp
+        $("#ListProgramWindowGrid").dblclick(function () {
+            ProgramWindowEvent();
+            ListProgramWindow.close();
+        });
+        $("#ListAllProgramWindowGrid").dblclick(function () {
+            AllProgramWindowEvent();
+            ListAllProgramWindow.close();
+        });
+        //$("#ListAllProgramWindow").keyup(function (event) {
+        //    var keycode = (event.keyCode ? event.keyCode : event.which);
+        //    if (keycode == '13') {
+        //        AllProgramWindowEvent();
+        //        ListAllProgramWindow.close();
+        //    }
+        //        // Close Window with escape key
+        //    else if (keycode == '27') {
+        //        ListAllProgramWindow.close();
+        //    }
+        //    event.stopPropagation();
+        //});
+        //$("#ListProgramWindow").keyup(function (event) {
+        //    var keycode = (event.keyCode ? event.keyCode : event.which);
+        //    if (keycode == '13') {
+        //        ProgramWindowEvent();
+        //        ListProgramWindow.close();
+        //    }
+        //        // Close Window with escape key
+        //    else if (keycode == '27') {
+        //        ListProgramWindow.close();
+        //    }
+        //    event.stopPropagation();
+        //});
+
+       
+
+        $("#DisplayProgramName").on('keyup keypress keydown dblclick', function (e) {
+
+            var retailerCode = "";
+            if ($('#RetailerCode').val() != "") {
+                retailerCode = $('#RetailerCode').val();
+            }
+
+            var Param = {
+                "RetailerCode": retailerCode,
+            };
+            var url = "/RetailerDisplayProgramParticipation/ProgramList";
+            $.ajax({
+                type: "POST",
+                url: url,
+                data: JSON.stringify(Param),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                cache: false,
+                success: function (data) {
+
+                    $("#ListProgramWindowGrid").data("kendoGrid").dataSource.data(data);
+                    //SelectedItemOfListOfValue('ListProgramWindowGrid');
+                    ListProgramWindow.open();
+                    ListProgramWindow.center();
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("Data not added!");
+                }
+            });
+
+        });
+
+
+       
+
+        $("#DisplayProgramNameForReport").on('keyup keypress keydown click dblclick', function (e) {
+            $.ajax({
+                type: "POST",
+                url: "/RetailerDisplayProgramParticipation/AllProgramList",
+                //data: JSON.stringify(Param),
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                cache: false,
+                success: function (data) {
+                    $("#ListAllProgramWindowGrid").data("kendoGrid").dataSource.data(data);                
+                    ListAllProgramWindow.open();
+                    ListAllProgramWindow.center();
+
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    alert("Data not added!");
+                }
+            });
+        });
+
+
+    
+    
+   
+
+        var RetailerPageGrid = $("#ListRetailerWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RetailerName",
+                        fields: {
+                            DisplayProgramName: { editable: false },
+                            RetailerCode: { editable: false }
+                        }
+                    }
+                },
+                transport: {
+                    read: {
+                        url: '@Url.Action("RetailerList", "RetailerDisplayProgramParticipation")',
+                        type: "GET",
+                        dataType: "JSON"
+                    }
+                },
+
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 10
+            },
+        editable: false,
+        selectable: "row",
+        navigatable: true,
+        //filterable: true,
+        //sortable: true,
+        height: 300,
+        toolbar: [{ template: "<input type='text' id='txtGridRouteName'  style='float:right' placeholder='Route Code/Name...' class='k-textbox'>" }, { template: "<input type='text' id='txtGridRetailerName'  style='float:right' placeholder='Retailer Code/Name...' class='k-textbox'>" }, ],
+        columns: [
+            { field: "RetailerName", title: "Retailer Name", filterable: true, hidden: false, sortable: true, width: "80px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RetailerCode", title: "Retailer Code", width: "40px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RouteName", title: "Route Name", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RouteCode", title: "Route Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "MarketName", title: "Market Name", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "MarketCode", title: "Market Code", width: "60px", filterable: true, sortable: true, hidden: false, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DistributorName", title: "Distributor Name", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DistributorCode", title: "Distributor Code", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "TerritoryName", title: "Territory Name", width: "60px", hidden: true, filterable: true, sortable: true,  headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "TerritoryCode", title: "Territory Code", width: "60px", hidden: true, filterable: true, sortable: true,  headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+        ]
+    });
+
+        var ListRetailerWindow = $('#ListRetailerWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+            title: "LOV."
+        }).data('kendoWindow').center();
+
+        //Produc Name twise Filter table row
+        $("#txtGridRetailerName").keyup(function () {
+            var val = $(this).val();
+            $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "RetailerCode", operator: "contains", value: val },
+                    { field: "RetailerName", operator: "contains", value: val },
+                  
+                ]
+            });
+        });
+        $("#txtGridRouteName").keyup(function () {
+            var val = $(this).val();
+            $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                        { field: "RouteCode", operator: "contains", value: val },
+                    { field: "RouteName", operator: "contains", value: val },
+                   
+                ]
+            });
+        });
+    //Handling button click for ZONE_NAME window grid
+    function RetailerWindowEvent() {
+        var gridData = $("#ListRetailerWindowGrid").data("kendoGrid");
+        var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+      
+
+        $("#RetailerName").val(selectedItem.RetailerName);
+        $("#RetailerCode").val(selectedItem.RetailerCode);
+        $("#RouteName").val(selectedItem.RouteName);
+        $("#RouteCode").val(selectedItem.RouteCode);
+        $("#MarketName").val(selectedItem.MarketName);
+        $("#MarketCode").val(selectedItem.MarketCode);
+        $("#DistributorName").val(selectedItem.DistributorName);
+        $("#DistributorCode").val(selectedItem.DistributorCode);
+        $("#TerritoryName").val(selectedItem.TerritoryName);
+        $("#DBLocation").val(selectedItem.DBLocation);
+        $("#TerritoryCode").val(selectedItem.TerritoryCode);
+       
+    };
+
+   
+
+    $('#btnInstitutionWindowOK').click(function () {
+        RetailerWindowEvent();
+        ListRetailerWindow.close();
+    });
+
+    $('#btnInstitutionWindowCancel').click(function () {
+        ListRetailerWindow.close();
+    });
+
+    // Select Data through double Click From PopUp
+    $("#ListRetailerWindowGrid").dblclick(function () {
+        RetailerWindowEvent();
+        ListRetailerWindow.close();
+    });
+
+    //$("#ListRetailerWindow").keyup(function (event) {
+    //    var keycode = (event.keyCode ? event.keyCode : event.which);
+    //    if (keycode == '13') {
+    //        RetailerWindowEvent();
+    //        ListRetailerWindow.close();
+    //    }
+    //        // Close Window with escape key
+    //    else if (keycode == '27') {
+    //        ListRetailerWindow.close();
+    //    }
+    //    event.stopPropagation();
+    //});
+   
+    $("#ParticipationMonthName").on('keyup keypress keydown dblclick', function (e) {
+        var ProgramNo = $('#DisplayProgramCode').val();
+        getMonthList('/RetailerDisplayProgramParticipation/MonthList', ProgramNo);
+        SelectedItemOfListOfValue('ListMonthWindowGrid');
+        ListMonthWindow.open();
+        ListMonthWindow.center();
+    });
+
+    $("#InvoiceNo").on('keyup keypress keydown dblclick', function (e) {
+
+        debugger;
+
+        var ParticipationLimit = "0";
+        var NoOfParticipate = "0";
+        var retailerCode = "0";
+        var ForMonth = "0";
+        if ($("#AllowcationLimit").val() != "" && $("#NoOfParticipet").val() != "" && $("#DisplayProgramCode").val() != "") {
+            ParticipationLimit = $("#AllowcationLimit").val();
+            NoOfParticipate = $("#NoOfParticipet").val();
+            DisplayProgramCode = $("#DisplayProgramCode").val();
+            retailerCode = $('#RetailerCode').val();
+            ForMonth = $("#ParticipationMonthCode").val();
+        }
+
+        var Param = {
+            "DisplayProgramCode": DisplayProgramCode,
+            "ParticipationLimit": ParticipationLimit,
+            "NoOfParticipate": NoOfParticipate,
+            "RetailerCode": retailerCode,
+            "ForMonth": ForMonth
+        };
+        var url = "/RetailerDisplayProgramParticipation/ParticipateLimitCheck";
+        $.ajax({
+            type: "POST",
+            url: url,
+            data: JSON.stringify(Param),
+            contentType: "application/json; charset=utf-8",
+            dataType: "json",
+            cache: false,
+            success: function (data) {
+                if (data.result == 1) {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Participation allocation limit over.").delay(800).fadeOut(10000);
+                    $("#MessageText").css("color", "Red");
+
+                }
+                else if (data.result == 2) {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("This retailer already participate for this program & month.").delay(800).fadeOut(10000);
+                    $("#MessageText").css("color", "Red");
+                }
+                else if (data.result == 3) {
+                    $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("This retailer already participate for this program & month and Allocation limit over").delay(800).fadeOut(10000);
+                    $("#MessageText").css("color", "Red");
+
+                }
+                else {
+                    var retailerCode = $('#RetailerCode').val();
+                    var fromDate = $('#ParticipationDate').val();
+                    var toDate = $('#ParticipationEndDate').val();
+                    var programNo = DisplayProgramCode;
+                    getInvoice('/RetailerDisplayProgramParticipation/InvoiceList', retailerCode, fromDate, toDate, programNo);
+                    SelectedItemOfListOfValue('ListInvoiceWindowGrid');
+                    ListInvoiceWindow.open();
+                    ListInvoiceWindow.center();
+
+                }
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                alert("Data not added!");
+            }
+        });
+    });
+    $("#RetailerName").on('keyup keypress keydown  dblclick', function (e) { 
+
+            var ProgramNo = $("#DisplayProgramCode").val();
+           
+                SelectedItemOfListOfValue('ListRetailerWindowGrid');
+                ListRetailerWindow.open();
+                ListRetailerWindow.center();
+            
+        
+    });
+ 
+
+
+ 
+
+        var MonthPageGrid = $("#ListMonthWindowGrid").kendoGrid({
+            dataSource: new kendo.data.DataSource({
+     
+                batch: true,
+                schema: {
+                    model: {
+                        id: "MonthName",
+                        fields: {
+                            MonthName: { editable: false },
+                            MonthCode: { editable: false }
+                        }
+                    }
+                },
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 10
+            },
+        editable: false,
+        selectable: "row",
+        navigatable: true,
+        //filterable: true,
+        //sortable: true,
+        height: 300,
+        columns: [
+            { field: "ParticipationMonthName", title: "Month Name", filterable: true, hidden: false, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "ParticipationMonthCode", title: "Month Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } }
+        ]
+    });
+
+        var ListMonthWindow = $('#ListMonthWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+        title: "List of Month",
+      
+        }).data('kendoWindow').center();
+
+        //Handling button click for ZONE_NAME window grid
+    function MonthWindowEvent() {
+        var gridData = $("#ListMonthWindowGrid").data("kendoGrid");
+        var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+        //var WindowGridItem = WindowGrid.dataItem(WindowGridRow);
+        //alert(selectedItem.RetailerName);
+
+        $("#ParticipationMonthName").val(selectedItem.ParticipationMonthName);
+        $("#ParticipationMonthCode").val(selectedItem.ParticipationMonthCode);
+        $("#ParticipationDate").val(selectedItem.PARTICIPATION_START_DATE);
+        $("#ParticipationEndDate").val(selectedItem.PARTICIPATION_END_DATE);
+
+        $("#SettlementStartDate").val(selectedItem.SETTLEMENT_START_DATE);
+        $("#SettlementEndDate").val(selectedItem.SETTLEMENT_END_DATE);
+        $("#MaturityDate").val(selectedItem.MATURITY_DATE);
+        
+        //changeStatus = 1;
+    };
+
+    
+
+    $('#btnInstitutionWindowOK').click(function () {
+        MonthWindowEvent();
+        ListMonthWindow.close();
+    });
+
+    $('#btnInstitutionWindowCancel').click(function () {
+        ListMonthWindow.close();
+    });
+
+        // Select Data through double Click From PopUp
+    $("#ListMonthWindowGrid").dblclick(function () {
+        MonthWindowEvent();
+        ListMonthWindow.close();
+    });
+
+    //$("#ListMonthWindow").keyup(function (event) {
+    //    var keycode = (event.keyCode ? event.keyCode : event.which);
+    //    if (keycode == '13') {
+    //        RetailerWindowEvent();
+    //        ListMonthWindow.close();
+    //    }
+    //        // Close Window with escape key
+    //    else if (keycode == '27') {
+    //        ListMonthWindow.close();
+    //    }
+    //    event.stopPropagation();
+    //});
+
+   
+    function getMonthList(requestedUrl, ProgramNo) {
+
+        $.ajax({
+            url: requestedUrl,
+            method: 'get',
+            data: { ProgramNo: ProgramNo },
+            dataType: 'json',
+            success: function (data) {
+                $("#ListMonthWindowGrid").data("kendoGrid").dataSource.data(data);
+            },
+            error: function () {
+                alert('error');
+            }
+        });
+    }
+
+
+
+        var InvoicePageGrid = $("#ListInvoiceWindowGrid").kendoGrid({
+            dataSource:  new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "InvoiceNo",
+                        fields: {
+                            InvoiceNo: { editable: false },
+                            InvoiceDate: { editable: false }
+                        }
+                    }
+                },     
+
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 10
+            },
+        editable: false,
+        selectable: "row",
+        navigatable: true,
+        //filterable: true,
+        //sortable: true,
+        height: 300,
+        columns: [
+            { field: "InvoiceNo", title: "Invoice No", filterable: true, hidden: false, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "InvoiceDate", title: "Invoice Date", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } }
+        ]
+    });
+
+        var ListInvoiceWindow = $('#ListInvoiceWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+        title: "List of Invoice",
+      
+        }).data('kendoWindow').center();
+
+        //Handling button click for ZONE_NAME window grid
+    function InvoiceWindowEvent() {
+        var gridData = $("#ListInvoiceWindowGrid").data("kendoGrid");
+        var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+        //var WindowGridItem = WindowGrid.dataItem(WindowGridRow);
+        //alert(selectedItem.RetailerName);
+
+        $("#InvoiceNo").val(selectedItem.InvoiceNo);
+        $("#InvoiceDate").val(selectedItem.InvoiceDate);
+        //changeStatus = 1;
+    };
+
+        
+
+    $('#btnInstitutionWindowOK').click(function () {
+        MonthWindowEvent();
+        ListInvoiceWindow.close();
+    });
+
+    $('#btnInstitutionWindowCancel').click(function () {
+        ListInvoiceWindow.close();
+    });
+
+        // Select Data through double Click From PopUp
+    $("#ListInvoiceWindowGrid").dblclick(function () {
+        InvoiceWindowEvent();
+        ListInvoiceWindow.close();
+    });
+
+    //$("#ListMonthWindow").keyup(function (event) {
+    //    var keycode = (event.keyCode ? event.keyCode : event.which);
+    //    if (keycode == '13') {
+    //        RetailerWindowEvent();
+    //        ListInvoiceWindow.close();
+    //    }
+    //        // Close Window with escape key
+    //    else if (keycode == '27') {
+    //        ListInvoiceWindow.close();
+    //    }
+    //    event.stopPropagation();
+    //});
+
+
+
+    function getInvoice(requestedUrl, retailerCode, fromDate, toDate, programNo) {
+
+        $.ajax({
+            url: requestedUrl,
+            method: 'get',
+            data: { retailerCode: retailerCode, fromDate: fromDate, toDate: toDate, programNo: programNo },
+            dataType: 'json',
+            success: function (data) {
+                $("#ListInvoiceWindowGrid").data("kendoGrid").dataSource.data(data);
+            },
+            error: function () {
+                alert('error');
+            }
+        });
+    }
+
+
+
+        var SearchPageGrid = $("#ListSearchWindowGrid").kendoGrid({
+            dataSource:  new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "InvoiceNo",
+                        fields: {
+                            InvoiceNo: { editable: false },
+                            InvoiceDate: { editable: false }
+                        }
+                    }
+                },  
+                pageSize: 10,
+            }),
+            pageable: {
+                pageSizes: true, buttonCount: 5
+            },
+        editable: false,
+        selectable: "row",
+        navigatable: true,
+        //filterable: true,
+        //sortable: true,
+        height: 400,
+         width:500,
+        toolbar: [{ template: "<input type='text' id='txtItemSearch'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+        columns: [
+            { field: "SLNO", title: "Invoice Date", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RetailerName", title: "Retailer Name", filterable: true, hidden: false, sortable: true, width: "60px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RetailerCode", title: "Retailer Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RouteName", title: "Route Name", filterable: true, hidden: false, sortable: true, width: "60px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "RouteCode", title: "Route Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "MarketName", title: "Market Name", filterable: true, hidden: false, sortable: true, width: "60px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "MarketCode", title: "Market Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DistributorCode", title: "Distributor Code", filterable: true, hidden: true, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DistributorName", title: "Distributor Name", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "TerritoryCode", title: "Territory Code", filterable: true, hidden: true, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "TerritoryName", title: "Territory Name", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "ParticipationMonthCode", title: "Month Code", hidden: true, filterable: true, hidden: true, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "ParticipationMonthName", title: "Month Name", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+          
+            { field: "InvoiceNo", title: "Invoice No", width: "80px", hidden: false, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "InvoiceDate", title: "Invoice Date", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DisplayProgramName", title: "Program Name", filterable: true, hidden: true, sortable: true, width: "40px", attributes: { "class": "MarketInfo" }, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "DisplayProgramCode", title: "Program Code", width: "60px", filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "ContinueStatus", title: "Status", width: "60px", hidden: false, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "InactiveReason", title: "Invoice Reason", width: "60px", hidden: true, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "ParticipationDate", title: "Participation Date", width: "60px", hidden: false, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+            { field: "InactiveDate", title: "Inactive Date", width: "60px", hidden: false, filterable: true, sortable: true, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } }
+            
+        ]
+    });
+
+        var ListSearchWindow = $('#ListSearchWindow').kendoWindow({
+            width: "60%",
+            draggable: true,
+            modal: true,
+            resizable: false,
+        title: "List of Retailer",
+      
+        }).data('kendoWindow').center();
+
+        //Produc Name twise Filter table row
+        $("#txtItemSearch").keyup(function () {
+            var val = $(this).val();
+            $("#ListSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                logic: "or",
+                filters: [
+                    { field: "RetailerName", operator: "contains", value: val },
+                    { field: "RetailerCode", operator: "contains", value: val },
+                    { field: "RouteName", operator: "contains", value: val },
+                    { field: "RouteCode", operator: "contains", value: val },
+                    { field: "MarketName", operator: "contains", value: val },
+                    { field: "MarketCode", operator: "contains", value: val },
+                    { field: "InvoiceNo", operator: "contains", value: val },
+                    { field: "ContinueStatus", operator: "contains", value: val },
+                    { field: "DisplayProgramCode", operator: "contains", value: val },
+                    //{ field: "DistributorName", operator: "contains", value: val }
+                ]
+            });
+        });
+
+
+
+        //Handling button click for ZONE_NAME window grid
+        function SearchWindowEvent() {
+        var gridData = $("#ListSearchWindowGrid").data("kendoGrid");
+        var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+        //var WindowGridItem = WindowGrid.dataItem(WindowGridRow);
+        //alert(selectedItem.RetailerName);
+        selectedItem.ContinueStatus
+        $("#SLNO").val(selectedItem.SLNO);
+        $("#DisplayProgramName").val(selectedItem.DisplayProgramName);
+        $("#DisplayProgramCode").val(selectedItem.DisplayProgramCode);
+        $("#RetailerName").val(selectedItem.RetailerName);
+        $("#RetailerCode").val(selectedItem.RetailerCode);
+        $("#RouteName").val(selectedItem.RouteName);
+        $("#RouteCode").val(selectedItem.RouteCode);
+        $("#DistributorCode").val(selectedItem.DistributorCode);
+        $("#DistributorName").val(selectedItem.DistributorName);
+        $("#TerritoryCode").val(selectedItem.TerritoryCode);
+        $("#DBLocation").val(selectedItem.DBLocation);
+        $("#TerritoryName").val(selectedItem.TerritoryName);
+        $("#DBLocation").val(selectedItem.DBLocation);
+        $("#MarketCode").val(selectedItem.MarketCode);
+        $("#MarketName").val(selectedItem.MarketName);
+        $("#ParticipationMonthCode").val(selectedItem.ParticipationMonthCode);
+        $("#ParticipationMonthName").val(selectedItem.ParticipationMonthName);
+        $("#ParticipationDate").val(selectedItem.ParticipationDate);
+        $("#ParticipationEndDate").val(selectedItem.PARTICIPATION_END_DATE);
+        $("#MaturityDate").val(selectedItem.MATURITY_DATE);
+        $("#SettlementStartDate").val(selectedItem.SETTLEMENT_START_DATE);
+        $("#SettlementEndDate").val(selectedItem.SETTLEMENT_END_DATE);
+        $("#InvoiceNo").val(selectedItem.InvoiceNo);
+        $("#InvoiceDate").val(selectedItem.InvoiceDate);
+        $("input[name=ContinueStatus][value=" + selectedItem.ContinueStatus + "]").prop('checked', true);
+        $("#InactiveReason").val(selectedItem.InactiveReason);
+        $("#InactiveDate").val(selectedItem.InactiveDate);
+       
+
+        $('#ContinueStatus').attr('disabled', false);
+        if (selectedItem.ContinueStatus == "Active") {
+            $('#InactiveDate').attr('disabled', true);
+            $('#InactiveReason').attr('disabled', true);
+        }
+        else {
+            //$('#InactiveDate').attr('disabled', false);
+            $('#InactiveReason').attr('disabled', false);
+
+
+            $('#ContinueStatus').attr('disabled', true);
+            
+        }
+     
+    };
+
+    
+
+    $('#btnInstitutionWindowOK').click(function () {
+        MonthWindowEvent();
+        ListSearchWindow.close();
+    });
+
+    $('#btnInstitutionWindowCancel').click(function () {
+        ListSearchWindow.close();
+    });
+
+        // Select Data through double Click From PopUp
+    $("#ListSearchWindowGrid").dblclick(function () {
+        SearchWindowEvent();
+        ListSearchWindow.close();
+    });
+
+    //$("#ListMonthWindow").keyup(function (event) {
+    //    var keycode = (event.keyCode ? event.keyCode : event.which);
+    //    if (keycode == '13') {
+    //        SearchWindowEvent();
+    //        ListInvoiceWindow.close();
+    //    }
+    //        // Close Window with escape key
+    //    else if (keycode == '27') {
+    //        ListInvoiceWindow.close();
+    //    }
+    //    event.stopPropagation();
+    //});
+
+
+   
+
+
+    $("#btnSearch").click(function () {
+        var Input = InputValidation('DisplayProgramNameForReport') + InputValidation('DisplayProgramCodeForReport');
+
+        if (Input == 0) {
+            var programNo = $('#DisplayProgramCodeForReport').val();
+            GetSearchData('/RetailerDisplayProgramParticipation/SearchList', programNo);
+        
+            ListSearchWindow.open();
+            ListSearchWindow.center();
+        }
+
+    });
+
+    function GetSearchData(RequestedURL,programNo) {
+        $.ajax({
+            url: RequestedURL,
+            type: 'GET',
+            data: { "programNo": programNo },
+            dataType: "JSON",
+            success: function (data) {
+                if (data != "") {
+                $("#ListSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                
+                    //$("#SloaderDiv").hide();
+                }
+                else {
+                    ListSearchWindow.close();
+                    AcknowledgeMsg();
+                }
+
+            }
+        });
+    }
+
+
+
+        //Reset Function
+    function Reset() {
+        var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+        
+        $('#ParticipationDate').val('');
+        $('#ParticipationEndDate').val('');
+        $('#MaturityDate').val('');
+        $('#SettlementStartDate').val('');
+        $('#SettlementEndDate').val('');
+        $('#SLNO').val('');
+        $('#DisplayProgramCode').val('');
+        $('#DisplayProgramCodeForReport').val('');
+        $('#DisplayProgramName').val('');
+        $('#DisplayProgramNameForReport').val('');
+        $('#FromDate').val('');
+        $('#ToDate').val('');
+        $('#RetailerName').val('');
+        $('#RetailerCode').val('');
+        $('#RouteName').val('');
+        $('#RouteCode').val('');
+        $('#MarketName').val('');
+        $('#MarketCode').val('');
+        $('#DistributorName').val('');
+        $('#DistributorCode').val('');
+        $('#TerritoryName').val('');
+        $('#TerritoryCode').val('');
+        $('#ParticipationMonthCode').val('');
+        $('#ParticipationMonthName').val('');
+        $('#AllowcationLimit').val('');
+        $('#NoOfParticipet').val('');
+        $('#NoOfParticipet').val('');
+        $('#InvoiceNo').val('');
+        $('#InvoiceDate').val('');
+        $('#InactiveReason').val('');
+        $('#InactiveDate').val(CurrentDate);
+        $('#DisplayProgramCode').css('border-color', 'gray');
+        $('#DisplayProgramName').css('border-color', 'gray');
+        $('#RetailerName').css('border-color', 'gray');
+        $('#ParticipationMonthName').css('border-color', 'gray');
+        $('#InvoiceNo').css('border-color', 'gray');
+        $('input[name=ContinueStatus]').filter("[value='Active']").prop('checked', true);
+        $('#InactiveDate').attr('disabled', true);
+        $('#InactiveReason').attr('disabled', true);
+        //$('#RetailerName').val('');
+        //$('#RetailerName').val('');
+        $('#BranchCode').attr('disabled', true);
+        $("#MessageText").hide();
+        
+    }
+
+    $("#btnReset").click(function () {  
+        Reset();
+
+    });
+
+
+
+
+    $("#btnSave").click(function () {
+        var selected = $("input[type='radio'][name='ContinueStatus']:checked");
+        if (selected.val() == 'Active') {
+            Save();
+        }
+        else {
+            var Input = InputValidation('InactiveReason') + InputValidation('InactiveDate');
+            if (Input == 0) {
+                Save();
+            }
+        }
+        
+
+    });
+
+
+    function Save() {
+
+        var Input = InputValidation('DisplayProgramName') + InputValidation('RetailerName') + InputValidation('ParticipationMonthName') + InputValidation('InvoiceNo');
+
+        if (Input == 0) {
+
+            displayProgramModel.SLNO = $('#SLNO').val();
+            displayProgramModel.DisplayProgramCode = $('#DisplayProgramCode').val();
+            displayProgramModel.FromDate = $('#FromDate').val();
+            displayProgramModel.ToDate = $('#ToDate').val();
+            displayProgramModel.Status = $('#Status').val();   
+            displayProgramModel.RetailerCode = $('#RetailerCode').val();
+            displayProgramModel.DistributorCode = $('#DistributorCode').val();
+            displayProgramModel.RouteCode = $('#RouteCode').val();
+            displayProgramModel.MarketCode = $('#MarketCode').val();
+            displayProgramModel.TerritoryCode = $('#TerritoryCode').val();
+            displayProgramModel.ParticipationMonthCode = $('#ParticipationMonthCode').val();
+            displayProgramModel.ParticipationDate = $('#ParticipationDate').val();
+            displayProgramModel.InvoiceNo = $('#InvoiceNo').val();
+            displayProgramModel.InvoiceDate = $('#InvoiceDate').val();
+            displayProgramModel.InactiveReason = $('#InactiveReason').val();
+            displayProgramModel.InactiveDate = $('#InactiveDate').val();
+            displayProgramModel.ContinueStatus = $('input[name="ContinueStatus"]:checked').val();
+
+            $.ajax({
+                url: '/RetailerDisplayProgramParticipation/OperationsMode',
+                data: JSON.stringify(displayProgramModel),
+                type: 'POST',
+                contentType: 'application/json;',
+                dataType: 'json',
+                success: function (response) {
+                    if (response.status == "Savesuccess") {
+                        $("#SLNO").val(response.maxID);
+                        Reset();
+                        OperationMsg();
+                        //LoadData();
+                    }
+                    else {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                        $("#MessageText").css("color", "Red");
+                    }
+                }
+            }); //End of ajax call
+        }
+        else {
+            ValidationMsg();
+        }
+    };
+    
+    })
+
+    var displayProgramModel = { "SLNO": "", "DisplayProgramCode": "", "DisplayProgramCode": "", "Status": "", "RetailerCode": "", "RouteCode": "", "MarketCode": "", "DistributorCode": "",  "TerritoryCode": "", "ParticipationMonthCode": "", "ParticipationDate": "", "InvoiceNo": "", "InvoiceDate": "", "InactiveReason": "", "InactiveDate": "" };
+</script>

@@ -1,0 +1,824 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.formTiltle</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/RowAddToGrid.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script type="text/javascript">    
+        var isDeleteGrid = 0;
+        var gridInput = 0;
+        var saveStatus = 0;
+        var updateStatus = 0;
+        $(document).ready(function () {
+            // ListAllSearchWindowGrid
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "SLNo",
+                        fields: {
+                            ZoneName: { editable: false },
+                            SLNo: { editable: false },
+                            ZoneCode: { editable: false }
+                        }
+                    }
+                }          
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+               // pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 250,
+                columns: [
+                    { field: "ZoneName", title: "Zone Name", attributes: { "class": "ZoneName" }, width: 80 },
+                    { field: "SLNo", title: "SLNo", attributes: { "class": "SLNo" }, width: 50, hidden:true },
+                    { field: "ZoneCode", title: "Zone Code", attributes: { "class": "ZoneCode" }, width: 50 }
+                ]
+
+
+            }).data('kendoGrid');
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DS = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "Code",
+                        fields: {
+                           
+                            ZoneName: { editable: false },
+                            ZoneCode: { editable: false }
+                        }
+                    }
+                }
+            
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListZoneWindowGrid').kendoGrid({
+                dataSource: DS,
+                //pageable: true,
+                selectable: "row",
+                //navigatable: true,
+                sortable: true,
+                height: 250,
+                columns: [
+                     { field: "ZoneName", title: "Zone Name", attributes: { "class": "ZoneName" }, width: 60 },
+                    { field: "ZoneCode", title: "Zone Code", attributes: { "class": "ZoneCode" }, width: 60 }
+                   ]
+
+
+            }).data('kendoGrid');
+
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DSArea = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "AreaCode",
+                        fields: {
+
+                            AreaName: { editable: false },
+                            AreaCode: { editable: false },
+                            Status : {editable:false}
+                        }
+                    }
+                }          
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAreaWindowGrid').kendoGrid({
+                dataSource: DSArea,
+                //pageable: true,
+                selectable: "row",
+                //navigatable: true,
+                sortable: true,
+                height: 150,
+                columns: [
+                     { field: "AreaName", title: "Area Name", attributes: { "class": "AreaName" }, width: 60 },
+                     { field: "AreaCode", title: "Area Code", attributes: { "class": "AreaCode" }, width: 60 },
+                     { field: "Status", title: "Status", attributes: { "class": "Status" }, width: 60, hidden: true }
+                ]
+
+
+            }).data('kendoGrid');
+
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DetailsDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "AreaCode",
+                        fields: {
+                            AreaCode: { type: "string", validation: { required: true }, defaultValue: "Press (F9)" },
+                            AreaName: { type: "string", validation: { required: true } },
+                            SLNo: { type: "Number", validation: { required: true } },
+                            Status: { type: "string", editable: true, validation: { required: true }, defaultValue: "Active" }
+                        }
+                    }
+                },
+                pageSize: 20
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var DiscountGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: DetailsDataSource,
+                pageable: true,
+                editable: true,
+                edit: function (e) {
+                    $("[name='AreaCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                            // PageDetailGridReload();
+                            $("#txtAreaCode").val('');
+                            ItemList1("/ZoneAreaMapping/ListAreaData", $("#txtAreaCode").val());
+                            areaWindow.open();
+                            areaWindow.center();
+                        }
+                    });
+
+                    $('input[name = "AreaName"]').attr("readonly", true);
+
+                },
+                selectable: "row",
+                toolbar: [{ text: "Add Items", className: "btnDiscountGrid", imageClass: "k-icon k-add" }],
+                navigatable: true,
+                //filterable: true,
+                sortable: true,
+                height: 350,
+                columns: [
+                      { field: "AreaCode", title: "Area Code", editable: true, attributes: { "class": "AreaCode" }, width: 80 },
+                      { field: "AreaName", title: "Area Name", editable: true, attributes: { "class": "AreaName" }, width: 120 },
+                      { field: "SLNo", title: "SLNo", hidden: true, width: 150 },
+                      { field: "Status", title: "Status", editable: true, editor: ddlActiveInactive, width: 90 },
+                      { command: [{ name: "DeltedRow", text: "Remove", click: _handleDelete }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Remove", width: 70 }]
+            }).data('kendoGrid');
+
+            
+            ////********End*********
+       
+
+            $(".btnDiscountGrid").click(function () {
+                if (updateStatus == 0)
+                {
+                    DataAddToGridDataForZone();
+                }
+                
+            });
+            
+          
+            //$('.btnDiscountGrid').on("click", function () {
+            //    NoDataAddToGridDataForZone();
+            //    alert('hi');
+            //});
+            function DataAddToGridDataForZone() {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data     
+                var check = $("#ZoneCode").val();
+                //var check = $("#AreaCode").val();
+
+                if (jQuery.trim($(".RequiredTextBox").val()).length == 0) {
+                    parentFlag = 0;
+                }
+
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].AreaName== "") {
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow(); 
+                    }
+                }
+            }
+
+
+            function NoDataAddToGridDataForZone() {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data     
+                var check = $("#ZoneCode").val();
+                //var check = $("#AreaCode").val();
+
+                if (jQuery.trim($(".RequiredTextBox").val()).length == 0) {
+                    parentFlag = 0;
+                }
+
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i--) {
+                            if (addData[i].AreaName == "") {
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+                    }
+                }
+            }
+
+            //***************************************************************************************************************
+            //Handling Delete event for PageDeailsGrid row
+            var dataitem = {};
+            function _handleDelete(event) {
+                dataitem = DiscountGrid.dataItem($(event.currentTarget).closest("tr"));
+                isDeleteGrid = 1;
+                OpenConfirmationDialog();
+
+            };
+
+            //Handling Yes button click for master Delete Confirmation[Yes Button]
+            $('#btnConfirmationYes').click(function () {
+                if (isDeleteGrid == 1) {
+                    var DetailCode = dataitem.AreaCode;
+                    //DeletePageDetailsGridRow('/ZoneAreaMapping/DeletedGridData', DetailCode);
+                    DiscountGrid.dataSource.remove(dataitem);
+
+                }
+
+                CloseConfirmationDialog();
+            });
+
+            //Handling No button click for grid row Delete Confirmation[No Button]
+            $('#btnConfirmationNo').click(function () {
+                dataitem = {};
+                CloseConfirmationDialog();
+            });
+            //*************************************************************************************************************************
+            // Click Event Reset Button
+            $("#btnReset").click(function () {
+                updateStatus = 0;
+                $('#btnDiscountGrid').prop('disabled', false);
+                ClearOperationMessageTextBoxRedColor();
+                ResetOnlyMasterPageData();
+                PageDetailGridReload();
+            });
+
+            $("#btnSearch").click(function () {
+                updateStatus = 1;
+                $("#txtAllSearch").val('');
+                ItemList2("/ZoneAreaMapping/ListData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+            $("#btnSave").click(function () {
+                Save();
+            });
+
+            //  Open List Of Value Popup window by key pressing F9--------------------------------//
+
+            $("#ZoneCode").keyup(function (e) {
+                if (e.keyCode == 120) {
+                    PageDetailGridReload();
+                    ItemList("/ZoneAreaMapping/ListZoneData", $("#txtItemCode").val());
+                    zoneWindow.open();
+                    zoneWindow.center();
+                }
+            });
+     
+
+            //******************************************************************************************************************************
+            function ItemList2(RequestedURL, ZoneCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "ZoneCode": ZoneCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //GridEventForSingleRow(data);
+                            MDGridEventForSelected();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+            function MDGridEventForSelected() {
+
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                var ZoneCode = selectedItem.ZoneCode;
+                GetMasterDetailsData("/ZoneAreaMapping/ListDataAll", ZoneCode);
+
+            }
+
+
+            //----------------------------------------------------------------------------------------------
+            function GetMasterDetailsData(RequestedURL, ZoneCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "ZoneCode": ZoneCode },
+                    success: function (data) {
+                        $("#CrudStatus").val(data.CrudStatus);
+                        SetMasterDetailsData(data);
+                    }
+                });
+            }
+
+
+            function SetMasterDetailsData(data) {
+                $.each(data, function (key, value) {
+                    $('#' + key).val(value);
+                });
+                $("#PageDetailGrid").data("kendoGrid").dataSource.data(data.dtLlist);
+                noOfRow = data.LastRow;
+                $(".SetFocus").focus();
+            }
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //$("#btnSearch").click(function () {
+            //    $("#txtAllSearch").val('');
+            //    LoadMasterData("/ZoneAreaMapping/MasterListDataAll", "msterOnly")
+            //    allSearchWindow.open();
+            //    allSearchWindow.center();
+            //});
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+
+            $("#ListAllSearchWindow").dblclick(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    MDGridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+            //$("#btnAllSearchByItem").click(function () {
+            //    var CodeDate = $("#txtAllSearch").val();
+            //    GetMasterDetailsData("/ZoneAreaMapping/ListDataAll", CodeDate);
+            //    //GridEventForSelected(Mode);
+            //    allSearchWindow.close();
+
+            //});
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, ZoneCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "ZoneCode": ZoneCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListZoneWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //GridEventForSingleRow(data);
+                            GridEventForSingleRow();
+                            zoneWindow.close();
+                        }
+                    }
+                });
+            }
+
+            //***************************************************************************************************************************************
+            function ItemList1(RequestedURL, AreaCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "AreaCode": AreaCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAreaWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            //GridEventForAreaSingleRow(data);
+                            GridEventForSelected();
+                            areaWindow.close();
+                        }
+                    }
+                });
+            }
+
+            
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow() {
+              
+                var gridData = $("#ListZoneWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                    $("#ZoneCode").val(selectedItem.ZoneCode);
+                    $("#ZoneName").val(selectedItem.ZoneName);
+            }
+
+
+            function GridEventForSelected() {
+                var isTrue = 1;
+                var gridData = $("#ListAreaWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                 {
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    data = dataSource.data(); // Get Detail Grid Data     
+                    if (dataSource.hasChanges) {
+                        for (var i = data.length - 1; i >= 0; i--) {
+                            if (data[i].AreaCode == selectedItem.AreaCode) {
+                                isTrue = 0;
+                                WarningMsg();
+                            }
+                        }
+                    }
+                    if (isTrue == 1) {
+                        var gridCiItem = $("#PageDetailGrid").data("kendoGrid");
+                        var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                        selectedCiigItem.set("AreaCode", selectedItem.AreaCode);
+                        selectedCiigItem.set("AreaName", selectedItem.AreaName);
+                        selectedCiigItem.set("Status", selectedItem.Status);
+                        var cell = $('#PageDetailGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                        $('#PageDetailGrid').data('kendoGrid').editCell(cell);
+                    }
+
+                }
+            }
+
+
+
+            $("#btnItemAreaSearch").click(function () {
+                var AreaCode = $("#txtAreaCode").val();
+                ItemList1("/ZoneAreaMapping/ListAreaData", AreaCode);
+                GridEventForSelected();
+                areaWindow.close();
+
+            });
+
+
+            //Produc Name twise Filter table row 
+            $("#txtAreaCode").keyup(function () {
+                //alert('afd');
+                $("#ListAreaWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAreaWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListZoneWindowOK').click(function () {
+                
+                    ItemList("/ZoneAreaMapping/ListZoneData", $("#txtItemCode").val());
+                    GridEventForSingleRow();
+                    zoneWindow.close();
+
+            });
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAreaWindowOK').click(function () {
+
+                    GridEventForSelected();
+                    areaWindow.close();
+            });
+
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListZoneWindowCancel').click(function () {
+                zoneWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAreaWindowCancel').click(function () {
+                areaWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListZoneWindow").dblclick(function () {
+                GridEventForSingleRow();
+                    zoneWindow.close();
+            });
+
+
+            $("#ListAreaWindow").dblclick(function () {
+
+                GridEventForSelected();
+                    areaWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListZoneWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                     
+                        ItemList("/ZoneAreaMapping/ListZoneData",  $("#txtItemCode").val());
+                        GridEventForSingleRow();
+                        zoneWindow.close();
+                   
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    zoneWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAreaWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                        ItemList1("/ZoneAreaMapping/ListAreaData", $("#txtAreaCode").val());
+                        GridEventForSelected();
+                        areaWindow.close();
+                    
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    areaWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+
+
+            var zoneWindow = $('#ListZoneWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "400px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+            var areaWindow = $('#ListAreaWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+            $(".btnDiscountGrid").addClass("k-add-button")
+        });  //****** end document .ready*****//
+        //*******************************************************************************************
+        //*******************************************************************************************
+
+        var details = { "SLNo": "", "AreaCode": "", "AreaName": "", "Status": "" };
+        var master = { "SLNo": "", "ZoneCode": "", "ZoneName": "", "detailsList": [] };
+
+
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].AreaCode == "Press (F9)") || (data[i].AreaCode == "")) {
+                        gridInput = 1;
+                    }
+                    
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+
+        // Click Event Search Button
+
+        function Save() {
+          //  $('.btnDiscountGrid').hide();
+            saveStatus = 0;
+            GridValidation();
+            InputRequired('ZoneCode');
+            InputRequired('ZoneName');
+     
+            if ((gridInput == 0) && (saveStatus == 0)) {
+                master.ZoneCode = $("#ZoneCode").val();
+                master.ZoneName = $("#ZoneName").val();
+                master.SLNo = $("#SLNo").val();
+
+                var PageDetailsdts = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = PageDetailsdts.data(); // Get Detail Grid Data
+                master.detailsList = [];
+                if (PageDetailsdts.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+
+
+                        details.AreaCode = data[i].AreaCode;
+                        details.AreaName = data[i].AreaName;
+                        details.SLNo = data[i].SLNo;
+                        details.Status = data[i].Status;
+                        master.detailsList.push(details);
+
+                        details = { "SLNo": "", "AreaCode": "", "AreaName": "", "Status": "" };
+                    }
+
+                }
+                $.ajax({
+                    url: '/ZoneAreaMapping/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#SLNo").val(response.maxID);
+                            OperationMsg();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+
+
+    </script>
+
+</head>
+
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.formTitle</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSave" class="Button" value="Save" />
+            </div>
+        </fieldset>
+    </div>
+   
+        @using (Html.BeginForm())
+        {
+            <div style="width: 70%; height: 100%; margin-left: 100px; ">
+                <fieldset style="width:670px">
+
+                    <div id="FormBodyLeft">
+                        <table id="FormBodyLeftTable">
+                            <tr>
+                                <td class="tdLabel" style="width: 50PX;">Division :<label class="RequiredSymbol">*</label></td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="ZoneCode" class="RequiredTextBox SetFocus" name="ZoneCode" style="width: 20%;" placeholder="Press (F9)" tabindex="1" />
+                                    <input type="text" id="ZoneName" readonly="true" class="ReadOnlyTextbox RequiredTextBox" name="ZoneName" style="width:60%" tabindex="2" />
+                                </td>
+                                <td class="tdTextBox">
+                                    <input type="text" id="SLNo" readonly="true" class="ReadOnlyTextbox" name="SLNo" style="width: 50%;" tabindex="2" />
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </fieldset>
+            </div>
+        }
+        <div style="width: 72%; height: 100%; margin-left: 100px; ">
+            <fieldset>
+                <legend></legend>
+                <div id="PageDetailGrid" class="MainGrid" style="width:100%; height:100%; margin:0px 0px 0px 0px"></div>
+            </fieldset>
+        </div>
+   
+
+
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListZoneWindow" style="display: none;">
+
+        <div id="ListZoneWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListZoneWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListZoneWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="ListAreaWindow" style="display: none;">
+        <div class="row" style="width: 596px;">
+            <label style="margin-left: 20px;">Item :</label>
+            <input type="text" id="txtAreaCode" placeholder="Searching by Area Name" style="width: 250px;" /><input type="button" id="btnItemAreaSearch" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAreaWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAreaWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAreaWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+</body>
+</html>
+
+
+

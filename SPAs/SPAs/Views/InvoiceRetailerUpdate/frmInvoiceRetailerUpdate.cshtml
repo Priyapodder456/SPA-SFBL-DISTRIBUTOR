@@ -1,0 +1,649 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+
+    <script type="text/javascript">
+        var gridInput = 0;
+        var saveStatus = 0;
+        var InvoiceNo = 0;
+        var Type = 0;
+        var check = "";
+     
+        ///*************Start Documnet Ready*************************//
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+
+
+
+            //Function Load Invoice Type
+            LoadInvoice();
+            //Function Load Retailer
+            LoadRetailer();
+            /****************************************************Update Function***************************************/
+            function Update() {
+                var alldata = $("#DetailsGrid").data("kendoGrid").dataSource.data();
+                if (alldata.length > 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Update", "InvoiceRetailerUpdate")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ productQty: alldata }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status == "Updatesuccess") {
+                                $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                            }
+
+                            else if (response == "ORA-01400") {
+                                $("#MessageText").show(500).css('color', 'red').html("Fill Required Field.").delay(800).fadeOut(10000);
+                            }
+                            else {
+                                $("#MessageText").show(500).css('color', 'red').html(response.Message).delay(800).fadeOut(10000);
+                            }
+                        },
+
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").html("Error Occured !!.").delay(800).fadeOut(10000);
+                        }
+                    });
+                }
+                else {
+                    $("#MessageText").show(500).css("color", "red").html("No Product Available For Update!!.").delay(800).fadeOut(10000);
+                }
+            }
+
+            
+            /****************************************************End Update Function***************************************/
+/********************************Search Functionality******************************************************/
+            $('#btnView').click(function () {
+                var invoiceno = $('#InvoiceNo').val();
+
+                var Input = InputValidation('InvoiceNo');
+
+
+                if (Input == 0) {
+                    MasterInfo(invoiceno);
+                    DetailsInfo(invoiceno);
+                    IssueInfo(invoiceno);
+                    BonusInfo(invoiceno);
+                }
+                else {
+                    ValidationMsg();
+                }
+            });
+
+
+            function IssueInfo(invoiceno) {
+                $.ajax({
+                    url: '@Url.Action("GetRetailerIssueData", "InvoiceRetailerUpdate")',
+                    type: 'POST',
+                    data: { invoiceno: invoiceno },
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#SubGridIssue").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            $("#SubGridIssue").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Invoice No !</b></td></tr>');
+                        }
+                    }
+                });
+            }
+
+            function BonusInfo(invoiceno) {
+                $.ajax({
+                    url: '@Url.Action("GetRetailerBonuseData", "InvoiceRetailerUpdate")',
+                    type: 'POST',
+                    data: { invoiceno: invoiceno },
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#SubGridBonus").data("kendoGrid").dataSource.data(data);
+                        }
+                        else
+                        {
+                            $("#SubGridBonus").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Invoice No !</b></td></tr>');
+                        }
+                    }
+                });
+            }
+
+            function DetailsInfo(invoiceno) {
+                $.ajax({
+                    url: '@Url.Action("GetRetailerDetailsData", "InvoiceRetailerUpdate")',
+                    type: 'POST',
+                    data: { invoiceno: invoiceno },
+                    success: function (data) {
+                        if (data.length > 0) {
+                            $("#DetailsGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        else {
+                            $("#DetailsGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found For The Invoice No !</b></td></tr>');
+                        }
+                    }
+                });
+            }
+
+            function MasterInfo(invoiceno) {
+                $.ajax({
+                    url: '@Url.Action("GetMasterData", "InvoiceRetailerUpdate")',
+                    type: 'POST',
+                    data: { invoiceno: invoiceno },
+                    success: function (data) {
+                        $('#MstSlNo').val(data.InvMstSl);
+                        $('#InvoiceDate').val(data.InvoiceDate);
+                        $('#DeliveryDate').val(data.DeliveryDate);
+                        $('#ddlInvoiceType').val(data.InvoiceType);
+                        $('#ddlRetailerCode').val(data.SR);
+                    }
+                });
+            }
+/********************************End Search Functionality******************************************************/
+          
+            //To Define Data Source for Sub detail Kendo Grid
+            var detailsGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "ProductCode",
+                        fields: {
+                            InvMstSl: { type: "Number", editable: false, },
+                            ProductCode: { type: "string", editable: false, },
+                            ProductName: { type: "string", editable: false, },
+                            PackSize: { type: "string", editable: false, },
+                            TP: { type: "Number", editable: false, },
+                            Qty: { type: "Number", editable: true, },                          
+                            //RTLDisPercentage: { type: "Number", editable: true },
+                            DiscountVal: { type: "Number", editable: false },
+                            //IssueQty: { type: "Number", editable: true },
+                            //BonusQty: { type: "Number", editable: true },
+                            BonusDiscount: { type: "Number", editable: false },
+                            AdjustmentVal: { type: "Number", editable: false },
+                            //ReturnValue: { type: "Number", editable: true, }
+                        }
+                    }
+                },
+                pageSize: 10
+                //aggregate: [{ field: "ReturnValue", aggregate: "sum" }],
+            });
+
+            //Initializing Sub details Kendo Grid Colums
+            var detailsGrid = $('#DetailsGrid').kendoGrid({
+                dataSource: detailsGridDataSource,
+                //pageable: true,
+                editable: true,
+                edit: function (e) {
+                    //$("[name='ProductCode']", e.container).keyup(function (event) {
+                    //    if (event.keyCode == 120) {
+                    //        ProductList("/InvoiceReturnFromRetailer/ProductList", $("#InvoiceNo").val());
+                    //        productWindow.open();
+                    //        productWindow.center();
+                    //    }
+                    //});
+                    $('input[name = "ProductName"]').attr("readonly", true);
+                    $('input[name = "PackSize"]').attr("readonly", true);
+                    $('input[name = "TP"]').attr("readonly", true);                   
+                    $('input[name = "RTLDisPercentage"]').attr("readonly", true);
+                    $('input[name = "DiscountValue"]').attr("readonly", true);
+                    $('input[name = "IssueQty"]').attr("readonly", true);
+                    $('input[name = "BonusQty"]').attr("readonly", true);
+                    $('input[name = "BonusDiscount"]').attr("readonly", true);
+                    $('input[name = "AdjustmentValue"]').attr("readonly", true);
+                    $('input[name = "ReturnValue"]').attr("readonly", true);
+
+                 
+
+                },
+                save: function (e) { },
+                selectable: "row",
+               // toolbar: [{ text: "Add Items",imageClass: "k-icon k-add" }],
+                groupable: { messages: { empty: "Item List" } },
+                //navigatable: true,
+                resizable: true,
+                sortable: true,
+                height: 200,
+                columns: [
+                    { field: "InvMstSl", title: "InvMstSl", width: 80, hidden: true },
+                    { field: "ProductCode", title: "ProductCode", width: 80 },
+                    { field: "ProductName", title: "ProductName", width: 150},
+                    { field: "PackSize", title: "PackSize", width: 60 },
+                    { field: "TP", title: "TP", width: 60 },
+                    { field: "Qty", title: "Qty", width: 50 ,editable: true },                 
+                    //{ field: "RTLDisPercentage", title: "RTLDisPercentage", hidden: true, width: 80 },
+                    //{ field: "IssueQty", title: "IssueQty", hidden: true, width: 100 },
+                    //{ field: "BonusQty", title: "BonusQty", hidden: true, width: 100 },
+                    { field: "DiscountVal", title: "DiscountValue", width: 100 },
+                    { field: "BonusDiscount", title: "BonusDiscount", width: 100 },
+                    { field: "AdjustmentVal", title: "AdjustmentValue", width: 100 },
+                    //{ field: "ReturnValue",  title: "ReturnValue", width: 100, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    //{ field: "ReturnValue", title: "ReturnValue", width: 80, footerTemplate: "Sum: #= sum # " },
+                    //{ command: [{ name: "Details", text: "Details", click: _handleIssueBonus }], title: "Details", width: 100 },
+                    //{ command: [{ name: "Delete", text: "Delete", click: _handleDelete }], title: "Remove", width: 80 }
+                ]
+
+
+            }).data('kendoGrid');
+
+            $(".btnDetailsAddtoGrid").click(function () {
+                AddToGridDataForInvoiceReturn();
+            });
+
+           
+
+            //******End************
+            //*******SubGrid***********
+            //To Define Data Source for Sub detail Kendo Grid
+            var dataSourceSubGridIssue = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "ProductCode",
+                        fields: {
+                            ProductCode: { editable: false, validation: { required: true } },
+                            ProductName: { editable: false, validation: { required: true } },
+                            PackSize: { editable: false, validation: { required: true } },
+                            BatchNo: { editable: false, validation: { required: true } },
+                            LotNo: { editable: false, validation: { required: true } },
+                            TP: { type: "Number", editable: true, hidden: true },
+                            Qty: { type: "Number", validation: { required: true } },
+                            Value: { type: "Number", validation: { required: true } }
+                        }
+                    }
+                },
+                pageSize: 10
+
+            });
+
+            //Initializing Sub details Kendo Grid Colums
+            var SubDeailsGrid3 = $('#SubGridIssue').kendoGrid({
+                dataSource: dataSourceSubGridIssue,
+                editable: true,
+               // toolbar: [{ text: "Issue Info", imageClass: "k-icon k-add" }],
+                groupable: { messages: { empty: "Issue  List" } },
+                selectable: "row",
+                sortable: true,
+                height: 120,
+                columns: [
+                    { field: "ProductCode", title: "ProductCode", editable: false, width: 80 },
+                    { field: "ProductName", title: "ProductName", editable: false, width: 150 },
+                    { field: "PackSize", title: "PackSize", editable: false, width: 60 },
+                    { field: "BatchNo", title: "BatchNo", editable: false, width: 60 },
+                    { field: "LotNo", title: "LotNo", editable: false, width: 60 },
+                    { field: "TP", title: "TP", hidden: true, width: 60 },
+                    { field: "IssueQty", title: "Qty", editable: true, width: 60 },
+                    { field: "Value", title: "Value", editable: true, width: 60 }]
+
+            }).data('kendoGrid');
+            //******End************
+            //*******SubGrid***********
+            //To Define Data Source for Sub detail Kendo Grid
+            var SubGridDataSource4 = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "ProductCode",
+                        fields: {
+                            ProductCode: { editable: false, validation: { required: true } },
+                            ProductName: { editable: false, validation: { required: true } },
+                            PackSize: { editable: false, validation: { required: true } },
+                            BatchNo: { editable: false, validation: { required: true } },
+                            LotNo: { editable: false, validation: { required: true } },
+                            TP: { type: "Number", editable: true, hidden: true },
+                            Qty: { type: "Number", editable: false, validation: { required: true } },
+                            Value: { type: "Number", editable: false, validation: { required: true } }
+                        }
+                    }
+                },
+                pageSize: 10
+
+            });
+
+            //Initializing Sub details Kendo Grid Colums
+            var dataSourceSubGridBonus = $('#SubGridBonus').kendoGrid({
+                dataSource: SubGridDataSource4,
+                //pageable: true,
+                editable: true,
+               // toolbar: [{ text: "Bonus Info", imageClass: "k-icon k-add" }],
+                groupable: { messages: { empty: "Bonus  List" } },
+                selectable: "row",
+                sortable: true,
+                height: 120,
+                columns: [
+                    { field: "ProductCode", title: "ProductCode", editable: false, width: 80 },
+                    { field: "ProductName", title: "ProductName", editable: false, width: 150 },
+                    { field: "PackSize", title: "PackSize", editable: false, width: 60 },
+                    { field: "BatchNo", title: "BatchNo", editable: false, width: 60 },
+                    { field: "LotNo", title: "LotNo", editable: false, width: 60 },
+                    { field: "TP", title: "TP", hidden: true, width: 60 },
+                    { field: "BonusQty", title: "Qty", editable: true, width: 60 },
+                    { field: "Value", title: "Value", editable: true, width: 60 }]
+
+
+            }).data('kendoGrid');
+          
+
+
+
+    
+
+            //********************************************************************************************************
+            // Click Event Reset Button
+            $("#btnReset").click(function () {
+                var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+                $('#btnSave').attr('disabled', false);
+              
+
+                $('#InvoiceDate').val(todayDate);
+                $('#DeliveryDate').val(todayDate);
+
+                $("#ReturnDate").val(CurrentDate);
+
+                $("input:checked").removeAttr("checked");
+                $("#DetailsGrid").data('kendoGrid').dataSource.data([]);
+
+                $("#DetailsGrid").data("kendoGrid").showColumn(13);
+                // $("#DetailsGrid").data("kendoGrid").showColumn(14);
+
+                $("#SubGridIssue").data('kendoGrid').dataSource.data([]);
+                $("#SubGridBonus").data('kendoGrid').dataSource.data([]);
+
+
+            });
+
+            $("#btnSave").click(function () {
+                Update();
+            });
+
+          
+         
+        });
+        //****** end document .ready*****//
+
+        //*******************************************************************************************
+        //Function Load Invoice Type
+        function LoadInvoice() {
+            $.ajax({
+                url: '@Url.Action("LoadInvoiceType", "InvoiceRetailerUpdate")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#ddlInvoiceType').append($('<option>', { value: item.TypeCode, html: item.TypeName }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Invoice Type !!");
+                }
+            });
+        }
+
+        //Function Load Retailer
+        function LoadRetailer() {
+            $.ajax({
+                url: '@Url.Action("LoadRetailer", "InvoiceRetailerUpdate")',
+                type: 'GET',
+                dataType: 'JSON',
+                data: "{}",
+                contentType: "application/json; charset=utf-8",
+                success: function (data) {
+                    $.each(data, function (i, item) {
+                        $('#ddlRetailerCode').append($('<option>', { value: item.RETAILER_CODE, html: item.RETAILER_NAME }, '<option/>'));
+                    });
+                },
+
+                error: function () {
+                    alert("Failed to load Invoice Type !!");
+                }
+            });
+        }
+        //*******************************************************************************************
+        // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+        var bonusDetails = { "ProductCode": "", "ProductName": "", "PackSize": "", "BatchNo": "", "LotNo": "", "TP": "", "Qty": "", "Value": "" };
+        var issueDetails = { "ProductCode": "", "ProductName": "", "PackSize": "", "BatchNo": "", "LotNo": "", "TP": "", "Qty": "", "Value": "" };
+        var details = { "InvoiceDate":"","DeliveryDate":"","ProductCode": "", "ProductName": "", "PackSize": "", "TP": "", "Qty": "", "IssueQty": "", "BonusQty": "", "RTLDisPercentage": "", "DiscountValue": "", "BonusDiscount": "", "AdjustmentValue": "", "ReturnValue": "" };
+        var master = { "ReturnNo": "", "ReturnDate": "", "InvoiceNo": "", "RetailerCode": "", "RetailerName": "", "InvoiceReturnType": "", "detailsList": [], "issueDetailsList": [], "bonusDetailsList": [] };
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#DetailsGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].ProductCode == "Press (F9)") || (data[i].ProductCode == "")) {
+                        gridInput = 1;
+                    }
+                    if (data[i].ReturnQty <= 0) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+
+        }
+        //function Save() {
+        //    GridValidation();
+        //    InputRequired('InvoiceDate');
+        //    InputRequired('InvoiceNo');
+          
+
+        //    if ((saveStatus == 0) && (gridInput == 0)) {
+
+
+        //        master.ReturnNo = $("#ReturnNo").val();
+        //        master.ReturnDate = $("#ReturnDate").val();
+        //        master.InvoiceNo = $("#InvoiceNo").val()
+        //        master.RetailerCode = $("#RetailerCode").val();
+        //        master.RetailerName = $("#RetailerName").val();
+        //        master.InvoiceReturnType = check;
+
+
+        //        var DetailsGrid = $("#DetailsGrid").data("kendoGrid").dataSource;
+        //        data = DetailsGrid.data(); // Get Detail Grid Data
+        //        master.detailsList = [];
+        //        if (DetailsGrid.hasChanges) {
+        //            for (var i = data.length - 1; i >= 0; i--) {
+        //                details.ProductCode = data[i].ProductCode;
+        //                details.ProductName = data[i].ProductName;
+        //                details.PackSize = data[i].PackSize;
+        //                details.TP = data[i].TP;
+        //                details.Qty = data[i].Qty;
+                   
+        //                details.IssueQty = data[i].IssueQty;
+        //                details.BonusQty = data[i].BonusQty;
+        //                details.RTLDisPercentage = data[i].RTLDisPercentage;
+        //                details.DiscountValue = data[i].DiscountValue;
+        //                details.BonusDiscount = data[i].BonusDiscount;
+        //                details.AdjustmentValue = data[i].AdjustmentValue;
+        //                details.ReturnValue = data[i].ReturnValue;
+
+        //                master.detailsList.push(details);
+
+        //                details = { "ProductCode": "", "ProductName": "", "PackSize": "", "TP": "", "Qty": "", "ReturnQty": "", "IssueQty": "", "BonusQty": "", "RTLDisPercentage": "", "DiscountValue": "", "BonusDiscount": "", "AdjustmentValue": "", "ReturnValue": "" };
+        //            }
+        //        }
+
+        //        var SubGridIssue = $("#SubGridIssue").data("kendoGrid").dataSource;
+        //        data = SubGridIssue.data(); // Get Detail Grid Data
+        //        master.issueDetailsList = [];
+        //        if (SubGridIssue.hasChanges) {
+        //            for (var i = data.length - 1; i >= 0; i--) {
+        //                issueDetails.ProductCode = data[i].ProductCode;
+        //                issueDetails.ProductName = data[i].ProductName;
+        //                issueDetails.PackSize = data[i].PackSize;
+        //                issueDetails.BatchNo = data[i].BatchNo;
+        //                issueDetails.LotNo = data[i].LotNo;
+        //                issueDetails.TP = data[i].TP;
+        //                issueDetails.Qty = data[i].Qty;
+        //                issueDetails.Value = data[i].Value;
+        //                master.issueDetailsList.push(issueDetails);
+
+        //                issueDetails = { "ProductCode": "", "ProductName": "", "PackSize": "", "BatchNo": "", "LotNo": "", "TP": "", "Qty": "", "Value": "" };
+        //            }
+        //        }
+
+
+        //        var SubGridBonus = $("#SubGridBonus").data("kendoGrid").dataSource;
+        //        data = SubGridBonus.data(); // Get Detail Grid Data
+        //        master.bonusDetailsList = [];
+        //        if (SubGridBonus.hasChanges) {
+        //            for (var i = data.length - 1; i >= 0; i--) {
+        //                bonusDetails.ProductCode = data[i].ProductCode;
+        //                bonusDetails.ProductName = data[i].ProductName;
+        //                bonusDetails.PackSize = data[i].PackSize;
+        //                bonusDetails.BatchNo = data[i].BatchNo;
+        //                bonusDetails.LotNo = data[i].LotNo;
+        //                bonusDetails.TP = data[i].TP;
+        //                bonusDetails.Qty = data[i].Qty;
+        //                bonusDetails.Value = data[i].Value;
+        //                master.bonusDetailsList.push(bonusDetails);
+
+        //                bonusDetails = { "ProductCode": "", "ProductName": "", "PackSize": "", "BatchNo": "", "LotNo": "", "TP": "", "Qty": "", "Value": "" };
+        //            }
+        //        }
+        //        // Correct Data
+
+        //        $.ajax({
+        //            url: '/InvoiceRetailerUpdate/OperationsMode',
+        //            data: JSON.stringify(master),
+        //            type: 'POST',
+        //            contentType: 'application/json;',
+        //            dataType: 'json',
+        //            success: function (data) {
+        //                $.each(data, function (key, value) {
+        //                    $('#' + key).val(value);
+        //                });
+        //                $("#DetailsGrid").data("kendoGrid").dataSource.data(data.dtListDTL);
+        //                $("#SubGridIssue").data("kendoGrid").dataSource.data(data.dtListIssue);
+        //                $("#SubGridBonus").data("kendoGrid").dataSource.data(data.dtListBonus);
+
+        //                OperationMsg();
+        //            },
+        //            error: function () {
+        //                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error !.").delay(800).fadeOut(10000);
+        //                $("#MessageText").css("color", "Red");
+        //            }
+        //        }); //End of ajax call
+
+
+        //    } //End of save Status
+        //    else {
+        //        ValidationMsg();
+        //    }
+        //};
+
+    </script>
+
+
+    <div class="box-header with-border">
+        <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8"><div id="MessageText"></div></div>
+        <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+            <div style="text-align:right;">
+                <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                <button id="btnView" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>View</button>
+                <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+                <a href="/InvoiceRetailer/frmInvoiceRetailer" class="btn btn-primary btn-lg"><i class="glyphicon glyphicon-cloud"></i>Retailer Invoice</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="box-body">
+        <div class="row">
+            <div class="col-xs-4 col-sm-4 col-md-4 col-lg-4">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Invoice No</div>
+                    <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8"><input type="text" id="InvoiceNo" name="InvoiceNo" class=" RequiredField form-control" value="" /></div>
+                   
+                </div>
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4"></div>
+                    <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8"> <input type="text" id="MstSlNo" name="InvMstSl" readonly="readonly" class="RequiredField form-control" />  </div>
+                </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Invoice Date:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="InvoiceDate" name="InvoiceDate" class="date RequiredField form-control" placeholder="dd/MM/yyyy" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Delivery Date:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8">
+                            <div class="input-group">
+                                <span class="input-group-addon"><span class="glyphicon glyphicon-calendar"></span> </span>
+                                <input type="text" id="DeliveryDate" name="DeliveryDate" class="addOneDay RequiredField form-control" placeholder="dd/MM/yyyy" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Invoice Type</div>
+                        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8">
+                            <select id="ddlInvoiceType" name="InvoiceType" class="RequiredField form-control">@*<option>--Select--</option>*@</select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Retailer Name:</div>
+                        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8">
+                            <select id="ddlRetailerCode" name="RetailerCode" class="RequiredField form-control">@*<option>--Select--</option>*@</select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-xs-12 col-sm-12 col-md-4 col-lg-4">Status</div>
+                        <div class="col-xs-0 col-sm-0 col-md-8 col-lg-8">
+                            <select id="Status" name="Status" class="RequiredField form-control">
+                                @*<option value="">-- Select --</option>*@
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            <div class="col-xs-8 col-sm-8 col-md-8 col-lg-8">
+                <div class="row">
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12"><div id="SubGridIssue" class="MainGrid"></div></div>
+                    <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12"><div id="SubGridBonus" class="MainGrid"></div> </div>
+                </div>
+            </div>
+        </div>
+
+
+            <div class="row">
+                <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12"><div id="DetailsGrid" class="MainGrid"></div> </div>
+            </div>
+
+        </div>      
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+
+
+
+

@@ -1,0 +1,853 @@
+﻿@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+    <script type="text/javascript">
+
+
+        var isDeleteGrid = 0;
+        var gridInput = 0;
+        var saveStatus = 0;
+        var updateStatus = 0;
+
+
+        $(document).ready(function () {
+
+
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+
+      
+
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var DetailsDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "RetailerCode",
+                        fields: {
+                            RetailerCode: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                            RetailerName: { type: "string", editable: true, validation: { required: true } },
+                            SLNo: { type: "Number", validation: { required: true } },
+                            Status: { type: "string", editable: true, editable: true, validation: { required: true }, defaultValue: "Active" }
+                        }
+                    }
+                },
+                pageSize: 20
+
+            });
+         
+            //Initializing Main page details Kendo Grid Colums
+            var DiscountGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: DetailsDataSource,
+                pageable: true,
+                editable: true,
+                edit: function (e) {
+                    $("[name='RetailerCode']", e.container).on('keyup keypress keydown  dblclick', function (e) {
+                  
+                        ItemList1("/RouteRetailerMapping/ListRetailerData");
+                   
+                    });              
+
+                    $('input[name = "RetailerName"]').attr("readonly", true);
+                },
+                selectable: "row",
+                toolbar: [{ text: "Add Items", className: "btnDiscountGrid", imageClass: "k-icon k-add" }],
+                navigatable: true,
+                sortable: true,
+                height: 450,
+                columns: [
+                      { field: "RetailerCode", title: "Retailer Code", attributes: { "class": "RetailerCode" }, width: 100 },
+                      { field: "RetailerName", title: "Retailer Name", attributes: { "class": "RetailerName" }, width: 200 },
+                      { field: "SLNo", title: "SLNo", hidden: true, width: 50 },
+                      { field: "Status", title: "Status", hidden: true, editor: ddlActiveInactive, width: 50 },
+                      { command: [{ name: "DeltedRow", text: "Delete", click: _handleDelete }], title: "Delete", hidden: true, width: 70 }]
+            }).data('kendoGrid');
+   
+            $(".btnDiscountGrid").click(function (e) {
+                e.preventDefault();
+                if (updateStatus == 0) {
+                    DataAddToGridDataForRoute();
+                }
+
+            });
+
+            var ddlDataSourceActiveInactive = [{ text: "Active", value: "Active" }, { text: "Inactive", value: "Inactive" }];
+            //Setting Kendo drop down with above mentioned data
+            function ddlActiveInactive(container, options) {
+                $('<input id="ActiveStatus"  data-text-field="text" data-value-field="value" data-bind="value:' + options.field + '"/>')
+                        .appendTo(container)
+                        .kendoDropDownList({
+                            dataTextField: "text",
+                            dataValueField: "value",
+                            change: function (e) {
+                                isValid = 1;
+                            },
+                            dataSource: ddlDataSourceActiveInactive
+                        });
+            };
+
+
+    
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource:  new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "SLNo",
+                            fields: {
+                                SLNo: { editable: false },
+                                RouteCode: { editable: false },
+                                RouteName: { editable: false }
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                }),
+                pageable: {
+                    //refresh: true,
+                    pageSizes: true, buttonCount: 5
+                },
+                selectable: "row",
+                //navigatable: true,
+                toolbar: [{ template: "<input type='text' id='txtInput3'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+                height: 280,
+                columns: [
+                    { field: "SLNo", title: "SLNo", attributes: { "class": "SLNo" }, width: 50, hidden: true },
+                    { field: "RouteName", title: "Route Name", attributes: { "class": "RouteName" }, width: 50 },
+                    { field: "RouteCode", title: "Route Code", attributes: { "class": "RouteCode" }, width: 50 }
+                    ]
+
+
+            }).data('kendoGrid');
+            $("#txtInput3").keyup(function () {
+                var val = $(this).val();
+                $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "RouteName", operator: "contains", value: val },
+                         { field: "RouteCode", operator: "contains", value: val },
+
+
+
+                    ]
+                });
+            });
+
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListZoneWindowGrid').kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "RouteCode",
+                            fields: {
+                                RouteCode: { editable: false },
+                                RouteName: { editable: false }
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                }),
+                pageable: {
+                    //refresh: true,
+                    pageSizes: true, buttonCount: 5
+                },
+                selectable: "row",
+                //navigatable: true,
+                toolbar: [{ template: "<input type='text' id='txtInput1'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+                height: 300,
+                columns: [
+                    { field: "RouteName", title: "Route Name", attributes: { "class": "RouteName" }, width: 50},
+                    { field: "RouteCode", title: "Route Code", attributes: { "class": "RouteCode" }, width: 50 },
+                    ]
+            }).data('kendoGrid');
+
+
+
+       
+            $("#txtInput1").keyup(function () {
+                var val = $(this).val();
+                $("#ListZoneWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "RouteName", operator: "contains", value: val },
+                         { field: "RouteCode", operator: "contains", value: val },
+                    
+
+
+                    ]
+                });
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListRetailerWindowGrid').kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "RetailerCode",
+                            fields: {
+                                RetailerName: { editable: false },
+                                RetailerCode: { editable: false },                            
+                                Address: { editable: false }
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                }),
+                pageable: {
+                    //refresh: true,
+                    pageSizes: true, buttonCount: 5
+                },
+                selectable: "row",
+                //navigatable: true,
+                toolbar: [{ template: "<input type='text' id='txtInput2'  style='float:right' placeholder='Search...' class='k-textbox'>" }, ],
+                height:300,
+                columns: [
+                    { field: "RetailerName", title: "Retailer Name", width: 50 },
+                    { field: "RetailerCode", title: "Retailer Code", width: 50 },
+                    { field: "Address", title: "Address",  width: 50 },
+                ]
+
+
+            }).data('kendoGrid');
+
+
+            $("#txtInput2").keyup(function () {
+                var val = $(this).val();
+                $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                         { field: "RetailerName", operator: "contains", value: val },
+                         { field: "RetailerCode", operator: "contains", value: val },
+                         { field: "Address", operator: "contains", value: val },
+
+
+                    ]
+                });
+            });
+
+            function DataAddToGridDataForRoute() {
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data  
+             
+                var Input = InputValidation('RouteCode') + InputValidation('RouteName');
+                if (Input!=0)
+                {
+                    parentFlag = 0;
+                }
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].RetailerName == "") {
+                                addflag = 0;
+                            }
+                            
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+                    }
+                }
+            }
+  
+            $("#txtItemCode").keyup(function () {
+         
+                $("#ListZoneWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListZoneWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+
+
+
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //Handling Delete event for PageDeailsGrid row
+            var dataitem = {};
+            function _handleDelete(event) {
+                dataitem = DiscountGrid.dataItem($(event.currentTarget).closest("tr"));
+                isDeleteGrid = 1;
+                ConfirmWindow.open();
+
+            };
+            var ConfirmWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "30%",
+                height: "10%",
+                draggable: true,
+                modal: true,
+                title: "Do You Want To Delete This Record?",
+            }).data("kendoWindow").center();
+            //Handling Yes button click for master Delete Confirmation[Yes Button]
+            $('#btnConfirmationYes').click(function () {
+                if (isDeleteGrid == 1) {
+                    var DetailCode = dataitem.RetailerCode;
+                    DeletePageDetailsGridRow('/RouteRetailerMapping/DeletedGridData', DetailCode);
+                    DiscountGrid.dataSource.remove(dataitem);
+                }
+
+                ConfirmWindow.close();
+            });
+            function DeletePageDetailsGridRow(RequestedURL, DetailCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "DetailCode": DetailCode },
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response == "Deletesuccess") {
+                            $("#MessageText").html("Delete Successful");
+                            $("#MessageText").css("color", "green");
+                        }
+                        else {
+                            $("#MessageText").html(response.Message);
+                            $("#MessageText").css("color", "green");
+                        }
+                    }
+                });
+            }
+
+            //Handling No button click for grid row Delete Confirmation[No Button]
+            $('#btnConfirmationNo').click(function () {
+                dataitem = {};
+                ConfirmWindow.close();
+            });
+            //*************************************************************************************************************************
+            // Click Event Reset Button
+            $("#btnReset").click(function () {
+
+                $('#RouteCode').val("");
+                $('#RouteName').val("");
+
+                updateStatus = 0;         
+                PageDetailGridReload();
+            });
+
+           
+
+            $("#btnSearch").click(function () {
+                updateStatus = 1;
+                $("#txtAllSearch").val('');
+                ItemList2("/RouteRetailerMapping/ListData");
+                allSearchWindow.center();
+                allSearchWindow.open();             
+            });
+
+         
+
+
+            $("#btnRetailerGridSearch").click(function () {
+                var RetailerCode = $("#txtRetailerCode").val();
+                ItemList1("/RouteRetailerMapping/ListRetailerData", RetailerCode);
+                GridEventForSelected();
+                retailerWindow.close();
+            });
+
+
+
+       
+
+            $("#RouteCode").on('keyup keypress keydown dblclick', function (e) {
+                PageDetailGridReload();
+                ItemList("/RouteRetailerMapping/ListRouteData", $("#txtItemCode").val());
+                routeWindow.open();
+                routeWindow.center();
+            });
+            
+            function PageDetailGridReload() {
+                var PageDetailGrid = $("#PageDetailGrid").data("kendoGrid");
+                PageDetailGrid.dataSource.read();
+            }
+
+            function LoadMasterData(RequestedURL, msterOnly) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "msterOnly": msterOnly },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+
+                    }
+                });
+            }
+
+            function MDGridEventForSelected() {
+
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#RouteCode").val(selectedItem.RouteCode);
+                $("#RouteName").val(selectedItem.RouteName);
+                var CodeDate = selectedItem.RouteCode;
+                GetMasterDetailsData("/RouteRetailerMapping/ListDataAll", CodeDate);
+
+            }
+
+
+            function GetMasterDetailsData(RequestedURL, RouteCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "RouteCode": RouteCode },
+                    success: function (data) {
+                        $("#CrudStatus").val(data.CrudStatus);
+                        SetMasterDetailsData(data);
+                    }
+                });
+            }
+
+
+            function SetMasterDetailsData(data) {
+                $.each(data, function (key, value) {
+                    $('#' + key).val(value);
+                });
+                $("#PageDetailGrid").data("kendoGrid").dataSource.data(data.dtLlist);
+                noOfRow = data.LastRow;
+                $(".SetFocus").focus();
+            }
+
+
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                MDGridEventForSelected()
+                allSearchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    MDGridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+
+            $("#btnAllSearchByItem").click(function () {
+                var CodeDate = $("#txtAllSearch").val();
+                ItemList2("/RouteRetailerMapping/ListData", CodeDate);
+                MDGridEventForSelected();
+                allSearchWindow.close();
+
+            });
+
+            function ItemList(RequestedURL, RouteCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "RouteCode": RouteCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListZoneWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSingleRow(data);
+                            routeWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            function ItemList1(RequestedURL) {
+                retailerWindow.center();
+                retailerWindow.open();            
+
+
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',           
+                    data: "JSON",
+                    success: function (data) {
+                        if(data.length>0) {
+                            $("#ListRetailerWindowGrid").data("kendoGrid").dataSource.data(data);
+                        }
+                        //if (data.length>0) {
+                        //    GridEventForSelected(data);
+                        //    retailerWindow.close();
+                        //}
+                    }
+                });
+            }
+
+            function ItemList2(RequestedURL, RouteCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "RouteCode": RouteCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            MDGridEventForSelected(data);
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSingleRow(data) {
+                var isTrue = 1;
+                var gridData = $("#ListZoneWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                 
+
+                    $("#RouteCode").val(selectedItem.RouteCode);
+                    $("#RouteName").val(selectedItem.RouteName);
+
+            }
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected(Mode) {
+                var isTrue = 1;
+                var gridData = $("#ListRetailerWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                {
+
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    data = dataSource.data(); // Get Detail Grid Data
+                    if (dataSource.hasChanges) {
+                        for (var i = data.length - 1; i >= 0; i--) {
+                            if (data[i].RetailerCode == selectedItem.RetailerCode) {
+                                isTrue = 0;
+                                WarningMsg();
+                            }
+                        }
+                    }
+                    if (isTrue == 1) {
+                        var gridCiItem = $("#PageDetailGrid").data("kendoGrid");
+                        var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                        selectedCiigItem.set("RetailerCode", selectedItem.RetailerCode);
+                        selectedCiigItem.set("RetailerName", selectedItem.RetailerName);
+                        selectedCiigItem.set("Status", selectedItem.Status);
+                        var cell = $('#PageDetailGrid').find('tbody tr:eq(0) td:eq(0)'); // or different cell
+                        $('#PageDetailGrid').data('kendoGrid').editCell(cell);
+                    }
+
+                }
+
+
+            }
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListZoneWindowOK').click(function () {
+                
+                GridEventForSingleRow();
+                routeWindow.close();
+            });
+
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListRetailerWindowOK').click(function () {
+
+                GridEventForSelected();
+                retailerWindow.close();
+            });
+
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListZoneWindowCancel').click(function () {
+                routeWindow.close();
+            });
+
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListRetailerWindowCancel').click(function () {
+                retailerWindow.close();
+            });
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListZoneWindow").dblclick(function () {
+
+                GridEventForSingleRow();
+                routeWindow.close();
+            });
+
+            $("#ListRetailerWindow").dblclick(function () {
+
+                GridEventForSelected();
+                retailerWindow.close();
+            });
+            // Enter Key Event For  Data grid
+            $("#ListZoneWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                     
+                    GridEventForSingleRow();
+                    routeWindow.close();
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    routeWindow.close();
+                }
+         
+            });
+
+
+            // Enter Key Event For  Data grid
+            $("#ListRetailerWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+
+                    GridEventForSelected();
+                    retailerWindow.close();
+
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    retailerWindow.close();
+                }
+               
+            });
+
+
+            var retailerWindow = $('#ListRetailerWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var routeWindow = $('#ListZoneWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "600px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+    
+  
+
+        var details = { "SLNo": "", "RetailerCode": "", "RetailerName": "", "Status": "" };
+        var master = { "SLNo": "", "RouteCode": "", "RouteName": "", "detailsList": [] };
+
+
+        function GridValidation() {
+            gridInput = 0;
+            var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+            data = dataSource.data(); // Get Detail Grid Data
+            if (dataSource.view().length > 0) {
+                for (var i = data.length - 1; i >= 0; i--) {
+                    if ((data[i].RouteCode == "Press (F9)") || (data[i].RouteCode == "")) {
+                        gridInput = 1;
+                    }
+                }
+            }
+            else {
+                gridInput = 1;
+            }
+        }
+
+
+
+        // Click Event Search Button
+
+        $('#btnSave').click(function () {
+
+   
+            GridValidation();
+            var Input = InputValidation('RouteCode') + InputValidation('RouteName');
+
+    
+            if (Input == 0 && gridInput == 0) {
+                master.RouteCode = $("#RouteCode").val();
+                master.RouteName = $("#RouteName").val();
+                master.SLNo = $("#SLNo").val();
+
+                var PageDetailsdts = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = PageDetailsdts.data(); // Get Detail Grid Data
+                master.detailsList = [];
+                if (PageDetailsdts.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+
+
+                        details.RetailerCode = data[i].RetailerCode;
+                        details.RetailerName = data[i].RetailerName;
+                        details.SLNo = data[i].SLNo;
+                        details.Status = data[i].Status;
+                        master.detailsList.push(details);
+
+                        details = { "SLNo": "", "RetailerCode": "", "RetailerName": "", "Status": "" };
+                    }
+
+                }
+                $.ajax({
+                    url: '/RouteRetailerMapping/OperationsMode',
+                    data: JSON.stringify(master),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#SLNo").val(response.maxID);
+                            OperationMsg();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        });
+
+
+        });
+
+    </script>
+
+    
+    
+    
+<div class="box-header with-border">
+     <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8"><div id="MessageText"></div></div>
+            <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+                <div style="text-align:right;">             
+                    <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+                    <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+                    <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+                </div>
+            </div>
+        </div>
+
+
+    <div class="box-body">
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">RouteCode:</div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="RouteCode" name="RouteCode" placeholder="Press (F9)" class="form-control" /></div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"><input type="text" id="RouteName" name="RouteName" readonly="readonly" class="form-control" />  </div>
+            <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2"></div>
+            <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="SLNo" name="SLNo" readonly="readonly" class="form-control" /> </div>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+                <div id="PageDetailGrid" class="MainGrid"></div>         
+            </div>
+        </div>
+    </div>
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListZoneWindow" style="display: none;">   
+        <div id="ListZoneWindowGrid" class="PopUpGrid"></div>
+  
+    </div>
+
+    <div id="ListRetailerWindow" style="display: none;">
+      
+        <div id="ListRetailerWindowGrid" class="PopUpGrid"></div>
+       
+    </div>
+
+
+    <div id="ListAllSearchWindow" style="display: none;">
+      
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+   
+    </div>
+
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+
+
+

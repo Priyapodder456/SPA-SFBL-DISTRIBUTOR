@@ -1,0 +1,588 @@
+﻿
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+    <script type="text/javascript">
+
+        ///*************Start Documnet Ready*************************//
+        $(document).ready(function () {
+            $.ajaxSetup({
+                beforeSend: function () {
+                    $("#divLoading").show();
+                },
+                complete: function () {
+                    $("#divLoading").hide();
+                }
+            });
+         
+            LoadSalesRepresentative();
+         
+
+      
+
+            //To Define Columns for Info For Window Grid
+            var GridForSearch = $("#ListSearchWindowGrid").kendoGrid({
+                dataSource: new kendo.data.DataSource({
+                    schema: {
+                        model: {
+                            id: "ProductCode",
+                            fields: {
+                                ProductCode: { editable: false },
+                                ProductName: { editable: false },
+                                PackSize: { editable: false }
+                            }
+                        }
+                    },
+
+                }),
+                selectable: "row",
+                sortable: true,
+                toolbar: [{ template: "<input type='text' id='txtProductName'  style='float:right' placeholder='Product Name...' class='k-textbox'>" }, ],
+                height: 300,
+                columns: [
+                  { field: "ProductName", title: "ProductName", width: "200px" },
+                  { field: "ProductCode", title: "ProductCode", width: "50px" },
+                  { field: "PackSize", title: "PackSize", width: "50px" }]
+            });
+
+            $("#txtProductName").keyup(function () {
+                var val = $(this).val();
+                $("#ListSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                        { field: "ProductName", operator: "contains", value: val },
+                 
+                    ]
+                });
+            });
+        
+
+           
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource:  new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "SRCode",
+                            fields: {                             
+                                SRCode: { editable: false },
+                                SRName: { editable: false }
+                            }
+                        }
+                    },
+                    //pageSize: 10
+
+                }),
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                toolbar: [{ template: "<input type='text' id='txtSRName'  style='float:right' placeholder='SR Name...' class='k-textbox'>" }, ],
+             
+                height: 300,
+                columns: [
+                    { field: "SRName", title: "SR Name", attributes: { "class": "SRName" }, width: 50 },
+                    { field: "SRCode", title: "SR Code", attributes: { "class": "SRCode" }, width: 50 }]
+
+
+            }).data('kendoGrid');
+            $("#txtSRName").keyup(function () {
+                var val = $(this).val();
+                $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.filter({
+                    logic: "or",
+                    filters: [
+                        { field: "SRName", operator: "contains", value: val },
+
+                    ]
+                });
+            });
+    
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource:  new kendo.data.DataSource({
+                    batch: true,
+                    schema: {
+                        model: {
+                            id: "ProductCode",
+                            fields: {
+                                ProductCode: { type: "string", editable: true, validation: { required: true }, defaultValue: "Press (F9)" },
+                                ProductName: { type: "string", editable: true, validation: { required: true } },
+                                PackSize: { type: "string", editable: true, validation: { required: true } },
+                                Qty: { type: "Number", editable: true, validation: { required: true } }
+                            }
+                        }
+                    },
+                    pageSize: 10,
+                    aggregate: [{ field: "Qty", aggregate: "sum" }],
+                }),
+                //pageable: true,
+                editable: true,
+                edit: function (e) {
+                    $("[name='ProductCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) {
+                          
+                            ItemList("/ShortProducts/ListProductData");
+                            searchWindow.open();
+                            searchWindow.center();
+                        }
+                    });
+                    $('input[name = "ProductName"]').attr("readonly", true);
+                    $('input[name = "PackSize"]').attr("readonly", true);
+                },
+                selectable: "row",
+                toolbar: [{ text: "Add Items", className: "btnPageDetailGrid", imageClass: "k-icon k-add" }],
+                navigatable: true,
+                //filterable: true,
+                sortable: true,
+               
+                columns: [
+                    { field: "ProductCode", title: "ProductCode", editable: false, attributes: { "class": "ProductCode" }, width: 80 },
+                    { field: "ProductName", title: "ProductName", editable: false, attributes: { "class": "ProductName" }, width: 150 },
+                    { field: "PackSize", title: "PackSize", editable: false, attributes: { "class": "PackSize" }, width: 150 },
+                    { field: "Qty", title: "Qty", editable: false, attributes: { "class": "Qty" }, width: 80, footerTemplate: "Sum: #= sum # " },
+                     { command: [{ name: "DeltedRow", text: "Delete", click: _handleDelete }], title: "Remove", width: 70 }
+                ]
+
+            }).data('kendoGrid');
+            //********End*********
+            $(window).resize(function () {
+                var tableH = PageDeailsGrid.element.height();
+                var bodyH = PageDeailsGrid.table.height();
+                PageDeailsGrid.table.height(tableH + bodyH - 1);
+            });
+            function dateTimeEditor(container, options) {
+                $('<input data-text-field="' + options.field + '" data-value-field="' + options.field + '" data-bind="value:' + options.field + '" data-format="' + options.format + '"/>')
+                        .appendTo(container)
+                        .kendocurrentDatePicker({
+                            value: new Date(),
+                            max: new Date()
+
+                        });
+            }
+
+            $(".btnPageDetailGrid").click(function (e) {
+                e.preventDefault();
+                var addflag = 1; // For Row Add in Detail Grid using enter Key Press
+                var parentFlag = 1; // For Row Add in Detail Grid using enter Key Press without Parent Data
+
+                if (parentFlag == 1) {
+                    $("#MessageText").html("");
+                    var grid = $("#PageDetailGrid").data("kendoGrid");
+
+                    $("#PageDetailGrid").data().kendoGrid.bind('dataBound', function () {
+                        this.element.find('tbody tr:first').addClass('k-state-selected');
+                    });
+
+
+                    var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    var addData = dataSource.data();
+                    if (addData != null) { // For Add row when Exiting Data in Grid
+                        for (var i = 0; i < addData.length; i++) {
+                            if (addData[i].ProductName == "") {
+
+                                addflag = 0;
+                            }
+                        }
+                    }
+                    if (addflag == 1) {
+                        grid.addRow();
+
+                    }
+
+
+                }
+            });
+
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+                MDGridEventForSelected();
+                allSearchWindow.close();
+            });
+
+
+            //To Bring Data from List of Value Grid to Main Page
+            function MDGridEventForSelected() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                var SRCode = selectedItem.SRCode;
+                GetMasterDetailsData("/ShortProducts/ListDataAll", SRCode);
+            }
+
+
+            function ItemList(RequestedURL) {
+               var ItemName='';
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "ItemName": ItemName },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                    }
+                });
+            }
+
+
+
+
+   
+
+            function Save() {
+                GridValidation();
+                var Input = InputValidation('SysDate');
+
+                if ((Input == 0) && (gridInput == 0)) {
+
+                    master.SLNO = $("#SLNO").val();
+                    master.SysDate = $("#SysDate").val();                
+                    master.SRCode = $("#SalesRepresentative").val();
+                    master.SRName = $("#SalesRepresentative").val();
+
+                    var PageDetailsdts = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                    data = PageDetailsdts.data(); // Get Detail Grid Data
+                    master.detailsList = [];
+                    if (PageDetailsdts.hasChanges) {
+                        for (var i = data.length - 1; i >= 0; i--) {
+
+                            details.ProductCode = data[i].ProductCode;
+                            details.ProductName = data[i].ProductName;
+                            details.PackSize = data[i].PackSize;
+                            details.Qty = data[i].Qty;
+                            master.detailsList.push(details);
+                            details = { "ProductCode": "", "ProductName": "", "PackSize": "", "Qty": "" };
+
+                        }
+
+                    }
+                    $.ajax({
+                        url: '/ShortProducts/OperationsMode',
+                        data: JSON.stringify(master),
+                        type: 'POST',
+                        contentType: 'application/json;',
+                        dataType: 'json',
+                        success: function (response) {
+                            if (response.status == "Savesuccess") {
+                                $("#SLNO").val(response.maxID);
+                                OperationMsg();
+                            }
+                            else {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                                $("#MessageText").css("color", "Red");
+                            }
+
+                        }
+                    }); //End of ajax call
+                }
+                else {
+                    ValidationMsg();
+                }
+            }
+
+            //************************************
+          
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListSearchWindow").dblclick(function () {
+                GridEventForSelected();
+                searchWindow.close();
+            });
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    GridEventForSelected();
+                    searchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    searchWindow.close();
+                }
+                event.stopPropagation();
+            });
+            //To Bring Data from List of Value Grid to Main Page
+            function GridEventForSelected() {
+                var isTrue = 1;
+                var gridData = $("#ListSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+
+                var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = dataSource.data(); // Get Detail Grid Data
+                if (dataSource.hasChanges) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+                        if (data[i].ProductCode == selectedItem.ProductCode) {
+                            isTrue = 0;
+                            WarningMsg();
+                        }
+                    }
+                }
+                if (isTrue == 1) {
+                    var gridCiItem = $("#PageDetailGrid").data("kendoGrid");
+                    var selectedCiigItem = (gridCiItem.dataItem(gridCiItem.select()));
+                    selectedCiigItem.set("ProductCode", selectedItem.ProductCode);
+                    selectedCiigItem.set("ProductName", selectedItem.ProductName);
+                    selectedCiigItem.set("PackSize", selectedItem.PackSize);
+                    var cell = $('#PageDetailGrid').find('tbody tr:eq(0) td:eq(3)').focus(); // or different cell
+                    $('#PageDetailGrid').data('kendoGrid').editCell(cell);
+                }
+            }
+
+
+
+            function GridValidation() {
+                gridInput = 0;
+                var dataSource = $("#PageDetailGrid").data("kendoGrid").dataSource;
+                data = dataSource.data(); // Get Detail Grid Data
+                if (dataSource.view().length > 0) {
+                    for (var i = data.length - 1; i >= 0; i--) {
+                        if ((data[i].ProductCode == "Press (F9)") || (data[i].ProductCode == "")) {
+                            gridInput = 1;
+                        }
+                        if (data[i].OrderQty <= 0) {
+                            gridInput = 1;
+                        }
+
+                    }
+                }
+                else {
+                    gridInput = 1;
+                }
+            }
+
+            var dataitem = {};
+            function _handleDelete(event) {
+
+                dataitem = PageDeailsGrid.dataItem($(event.currentTarget).closest("tr"));
+                ConfirmWindow.open();
+
+            };
+
+            var ConfirmWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "30%",
+                height: "10%",
+                draggable: true,
+                modal: true,
+                title: "Do You Want To Delete This Record?",
+            }).data("kendoWindow").center();
+
+
+            //Handling Yes button click for master Delete Confirmation[Yes Button]
+            $('#btnConfirmationYes').click(function () {
+
+                PageDeailsGrid.dataSource.remove(dataitem);
+                ConfirmWindow.close();
+
+              
+            });
+
+            //Handling No button click for grid row Delete Confirmation[No Button]
+            $('#btnConfirmationNo').click(function () {
+                dataitem = {};
+                ConfirmWindow.close();
+            });
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                width: "60%",
+                height: "55%",
+                draggable: true,
+                modal: true,
+                resizable: false,
+                title: "LOV."
+            }).data('kendoWindow');// CommercialInvoice search window grid decleration end
+
+
+            var searchWindow = $('#ListSearchWindow').kendoWindow({
+                width: "60%",
+                height: "55%",
+                draggable: true,
+                modal: true,
+                resizable: false,
+                title: "LOV."
+            }).data('kendoWindow');
+
+
+            function LoadMasterData(RequestedURL, SysDate) {           
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "SysDate": SysDate },
+                    dataType: "JSON",
+                    success: function (data) {
+                        if (data.length > 0) {                       
+
+                            $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                         
+                        }                     
+                        
+                        else {
+                            $("#PageDetailGrid").find('.k-grid-content tbody').append('<tr class="kendo-data-row"><td style="text-align:center; color: red"><b>No Record Found!</b></td></tr>');
+                        }
+                    }
+                });
+            }
+           
+
+            //----------------------------------------------------------------------------------------------
+            function GetMasterDetailsData(RequestedURL, SRCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "SRCode": SRCode },
+                    success: function (data) {         
+                        SetMasterDetailsData(data);
+                    }
+                });
+            }
+
+
+            function SetMasterDetailsData(data) {
+
+                $('#SalesRepresentative').val(data.SRCode);
+                $('#SysDate').val(data.SysDate);
+                $('#SLNO').val(data.SLNO);
+                $("#PageDetailGrid").data("kendoGrid").dataSource.data(data.dtLlist);
+          
+            }
+
+
+
+
+           
+
+
+
+
+
+
+            //Handling Yes button click for grid row Selection
+            $('#ListAllSearchWindowGrid').dblclick(function () {
+
+                MDGridEventForSelected();
+                allSearchWindow.close();
+            });
+
+
+           
+
+            // Click Event Reset Button
+            $("#btnReset").click(function () {              
+                $("#PageDetailGrid").data('kendoGrid').dataSource.data([]);
+                $("#SysDate").val();
+            });
+            $("#btnSave").click(function () {
+                Save();
+            });
+
+
+
+            $("#btnSearch").click(function () {
+                $("#PageDetailGrid").data('kendoGrid').dataSource.data([]);
+                var Input = InputValidation('SysDate');
+
+                $("#txtAllSearch").val('');
+                if (Input == 0) {                
+                    LoadMasterData("/ShortProducts/ListData", $('#SysDate').val());
+                    allSearchWindow.open();
+                    allSearchWindow.center();
+                }
+
+                else {
+                    ValidationMsg();
+                }
+            });
+
+            function LoadSalesRepresentative() {
+                $.ajax({
+                    url: '/ShortProducts/CmbListDataForSR',
+                    type: 'GET',
+                    dataType: 'JSON',
+                    data: "{}",
+                    contentType: "application/json; charset=utf-8",
+                    success: function (data) {
+                        $.each(data, function (i, item) {
+                            $('#SalesRepresentative').append($('<option>', { value: item.SRCode, html: item.SRName }, '<option/>'));
+                        });
+                    },
+
+                    error: function () {
+                        alert("Failed to load Customer");
+                    }
+                });
+            }
+
+           
+        });
+
+        // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+        var details = { "ProductCode": "", "ProductName": "", "PackSize": "", "Qty": "" };
+        var master = { "SysDate": "", "SLNO": "",   "SRCode": "", "SRName": "", "detailsList": [] };
+
+
+
+
+    </script>
+
+<div class="box-header with-border">
+    <div class="col-xs-12 col-sm-12 col-md-8 col-lg-8"><div id="MessageText"></div></div>
+    <div class="col-xs-0 col-sm-0 col-md-4 col-lg-4">
+        <div style="text-align:right;">   
+            <button id="btnReset" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-refresh"></i>Reset</button>
+            <button id="btnSearch" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-search"></i>Search</button>
+            <button id="btnSave" class="btn btn-primary btn-lg" type="button"><i class="glyphicon glyphicon-save"></i>Save</button>
+        </div>
+    </div>
+</div>
+  <div class="box-body">
+    <div class="row">
+        <div class="col-xs-12 col-sm-12 col-md-2 col-lg-2">Sys Date</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3"><input type="text" id="SysDate" readonly="readonly" placeholder="dd/mm/yyyy" class="date RequiredField form-control" /></div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">
+            <input type="text" id="SLNO" name="SLNO" readonly="readonly" class="form-control" />
+        </div>
+        <div class="col-xs-0 col-sm-0 col-md-2 col-lg-2">SR Name:</div>
+        <div class="col-xs-0 col-sm-0 col-md-3 col-lg-3">
+            <select id="SalesRepresentative" name="SalesRepresentative" class="RequiredField form-control">@*<option>--Select--</option>*@</select>
+        </div>
+    </div>
+
+</div>
+  
+
+    <div class="row box-header">
+        <div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
+            <div id="PageDetailGrid" class="MainGrid"></div>
+        </div>
+    </div>
+
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+    <div id="ListSearchWindow" style="display: none;">
+     
+        <div id="ListSearchWindowGrid" class="PopUpGrid"></div>
+     
+    </div>
+    <div id="ListAllSearchWindow" style="display: none;">     
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+     
+    </div>
+    <div id="divLoading" style="margin: 0px; padding: 0px; position: fixed; right: 0px;
+    top: 0px; width: 100%; height: 100%; background-color: #666666; z-index: 30001;
+    opacity: .8; filter: alpha(opacity=70);display:none">
+        <p style="position: absolute; top: 50%; left: 50%; color: White;">
+            <img src="~/Content/Images/ajax-loader.gif" />
+        </p>
+    </div>
+
+
+
+

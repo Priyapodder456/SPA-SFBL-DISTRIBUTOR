@@ -1,0 +1,570 @@
+﻿@model SPAs.Models.DistributorInfoModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+
+    <script type="text/javascript">
+        $(document).ready(function () {
+            //Search button handler
+            $('#CUSTOMER_CODE').prop('disabled', true);
+            $('#btnSearch').click(function () {
+                DistributorWindow();
+                LoadData();
+            });
+            //delete btn handler using checkbox
+            $('#btnDeleteById').click(function () {
+                DeleteWindow();
+            });
+
+            //delete directly using btn
+            $('#btnDelete').click(function () {
+                var code = $('#CUSTOMER_CODE').val();
+                if (code != 0 && code != null) {
+                    DeleteWindowById();
+                }
+                else {
+                    $("#MessageText").show(500).css("color", "red").html("Select a distributor to delete !!").delay(800).fadeOut(2000);
+                    $('#CUSTOMER_CODE').css('border-color', 'red');
+                }
+            });
+            //Product Name wise Filter table row 
+            $("#txtDistributorName").keyup(function () {
+                $("#fpbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#fpbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //Deleting without checkbox
+            $('#btnConfirmationYesById').click(function () {
+                var code = $('#CUSTOMER_CODE').val();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("DeleteDistributorById", "DistributorInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ code: code }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Deletesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Deleted Successfully.").delay(800).fadeOut(2000);
+                            $('#tblProductPrice tbody tr').remove();
+                            confirmDeleteWindow.close();
+                        }
+                        else if (response == "ORA-02292") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(2000);
+                            confirmDeleteWindow.close();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(2000);
+                        }
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(2000);
+                        confirmDeleteWindow.close();
+                    }
+                });
+            });
+
+            //Delete using checkbox from table
+            $('#btnConfirmationYes').click(function () {
+                var distributorCode = [];
+                $('input[name="chkbox"]:checked').each(function () {
+                    var data = $(this).closest('tr');
+                    distributorCode.push($(data).find('td:eq(0)').text());
+                });
+
+                if (distributorCode.length > 0) {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("DeleteDistributorList", "DistributorInfo")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ distributorCode: distributorCode }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status == "Deletesuccess") {
+                                $("#MessageText").show(500).css("color", "green").html("Data Deleted Successfully.").delay(800).fadeOut(2000);
+                                $('#tblDistributor tbody tr').has('input[name="chkbox"]:checked').remove();
+                                confirmDeleteWindow.close();
+                            }
+                            else if (response == "ORA-02292") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(2000);
+                                confirmDeleteWindow.close();
+                            }
+                            else {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Error Occured.").delay(800).fadeOut(2000);
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(2000);
+                            confirmDeleteWindow.close();
+                        }
+                    });
+                }
+                else {
+                    $("#MessageText").show(500).css("color", "red").html("Select At Least One Distributor To Delete.").delay(800).fadeOut(2000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+
+
+            //double Click event on table row
+            $('#tblDistributor').delegate('td', 'dblclick', function () {
+                $("#hdnIsInsert").val(false);
+                $('#CUSTOMER_CODE').attr('disabled', true);
+
+                var $this = $(this);
+                var row = $this.closest("tr");
+
+                $('#CUSTOMER_CODE').val(row.find('td:first-child').text());
+                $('#CUSTOMER_NAME').val(row.find('td:eq(1)').text());
+                $('#VAT_REG_NO').val(row.find('td:eq(2)').text());
+                $('#CUSTOMER_ADDRESS').val(row.find('td:eq(3)').text());
+                $('#CUSTOMER_CONTACT').val(row.find('td:eq(4)').text());
+                $('#CUSTOMER_EMAIL').val(row.find('td:eq(5)').text());
+
+                /********Customer Propritor*****/
+                if (row.find('td:eq(6)').text() == "Y") {
+                    $('input[name=CUSTOMER_PROPTR]').filter("[value='Y']").prop('checked', true);
+                }
+                else if (row.find('td:eq(6)').text() == "N") {
+                    $('input[name=CUSTOMER_PROPTR]').filter("[value='N']").prop('checked', true);
+                }
+                else {
+                    $('input[name=CUSTOMER_PROPTR]:checked').prop('checked', false);
+                }
+
+                /********Customer Type Event********/
+                if (row.find('td:eq(7)').text() == "DI") {
+                    $('input[name=CUSTOMER_TYPE]').filter("[value='DI']").prop('checked', true);
+                }
+                else if (row.find('td:eq(7)').text() == "DE") {
+                    $('input[name=CUSTOMER_TYPE]').filter("[value='DE']").prop('checked', true);
+                }
+                else if (row.find('td:eq(7)').text() == "OR") {
+                    $('input[name=CUSTOMER_TYPE]').filter("[value='OR']").prop('checked', true);
+                }
+                else if (row.find('td:eq(7)').text() == "EM") {
+                    $('input[name=CUSTOMER_TYPE]').filter("[value='EM']").prop('checked', true);
+                }
+                else if (row.find('td:eq(7)').text() == "SP") {
+                    $('input[name=CUSTOMER_TYPE]').filter("[value='SP']").prop('checked', true);
+                }
+                else {
+                    $('input[name=CUSTOMER_TYPE]:checked').prop('checked', false);
+                }
+
+                /*Price Type Event*/
+                if (row.find('td:eq(8)').text() == "T") {
+                    $('input[name=PRICE_TYPE]').filter("[value='T']").prop('checked', true);
+                }
+                else if (row.find('td:eq(8)').text() == "M") {
+                    $('input[name=PRICE_TYPE]').filter("[value='M']").prop('checked', true);
+                }
+                else if (row.find('td:eq(8)').text() == "E") {
+                    $('input[name=PRICE_TYPE]').filter("[value='E']").prop('checked', true);
+                }
+                else if (row.find('td:eq(8)').text() == "S") {
+                    $('input[name=PRICE_TYPE]').filter("[value='S']").prop('checked', true);
+                }
+                else {
+                    $('input[name=PRICE_TYPE]:checked').prop('checked', false);
+                }
+
+                $('#CUSTOMER_COMMISSION').val(row.find('td:eq(9)').text());
+                $('#CUSTOMER_ADD_COMMISSION').val(row.find('td:eq(10)').text());
+                /*Custoner Status*/
+                if (row.find('td:eq(11)').text() == "A") {
+                    $('input[name=CUSTOMER_STATUS]').filter("[value='A']").prop('checked', true);
+                }
+                else {
+                    $('input[name=CUSTOMER_STATUS]').filter("[value='I']").prop('checked', true);
+                }
+
+                $('#CUSTOMER_REMARKS').val(row.find('td:eq(5)').text());
+                confirmDeleteWindow.close();
+            });
+        });
+        /************End of ready function****************/
+        //Load Distributor Information function
+        function LoadData() {
+            $('#fpbody').html('');
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("GetAllDistributorData", "DistributorInfo")',
+                data: '',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        // Append database data here
+                        var trow = $('<tr class="select_row"></tr>');
+                        trow.append('<td style="display:none;">' + val.CUSTOMER_CODE + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_NAME + '</td>');
+                        trow.append('<td>' + val.VAT_REG_NO + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_ADDRESS + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_CONTACT + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_EMAIL + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_PROPTR + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_TYPE + '</td>');
+                        trow.append('<td>' + val.PRICE_TYPE + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_COMMISSION + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_ADD_COMMISSION + '</td>');
+                        trow.append('<td>' + val.CUSTOMER_STATUS + '</td>');
+                        trow.append('<td style="display:none;>' + val.CUSTOMER_REMARKS + '</td>');
+                        //trow.append('<td>' + '<input type="checkbox" name="chkbox" />' + '</td>');
+                        $('#tblDistributor tbody').append(trow);
+
+                        $('#loader').hide();
+                        $('#txtLoad').hide();
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+
+                    $('#loader').hide();
+                    $('#txtLoad').hide();
+                }
+            });
+        }
+            
+            //Function For Distributor Grid
+        function DistributorWindow() {
+            $('#loader').show();
+            $('#txtLoad').show();
+            confirmDeleteWindow = $('#divDistributorInfo').kendoWindow({
+                width: "1120px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Distributor Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 110 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+            //Sepecific Id wise Confirm Delete Window
+            function DeleteWindowById() {
+                confirmDeleteWindow = $('#DeleteConfirmWindowById').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+            //Confirm Delete Window
+            function DeleteWindow() {
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+        //Cancel window
+            var confirmDeleteWindow;
+            function CancelWindow() {
+                confirmDeleteWindow.close();
+            }
+
+        //Reset Function
+            function Reset()
+            {
+                $('#CUSTOMER_CODE').css('border-color', 'gray');
+                $('#CUSTOMER_NAME').css('border-color', 'gray');
+                $('#CUSTOMER_CODE').val('');
+                $('#CUSTOMER_NAME').val('');
+                $('#VAT_REG_NO').val('');
+                $('#CUSTOMER_ADDRESS').val('');
+                $('#CUSTOMER_CONTACT').val('');
+                $('#CUSTOMER_EMAIL').val('');
+                $('input[name=CUSTOMER_PROPTR]:checked').prop('checked', false);
+                $('input[name=CUSTOMER_TYPE]:checked').prop('checked', false);
+                $('input[name=PRICE_TYPE]:checked').prop('checked', false);
+                $('#CUSTOMER_COMMISSION').val('');
+                $('#CUSTOMER_ADD_COMMISSION').val('');
+                $('input[name=CUSTOMER_STATUS]').filter("[value='A']").prop('checked', true);
+                $('#CUSTOMER_REMARKS').val('');
+                //$('#CUSTOMER_CODE').attr('disabled', false);
+                $("#hdnIsInsert").val(true);
+            }
+            //Function Save & Update
+            var saveStatus = 0;
+            function Save() {
+                saveStatus = 0;
+                //CheckRequiredTextBoxMaxLength('CUSTOMER_CODE', 20);
+                CheckRequiredTextBoxMaxLength('CUSTOMER_NAME', 50);
+                //CheckNumericField($('#SPECIAL_PRICE').val());
+                if (saveStatus == 0) {
+                    model_Distributor.CUSTOMER_CODE = $('#CUSTOMER_CODE').val();
+                    model_Distributor.CUSTOMER_NAME = $('#CUSTOMER_NAME').val();
+                    model_Distributor.VAT_REG_NO = $('#VAT_REG_NO').val();
+                    model_Distributor.CUSTOMER_ADDRESS = $('#CUSTOMER_ADDRESS').val();
+                    model_Distributor.CUSTOMER_CONTACT = $('#CUSTOMER_CONTACT').val();
+                    model_Distributor.CUSTOMER_EMAIL = $('#CUSTOMER_EMAIL').val();
+                    model_Distributor.CUSTOMER_PROPTR = $('input[name=CUSTOMER_PROPTR]:checked').val();
+                    model_Distributor.CUSTOMER_STATUS = $('input[name=CUSTOMER_STATUS]:checked').val();
+                    model_Distributor.CUSTOMER_TYPE = $('input[name=CUSTOMER_TYPE]:checked').val();
+                    model_Distributor.PRICE_TYPE = $('input[name=PRICE_TYPE]:checked').val();
+                    model_Distributor.CUSTOMER_COMMISSION = $('#CUSTOMER_COMMISSION').val();
+                    model_Distributor.CUSTOMER_ADD_COMMISSION = $('#CUSTOMER_ADD_COMMISSION').val();
+                    model_Distributor.CUSTOMER_REMARKS = $('#CUSTOMER_REMARKS').val();
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Create", "DistributorInfo")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ model: model_Distributor, isInsert: $("#hdnIsInsert").val() }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (response) {
+                            if (response.status == "Savesuccess") {
+                                $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(2000);
+                                $('#tblProductPrice tbody tr').remove();
+                                $("#CUSTOMER_CODE").val(response.customerId);
+                                //Reset();
+                            }
+                            else if (response.status == "Updatesuccess") {
+                                $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(2000);
+                                $('#tblProductPrice tbody tr').remove();
+
+                                //Reset();
+                            }
+                            else if (response == " ORA-01400") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(2000);
+                            }
+                            else if (response == "ORA-00001") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Entered Product Already Exist.").delay(800).fadeOut(2000);
+                            }
+                            else {
+                                changeStatus = 0;
+                                $("#MessageText").html(response.Message);
+                                $("#MessageText").css("color", "red");
+                            }
+
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(2000);
+                            $('#tblProductPrice tbody tr').remove();
+                        }
+                    });
+
+                }
+                else {
+                    $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(2000);
+                }
+            }
+
+        var model_Distributor = {
+            "CUSTOMER_CODE": "", "CUSTOMER_NAME": "", "VAT_REG_NO": "", "CUSTOMER_ADDRESS": "", "CUSTOMER_CONTACT": "", "CUSTOMER_EMAIL": "", "": "CUSTOMER_PROPTR",
+            "CUSTOMER_STATUS": "", "CUSTOMER_TYPE": "", "PRICE_TYPE": "", "CUSTOMER_COMMISSION": "", "CUSTOMER_ADD_COMMISSION": "", "CUSTOMER_REMARKS": ""
+        };
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+  
+        @using (Html.BeginForm())
+        {
+
+            @Html.ValidationSummary(true)
+
+            <div class="form-group">
+                <fieldset style="width:55%; margin:0px 0px 0px 250px">
+                    @Html.Hidden("hdnIsInsert", true)
+                    <table>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_CODE", "Code")</td>
+                            <td>@Html.ValidationMessageFor(model => model.CUSTOMER_CODE, "*", new { @style = "color:red" })</td>
+                            <td>
+                                @Html.TextBoxFor(model => model.CUSTOMER_CODE, new { @style = "width:200px; border:1px solid gray" })
+                            </td>
+
+                            <td></td>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_COMMISSION", "Commission(%)")</td>
+                            <td>@Html.TextBoxFor(model => model.CUSTOMER_COMMISSION, new { @style = "width:200px; border:1px solid gray" })</td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_NAME", "Name")</td>
+                            <td>@Html.ValidationMessageFor(model => model.CUSTOMER_NAME, "*", new { @style = "color:red" })</td>
+                            <td>
+                                @Html.TextBoxFor(model => model.CUSTOMER_NAME, new { @style = "width:200px; border:1px solid gray" })
+                            </td>
+
+                            <td></td>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_ADD_COMMISSION", "Add Commission")</td>
+                            <td>@Html.TextBoxFor(model => model.CUSTOMER_ADD_COMMISSION, new { @style = "width:200px; border:1px solid gray" })</td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_ADDRESS", "Address")</td>
+                            <td></td>
+                            <td>@Html.TextAreaFor(model => model.CUSTOMER_ADDRESS, new { @style = "width:200px; border:1px solid gray" })</td>
+
+                            <td></td>
+                            <td class="tdLabel">@Html.Label("PRICE_TYPE", "Price Type")</td>
+                            <td style="border:1px solid gray; padding-left:40px; width:160px">
+                                @Html.RadioButton("PRICE_TYPE", "T")
+                                @Html.Label("TP", new { @style = "font-family:Tahoma; font-size:small" })
+
+                                @Html.RadioButton("PRICE_TYPE", "M", new { @style = "padding left:10px" })
+                                @Html.Label("MRP", new { @style = "font-family:Tahoma; font-size:small" })
+                                <br />
+                                @Html.RadioButton("PRICE_TYPE", "E", new { @style = "padding left:10px" })
+                                @Html.Label("Employee", new { @style = "font-family:Tahoma; font-size:small" })
+
+                                @Html.RadioButton("PRICE_TYPE", "S", new { @style = "padding left:10px" })
+                                @Html.Label("Special", new { @style = "font-family:Tahoma; font-size:small" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_CONTACT", "Contat No.")</td>
+                            <td></td>
+                            <td>@Html.TextBoxFor(model => model.CUSTOMER_CONTACT, new { @style = "width:200px; border:1px solid gray" })</td>
+                            <td></td>
+                            <td class="tdLabel">@Html.Label("VAT_REG_NO", "VAT Reg No.")</td>
+                            <td>@Html.TextBoxFor(model => model.VAT_REG_NO, new { @style = "width:200px; border:1px solid gray" })</td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_EMAIL", "Email")</td>
+                            <td></td>
+                            <td>@Html.TextBoxFor(model => model.CUSTOMER_EMAIL, new { @style = "width:200px; border:1px solid gray" })</td>
+                            <td></td>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_STATUS", "Status")</td>
+                            <td style="border:1px solid gray; padding-left:40px; width:90px">
+                                @Html.RadioButton("CUSTOMER_STATUS", "A", new { @checked = "checked" })
+                                @Html.Label("Active", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("CUSTOMER_STATUS", "I", new { @style = "padding left:10px" })
+                                @Html.Label("Inactive", new { @style = "font-family:Tahoma; font-size:small" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_PROPTR", "Propritor")</td>
+                            <td></td>
+                            <td style="border:1px solid gray; padding-left:40px; width:90px">
+                                @Html.RadioButton("CUSTOMER_PROPTR", "Y")
+                                @Html.Label("Yes", new { @style = "font-family:Tahoma; font-size:small" })
+                                @Html.RadioButton("CUSTOMER_PROPTR", "N", new { @style = "padding left:10px" })
+                                @Html.Label("No", new { @style = "font-family:Tahoma; font-size:small" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_TYPE", "Customer Type")</td>
+                            <td></td>
+                            <td style="border:1px solid gray; padding-left:40px; width:90px">
+                                @Html.RadioButton("CUSTOMER_TYPE", "DI")
+                                @Html.Label("Distributor", new { @style = "font-family:Tahoma; font-size:small" })
+                                <br />
+                                @Html.RadioButton("CUSTOMER_TYPE", "DE", new { @style = "padding left:10px" })
+                                @Html.Label("Departmental Store", new { @style = "font-family:Tahoma; font-size:small" })
+                                <br />
+                                @Html.RadioButton("CUSTOMER_TYPE", "OR", new { @style = "padding left:10px" })
+                                @Html.Label("Organization", new { @style = "font-family:Tahoma; font-size:small" })
+                                <br />
+                                @Html.RadioButton("CUSTOMER_TYPE", "EM", new { @style = "padding left:10px" })
+                                @Html.Label("Employee", new { @style = "font-family:Tahoma; font-size:small" })
+                                <br />
+                                @Html.RadioButton("CUSTOMER_TYPE", "SP", new { @style = "padding left:10px" })
+                                @Html.Label("Special", new { @style = "font-family:Tahoma; font-size:small" })
+                            </td>
+                            <td style="width:60px"></td>
+                            <td class="tdLabel">@Html.Label("CUSTOMER_REMARKS", "Remarks")</td>
+                            <td>@Html.TextAreaFor(model => model.CUSTOMER_REMARKS, new { @style = "width:200px; border:1px solid gray" })</td>
+                        </tr>
+                    </table>
+
+                </fieldset>
+            </div>
+            <div id="DeleteConfirmWindow" style="display: none;">
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" />
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+            </div>
+            /****Delete html window without checkbox***/
+            <div id="DeleteConfirmWindowById" style="display: none;">
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationYesById" value="Delete" />
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+            </div>
+            /****Popup table window******/
+            <div id="divDistributorInfo" style="display:none">
+                <table>
+                    <tr>
+                        <td><label style="font-family:Tahoma; font-size:small;">Search By Distributor Name: </label></td>
+                        <td><input type="text" id="txtDistributorName" class="form-control" placeholder="Enter Distributor Name" style=" border:1px solid gray; width:250px" /></td>
+                        @*<td><input type="button" id="btnDeleteById" class="Button" value="Delete" /></td>*@
+                    </tr>
+                </table>
+                <table class="paginated" id="tblDistributor" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:1090px">
+                    <thead>
+                        <tr>
+                            @*<th>Customer Code</th>*@
+                            <th>Customer Name</th>
+                            <th>VAT Reg No.</th>
+                            <th>Address</th>
+                            <th>Contact No.</th>
+                            <th>Email</th>
+                            <th>Proprietor</th>
+                            <th>Distributor Type</th>
+                            <th>Price Type</th>
+                            <th>Commission</th>
+                            <th>Add Commission</th>
+                            <th>Status</th>
+                            @*<th>Select</th>*@
+                        </tr>
+                    </thead>
+                    <tbody id="fpbody"></tbody>
+                </table>
+
+                <p id="txtLoad" style="position:absolute; left:100px; top:100px">Data Loading, Please Wait.....</p>
+                <img src="~/Content/Images/ajax-loader.gif" id="loader" style="position:absolute; left:300px; top:100px" />
+            </div>
+        }
+   
+
+</body>
+</html>

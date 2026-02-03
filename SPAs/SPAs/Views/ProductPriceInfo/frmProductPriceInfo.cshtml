@@ -1,0 +1,819 @@
+﻿@model SPAs.Models.ProductPriceInfoModel
+
+@{
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title></title>
+    <link href="~/Content/CSS/jquery-ui.css" rel="stylesheet" />
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            //Check Numeric figure
+            $("#UNIT_TP").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+
+            $("#UNIT_VAT").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            $("#SUPP_TAX").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            $("#MRP").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            $("#EMPLOYEE_PRICE").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            $("#SPECIAL_PRICE").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            $("#GROSS_PROFIT").keypress(function (event) {
+                if ((event.which != 46 || $(this).val().indexOf('.') != -1) &&
+                  ((event.which < 48 || event.which > 57) &&
+                    (event.which != 0 && event.which != 8))) {
+                    $("#MessageText").html("Number Only!!").show().fadeOut(10000);
+                    event.preventDefault();
+                }
+
+                var text = $(this).val();
+
+                if ((text.indexOf('.') != -1) &&
+                  (text.substring(text.indexOf('.')).length > 2) &&
+                  (event.which != 0 && event.which != 8)) {
+                    event.preventDefault();
+                }
+            });
+
+            //Reset Function
+            //Reset();
+            //Check Delete Window
+            $('#btnDelete').click(function () {
+                var productCode = $('#PRODUCT_CODE').val();
+                if (productCode != 0 && productCode != null) {
+                    DeleteWindow();
+                }
+                else
+                {
+                    $("#MessageText").show(500).css("color", "red").html("Select a product to delete !!").delay(800).fadeOut(10000);
+                    $('#PRODUCT_CODE').css('border-color', 'red');
+                }
+            });
+            //Enable disable attribute
+            //$('#btnSearch').attr('disabled', true);
+            //$('#PRODUCT_CODE').attr('disabled', true);
+            $('#PRODUCT_NAME').attr('disabled', true);
+            $('#PACK_SIZE').attr('disabled', true);
+            $("#hdnIsInsert").val(true);
+
+            //Produc Name twise Filter table row 
+            $("#txtProductName").keyup(function () {
+                $("#fpbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#fpbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+            //Product Code wise Filter table row 
+            $("#txtProductCode").keyup(function () {
+                $("#fpbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#fpbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            $("#PRODUCT_CODE").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '120') {
+                    //$('#fbody').html('');
+                    //$('#txtProduct').val('');
+                    ProductInfo();
+                    //Load Product Information
+                    LoadProduct();
+                }
+                    // Close Window with escape key
+                else if (keycode == '27') {
+                    ProductInfo.close();
+                }
+                event.stopPropagation();
+            });
+
+
+            //select table row
+            $('#tblProduct tbody').delegate('a.btn-link-edit', 'click', function () {
+                var id = $(this).parent().parent().find("td:eq(0)").text();
+                var name = $(this).parent().parent().find("td:eq(1)").text();
+                var packSize = $(this).parent().parent().find("td:eq(2)").text();
+                $('#PRODUCT_CODE').val(id);
+                $('#PRODUCT_NAME').val(name);
+                $('#PACK_SIZE').val(packSize);
+
+                confirmDeleteWindow.close();
+            });
+
+            //double Click event on table row
+            $('#tblProduct').delegate('td', 'dblclick', function () {
+                var $this = $(this);
+                var row = $this.closest("tr");
+
+                $('#PRODUCT_CODE').val(row.find('td:first-child').text());
+                $('#PRODUCT_NAME').val(row.find('td:eq(1)').text());
+                $('#PACK_SIZE').val(row.find('td:eq(2)').text());
+                confirmDeleteWindow.close();
+            });
+
+            //Filter table row
+            //$("#txtProduct").keyup(function () {
+            //    var searchterm = $(this).val().toUpperCase();
+            //    if (searchterm.length > 2) {
+            //        var match = $('#tblProduct tbody tr:contains("' + searchterm + '")');
+            //        var nomatch = $('#tblProduct tbody tr:not(:contains("' + searchterm + '"))');
+            //        match.addClass('selected');
+            //        nomatch.css("display", "none");
+            //    }
+            //    else {
+            //        $('#tblProduct tbody tr').css("display", "");
+            //        $('#tblProduct tbody tr').removeClass('selected');
+            //    }
+            //});
+
+            $("#txtProduct").keyup(function () {
+                $("#ftbody").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ftbody").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+            //Product Price Information Window
+            $('#btnSearch').click(function () {
+                ProductPriceInfo();
+                LoadData();
+            });
+            //Hide Table Column
+            $('#tblProductPrice tbody tr td:first-child').hide();
+            //double click event product price info
+            $('#tblProductPrice').delegate('td', 'dblclick', function () {
+                $("#hdnIsInsert").val(false);
+                $('#PRODUCT_CODE').attr('disabled', true);
+
+                var $this = $(this);
+                var row = $this.closest("tr");
+
+                $('#PRD_PRICE_SLNO').val(row.find('td:first-child').text());
+                $('#PRICE_DATE').val(row.find('td:eq(1)').text());
+                $('#PRODUCT_CODE').val(row.find('td:eq(2)').text());
+                $('#PRODUCT_NAME').val(row.find('td:eq(3)').text());
+                $('#PACK_SIZE').val(row.find('td:eq(4)').text());
+                $('#UNIT_TP').val(row.find('td:eq(5)').text());
+                $('#UNIT_VAT').val(row.find('td:eq(6)').text());
+                $('#SUPP_TAX').val(row.find('td:eq(7)').text());
+                $('#MRP').val(row.find('td:eq(8)').text());
+                $('#EMPLOYEE_PRICE').val(row.find('td:eq(9)').text());
+                $('#SPECIAL_PRICE').val(row.find('td:eq(10)').text());
+                $('#GROSS_PROFIT').val(row.find('td:eq(11)').text());
+                confirmDeleteWindow.close();
+            });
+
+        //Kendo Initialize
+            var PageDetailGridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "PRD_PRICE_SLNO",
+                        fields: {
+                            PRD_PRICE_SLNO: { editable: false, nullable: true },
+                            PRICE_DATE: { editable: false, nullable: true, type: "string" },
+                            PRODUCT_CODE: { editable: false, nullable: true },
+                            PRODUCT_NAME: { editable: false, nullable: true },
+                            PACK_SIZE: { editable: false, nullable: true },
+                            UNIT_TP: { editable: false, nullable: true },
+                            UNIT_VAT: { editable: false, nullable: true },
+                            SUPP_TAX: { editable: false, nullable: true },
+                            MRP: { editable: false, nullable: true },
+                            EMPLOYEE_PRICE: { editable: false, nullable: true },
+                            SPECIAL_PRICE: { editable: false, nullable: true },
+                            GROSS_PROFIT: { editable: false, nullable: true }
+                        }
+                    }
+                },
+                pageSize: 4
+                //transport: { 
+                //    read: {
+                //        url: "/ProductPriceInfo/ProductPriceDetail",
+                //        type: "GET"
+                //    }
+                //}
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var PageDeailsGrid = $('#PageGrid').kendoGrid({
+                dataSource: PageDetailGridDataSource,
+                pageable: true,
+                editable: true,
+                selectable: "row",
+                navigatable: true,
+                filterable: true,
+                sortable: true,
+                scorlable: false,
+                height: 200,
+                columns: [
+                    { field: "PRD_PRICE_SLNO", title: "Product Price SLNO", hidden: true },
+                    { field: "PRICE_DATE", title: "Price Date", filterable: false, format: "{0:dd/MM/yyyy}", width: 75 },
+                    { field: "PRODUCT_CODE", title: "Product Code", width: 90, filterable: false, hidden: true },
+                    { field: "PRODUCT_NAME", title: "Product Name", width: 175, filterable: false },
+                    { field: "PACK_SIZE", title: "Pack Size", width: 90, filterable: false, hidden: true },
+                    { field: "UNIT_TP", title: "Unit TP", width: 65, filterable: false },
+                    { field: "UNIT_VAT", title: "Unit VAT", width: 65, filterable: false },
+                    { field: "SUPP_TAX", title: "Supp TAX", width: 60, filterable: false },
+                    { field: "MRP", title: "MRP", width: 40, filterable: false},
+                    { field: "EMPLOYEE_PRICE", title: "Employee Price", width: 80, filterable: false },
+                    { field: "SPECIAL_PRICE", title: "Special Price", width: 75, filterable: false },
+                    { field: "GROSS_PROFIT", title: "Profit", width: 40, filterable: false }
+
+                    //{ command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 60 }
+                ]
+            }).data('kendoGrid');
+
+            // Paging Table
+            //$("#tblProduct").tablesorterPager({ container: $("#tblProduct") });
+
+        });
+
+        //Reset Function
+        function Reset()
+        {
+            $("#hdnIsInsert").val(true);
+            $('#PRODUCT_CODE').attr('disabled', false);
+            $('#PRODUCT_CODE').css('border-color', 'gray');
+            $('#PageGrid').data("kendoGrid").dataSource.data([]);
+            $('#PRD_PRICE_SLNO').val('');
+            var todayDate = kendo.toString(kendo.parseDate(new Date()), 'dd/MM/yyyy');
+            $('#PRICE_DATE').data("kendocurrentDatePicker").value(todayDate);
+            $('#PRODUCT_CODE').val('');
+            $('#PRODUCT_NAME').val('');
+            $('#PACK_SIZE').val('');
+            $('#UNIT_TP').val('');
+            $('#UNIT_VAT').val('');
+            $('#SUPP_TAX').val('');
+            $('#MRP').val('');
+            $('#EMPLOYEE_PRICE').val('');
+            $('#SPECIAL_PRICE').val('');
+            $('#GROSS_PROFIT').val('');
+        }
+        //Edit Mode Function
+        function _EditEvent() {
+            $("#hdnIsInsert").val(false);
+            $('#PRODUCT_CODE').attr('disabled', true);
+            var pageGrid = $('#PageGrid').data("kendoGrid");
+            dataItem = (pageGrid.dataItem(pageGrid.select()));
+            $('#PRD_PRICE_SLNO').val(dataItem.PRD_PRICE_SLNO);
+            $('#PRICE_DATE').val(dataItem.PRICE_DATE);
+            $('#PRODUCT_CODE').val(dataItem.PRODUCT_CODE);
+            $('#PRODUCT_NAME').val(dataItem.PRODUCT_NAME);
+            $('#PACK_SIZE').val(dataItem.PACK_SIZE);
+            $('#UNIT_TP').val(dataItem.UNIT_TP);
+            $('#UNIT_VAT').val(dataItem.UNIT_VAT);
+            $('#SUPP_TAX').val(dataItem.SUPP_TAX);
+            $('#MRP').val(dataItem.MRP);
+            $('#EMPLOYEE_PRICE').val(dataItem.EMPLOYEE_PRICE);
+            $('#SPECIAL_PRICE').val(dataItem.SPECIAL_PRICE);
+            $('#GROSS_PROFIT').val(dataItem.GROSS_PROFIT);
+        }
+        //Function For Product Grid
+        function ProductInfo() {
+            confirmDeleteWindow = $('#divProductInfo').kendoWindow({
+                width: "615px",
+                height:"350px",
+                padding: "0px 0px 0px 30px",
+                title: "Product Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 400 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+        //Function For Product Grid
+        function ProductPriceInfo() {
+            $('#loader').show();
+            $('#txtLoad').show();
+            confirmDeleteWindow = $('#divProductPriceInfo').kendoWindow({
+                width: "950px",
+                height: "350px",
+                padding: "0px 0px 0px 30px",
+                title: "Product Price Information.",
+                visible: false,
+                draggable: true,
+                position: { top: 100, left: 210 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            $('#fpbody').html('');
+            $('#txtProductCode').val('');
+            $('#txtProductName').val('');
+            //Load Product Price Information
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("ProductPriceDetail", "ProductPriceInfo")',
+                data: '',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        // Append database data here
+                        var trow = $('<tr class="select_row"></tr>');
+                        trow.append('<td style="display:none;">' + val.PRD_PRICE_SLNO + '</td>');
+                        trow.append('<td>' + val.PRICE_DATE + '</td>');
+                        trow.append('<td style="display:none">' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td>' + val.PACK_SIZE + '</td>');
+                        trow.append('<td>' + val.UNIT_TP + '</td>');
+                        trow.append('<td>' + val.UNIT_VAT + '</td>');
+                        trow.append('<td>' + val.SUPP_TAX + '</td>');
+                        trow.append('<td>' + val.MRP + '</td>');
+                        trow.append('<td>' + val.EMPLOYEE_PRICE + '</td>');
+                        trow.append('<td>' + val.SPECIAL_PRICE + '</td>');
+                        trow.append('<td>' + val.GROSS_PROFIT + '</td>');
+                        $('#tblProductPrice tbody').append(trow);
+
+                        $('#loader').hide();
+                        $('#txtLoad').hide();
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                    $('#loader').hide();
+                    $('#txtLoad').hide();
+                }
+            });
+        }
+        /*********** Load Product Information************/
+        function LoadProduct()
+        {
+            $('#txtLoadData').show();
+            $('#ajaxloader').show();
+            $('#fbody').html('');
+            $('#txtProduct').val('');
+            //Load Product Information
+            $.ajax({
+                type: "GET",
+                url: '@Url.Action("ProductInfo", "ProductPriceInfo")',
+                data: '',
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: function (data) {
+                    $.each(data, function (i, val) {
+                        // Append database data here
+                        var trow = $('<tr class="select_row"></tr>');
+                        trow.append('<td>' + val.PRODUCT_CODE + '</td>');
+                        trow.append('<td>' + val.PRODUCT_NAME + '</td>');
+                        trow.append('<td>' + val.PACK_SIZE + '</td>');
+                        //trow.append('<td>' + '<a href="#" class="btn-link-edit">Select Product</a>' + '</td>')
+                        $('#tblProduct tbody').append(trow);
+                        $('#txtLoadData').hide();
+                        $('#ajaxloader').hide();
+                    });
+                },
+                failure: function (response) {
+                    var r = jQuery.parseJSON(response.responseText);
+                    alert("Message: " + r.Message);
+                    alert("StackTrace: " + r.StackTrace);
+                    alert("ExceptionType: " + r.ExceptionType);
+                    $('#txtLoadData').hide();
+                    $('#ajaxloader').hide();
+                }
+            });
+        }
+
+        /***********Delete Function**********************/
+        function DeleteProductPriceById() {
+            var slNo = $('#PRD_PRICE_SLNO').val();
+            $("#hdnIsInsert").val(true);
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("DeleteProductPriceById", "ProductPriceInfo")',
+                dataType: 'JSON',
+                data: JSON.stringify({ slNo: slNo }),
+                contentType: 'application/json; charset=utf-8',
+                success: function (response) {
+                    if (response.status == "Deletesuccess") {
+                        $("#MessageText").show(500).css("color", "green").attr("class", "ui-state-highlight").html("Data Deleted Successfully.").delay(800).fadeOut(10000);
+                        $('#tblProductPrice tbody tr').remove();
+                        confirmDeleteWindow.close();
+                        //Reset();
+                    }
+                },
+                error: function () {
+                    $("#MessageText").show(500).css("color", "red").html("Error Occured.").delay(800).fadeOut(10000);
+                    LoadData();
+                    confirmDeleteWindow.close();
+                }
+            });
+
+        }
+        //Confirm Delete Window
+        function DeleteWindow() {
+            confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                width: "300px",
+                padding: "0px 0px 0px 100px",
+                title: "Do You Want To Delete This Record?",
+                visible: false,
+                draggable: true,
+                position: { top: 200, left: 400 }
+            }).data('kendoWindow');
+
+            confirmDeleteWindow.open();
+        }
+
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        //Function Save & Update
+        var saveStatus = 0;
+        function Save() {
+            saveStatus = 0;
+            CheckRequiredTextBoxMaxLength('PRODUCT_CODE', 20);
+            CheckRequiredTextBoxMaxLength('PRICE_DATE', 20);
+            //CheckNumericField($('#SPECIAL_PRICE').val());
+            if (saveStatus==0) {
+                model_Price.PRD_PRICE_SLNO = $('#PRD_PRICE_SLNO').val();
+                model_Price.PRICE_DATE = $('#PRICE_DATE').val();
+                model_Price.PRODUCT_CODE = $('#PRODUCT_CODE').val();
+                model_Price.PRODUCT_NAME = $('#PRODUCT_NAME').val();
+                model_Price.PACK_SIZE = $('#PACK_SIZE').val();
+                model_Price.UNIT_TP = $('#UNIT_TP').val();
+                model_Price.UNIT_VAT = $('#UNIT_VAT').val();
+                model_Price.SUPP_TAX = $('#SUPP_TAX').val();
+                model_Price.MRP = $('#MRP').val();
+                model_Price.EMPLOYEE_PRICE = $('#EMPLOYEE_PRICE').val();
+                model_Price.SPECIAL_PRICE = $('#SPECIAL_PRICE').val();
+                model_Price.GROSS_PROFIT = $('#GROSS_PROFIT').val();
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("Create", "ProductPriceInfo")',
+                    dataType: 'JSON',
+                    data: JSON.stringify({ model: model_Price, isInsert: $("#hdnIsInsert").val() }),
+                    contentType: 'application/json; charset=utf-8',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Saved Successfully.").delay(800).fadeOut(10000);
+                            $('#tblProductPrice tbody tr').remove();
+                            //Reset();
+                            //Adding Data
+                            var rbgrid = $('#PageGrid').data('kendoGrid');
+                            var dataSource = rbgrid.dataSource;
+                            dataSource.insert(model_Price);
+                        }
+                        else if (response.status == "Updatesuccess") {
+                            $("#MessageText").show(500).css("color", "green").html("Data Updated Successfully.").delay(800).fadeOut(10000);
+                            $('#tblProductPrice tbody tr').remove();
+                            //Reset();
+                            //Updating Data
+                            //var rbgrid = $('#PageGrid').data('kendoGrid');
+                            //var dataSource = rbgrid.dataSource;
+                            //dataSource.insert(model_Price);
+                        }
+                        else if (response == " ORA-01400") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Fill Required Field.").delay(800).fadeOut(10000);
+                        }
+                        else if (response == "ORA-00001") {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Entered Product Already Exist.").delay(800).fadeOut(10000);
+                        }
+                        else {
+                            changeStatus = 0;
+                            $("#MessageText").html(response.Message);
+                            $("#MessageText").css("color", "red");
+                        }
+
+                    },
+                    error: function () {
+                        $("#MessageText").show(500).css("margin", "0 1px 20px 0").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                        $('#tblProductPrice tbody tr').remove();
+                    }
+                });
+
+            }
+            else
+            {
+                $("#MessageText").show(500).css("color", "red").html("Value Required!!").delay(800).fadeOut(10000);
+            }
+        }
+        //JSON Object
+        var model_Price = {
+            "PRD_PRICE_SLNO": "", "PRICE_DATE": "", "PRODUCT_CODE": "","PRODUCT_NAME": "","PACK_SIZE": "", "UNIT_TP": "", "UNIT_VAT": "", "SUPP_TAX": "", "MRP": "", "EMPLOYEE_PRICE": "",
+            "SPECIAL_PRICE": "", "GROSS_PROFIT": "", "ENTERED_BY": "", "ENTERED_DATE": "", "ENTERED_TERMINAL": "", "UPDATED_BY": "", "UPDATED_DATE": "", "UPDATED_TERMINAL": ""
+        };
+
+    </script>
+</head>
+<body id="FormBody">
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+  
+        @using (Html.BeginForm())
+        {
+            @Html.ValidationSummary(true)
+            <div class="form-group">
+                <fieldset style="width:70%; margin:0px 0px 0px 200px">
+                    @Html.Hidden("hdnIsInsert", true)
+                    @Html.Hidden("PRD_PRICE_SLNO")
+                    <table>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_CODE", "Product Code", new { @class = "control-label col-md-2" })
+                                @Html.ValidationMessageFor(model => model.PRODUCT_CODE, "*", new { @style = "color:red" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.PRODUCT_CODE, new { @style = "width:200px; border:1px solid gray", placeholder = "Press(F9)" })
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PRODUCT_NAME", "Product Name")
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.PRODUCT_NAME, new { @style = "width:300px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.PRODUCT_NAME)
+                            </td>
+                            <td class="tdLabel">
+                                @Html.Label("PACK_SIZE", "Pack Size")
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.PACK_SIZE, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.PACK_SIZE)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("PRICE_DATE", "Price Date", new { @class = "control-label col-md-2" })
+                                @Html.ValidationMessageFor(model => model.PRICE_DATE, "*", new { @style = "color:red" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.PRICE_DATE, new { @style = "width:200px;", @class = "advancedDatePicker" })
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("UNIT_VAT", "Unit VAT", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.UNIT_VAT, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.UNIT_VAT)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("UNIT_TP", "Unit Tp", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.UNIT_TP, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.UNIT_TP)
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("SUPP_TAX", "Supp Tax", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.SUPP_TAX, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.SUPP_TAX)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("MRP", "MRP", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.MRP, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.MRP)
+                            </td>
+
+                            <td class="tdLabel">
+                                @Html.Label("GROSS_PROFIT", "Gross Profit(%)", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px">
+                                @Html.TextBoxFor(model => model.GROSS_PROFIT, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.GROSS_PROFIT)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("EMPLOYEE_PRICE", "Employee Price", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.EMPLOYEE_PRICE, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.EMPLOYEE_PRICE)
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">
+                                @Html.Label("SPECIAL_PRICE", "Special Price", new { @class = "control-label col-md-2" })
+                            </td>
+                            <td style="padding-left:20px;">
+                                @Html.TextBoxFor(model => model.SPECIAL_PRICE, new { @style = "width:200px; border:1px solid gray" })
+                                @Html.ValidationMessageFor(model => model.SPECIAL_PRICE)
+                            </td>
+                        </tr>
+                    </table>
+                </fieldset>
+            </div>
+
+            <div id="PageGrid" class="MainGrid" style="width:71.5%; height:100%; margin:0px 0px 0px 200px"></div>
+            <div id="DeleteConfirmWindow" style="display: none;">
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteProductPriceById()" />
+                <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" onclick="CancelWindow()" />
+            </div>
+
+            <div id="divProductInfo" style="display:none">
+
+                <p id="txtLoadData" style="position:absolute; left:100px; top:100px">Data Loading, Please Wait.....</p>
+                <img src="~/Content/Images/ajax-loader.gif" id="ajaxloader" style="position:absolute; left:300px; top:100px" />
+
+                <label style="font-family:Tahoma; font-size:small;">Search By Product Code/Name: </label>
+                <input type="text" id="txtProduct" class="form-control" placeholder="Enter Product Code/Name" style=" border: 1px solid gray; width: 250px" />
+                <table class="paginated" id="tblProduct" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:590px">
+                    <thead>
+                        <tr>
+                            <th>Product Code</th>
+                            <th>Product Name</th>
+                            <th>Pack Size</th>
+                            @*<th>Select</th>*@
+                        </tr>
+                    </thead>
+                    <tbody id="ftbody"></tbody>
+                </table>
+            </div>
+
+            <div id="divProductPriceInfo" style="display:none">
+                <table>
+                    <tr>
+                        @*<td><label style="font-family:Tahoma; font-size:small;">Search By Product Code: </label></td>
+                            <td><input type="text" id="txtProductCode" class="form-control" placeholder="Enter Product Code" style=" border:1px solid gray;" /></td>*@
+                        <td><label style="font-family:Tahoma; font-size:small;">Search By Product Name: </label></td>
+                        <td><input type="text" id="txtProductName" class="form-control" placeholder="Enter Product Name" style=" border:1px solid gray; width:250px" /></td>
+
+                    </tr>
+                </table>
+                <table class="paginated" id="tblProductPrice" border="1" style="margin:0px 50px 0px 0px; font-family:Tahoma; font-size:small; width:920px">
+                    <thead>
+                        <tr>
+                            @*<th>SL. NO.</th>*@
+                            <th>Date</th>
+                            @*<th>Product Code</th>*@
+                            <th>Product Name</th>
+                            <th>Pack Size</th>
+                            <th>Unit TP</th>
+                            <th>Unit VAT</th>
+                            <th>Supp Tax</th>
+                            <th>MRP</th>
+                            <th>Employee Price</th>
+                            <th>Special Price</th>
+                            <th>Gross Profit</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fpbody"></tbody>
+                </table>
+
+                <p id="txtLoad" style="position:absolute; left:100px; top:100px">Data Loading, Please Wait.....</p>
+                <img src="~/Content/Images/ajax-loader.gif" id="loader" style="position:absolute; left:300px; top:100px" />
+            </div>
+        }
+ 
+</body>
+</html>
+
+

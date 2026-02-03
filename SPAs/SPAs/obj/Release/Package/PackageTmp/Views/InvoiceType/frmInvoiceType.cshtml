@@ -1,0 +1,461 @@
+﻿@{
+   
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>@ViewBag.Title</title>
+    <link href="~/Content/CSS/cssCommonForm.css" rel="stylesheet" />
+    <script src="~/Content/JS/CheckInputs.js"></script>
+    <script src="~/Content/JS/DateFormate.js"></script>
+    <script src="~/Content/JS/FormClearWithOpsMessage.js"></script>
+    <script src="~/Content/JS/CheckInputValidations.js"></script>
+    <script src="~/Content/JS/JSCustom.js"></script>
+    <script src="~/Content/JS/POPUPGrid.js"></script>
+    <script src="~/Content/JS/GridBind.js"></script>
+    <script src="~/Content/JS/GridReset.js"></script>
+    <script type="text/javascript">
+        $(document).ready(function () {
+            $('#TypeCode').attr('disabled', true);
+            //********Start*********
+            //To Define Data Source for Main page detail Kendo Grid
+            var GridDataSource = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "TypeCode",
+                        fields: {
+                            //SlNo: { type: "Number", editable: false, nullable: true, validation: { required: true } },
+                            TypeCode: { type: "string", editable: false, validation: { required: true } },
+                            TypeName: { type: "string", editable: false, validation: { required: true } },
+                            Remarks: { type: "string", editable: false, validation: { required: true } }
+                            //CategoryRemarks: { type: "string", editable: false, validation: { required: true } }
+
+                        }
+                    }
+
+                },
+                pageSize: 5,
+                transport: {
+                    read: {
+                        url: '@Url.Action("ListData", "InvoiceType")',
+                        type: 'GET'
+                    }
+                }
+
+            });
+            //Initializing Main page details Kendo Grid Colums
+            var PageDetailGrid = $('#PageDetailGrid').kendoGrid({
+                dataSource: GridDataSource,
+                pageable: true,
+                // editable: true,
+                edit: function (e) {
+                    $("[name='TypeCode']", e.container).keyup(function (event) {
+                        if (event.keyCode == 120) { 
+                            $("#txtAllSearch").val('');
+                        }
+                    });
+                },
+                selectable: "row",
+                navigatable: true,
+                // filterable: true,
+                sortable: true,
+                height: 300,
+                columns: [
+                    //{ field: "SlNo", title: "SLNO", hidden: "true" },
+                    { field: "TypeCode", title: "Type Code", editable: true, attributes: { "class": "TypeCode" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "TypeName", title: "Type Name", editable: true, attributes: { "class": "TypeName" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { field: "Remarks", title: " Remarks", editable: true, attributes: { "class": "Remarks" }, width: 80, headerAttributes: { "class": "gridHeader", style: "font-weight: bold;font-size: 13px;" } },
+                    { command: [{ name: "EditRow", text: "Edit", click: _EditEvent }], title: "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Edit", width: 100 }
+                ],
+
+            }).data('kendoGrid');
+
+
+            // ListAllSearchWindowGrid
+
+            var dtForAllSearch = new kendo.data.DataSource({
+                batch: true,
+                schema: {
+                    model: {
+                        id: "TypeCode",
+                        fields: {
+                            //SLNo: { editable: false },
+                            TypeName: { editable: false },
+                            TypeCode: { editable: false },
+                            Remarks: { editable: false }
+
+                            //CategoryRemarks: { editable: false }
+                        }
+                    }
+                },
+                //pageSize: 10
+
+            });
+
+            //Initializing Main page details Kendo Grid Colums
+            var Grid = $('#ListAllSearchWindowGrid').kendoGrid({
+                dataSource: dtForAllSearch,
+                //pageable: true,
+                //editable: true,
+                selectable: "row",
+                //navigatable: true,
+                //filterable: true,
+                // sortable: true,
+                height: 150,
+                columns: [
+                    { field: "TypeName", title: "Type Name", attributes: { "class": "TypeName" }, width: 50 },
+                    { field: "TypeCode", title: "Type Code", attributes: { "class": "TypeCode" }, width: 50 },
+                    { field: "Remarks", title: "Remarks", attributes: { "class": "Remarks" }, width: 50, hidden:true }
+                ]
+
+
+            }).data('kendoGrid');
+
+
+            //Iteam Name wise Filter table row 
+            $("#txtAllSearch").keyup(function () {
+                //alert('afd');
+                $("#ListAllSearchWindowGrid").find("tr").hide();
+                var data = this.value.split(" ");
+                var jo = $("#ListAllSearchWindowGrid").find("tr");
+                $.each(data, function (i, v) {
+                    jo = jo.filter(function () {
+                        return (this.innerHTML.toUpperCase().indexOf(v.toUpperCase()) != -1);
+                    });
+                });
+                jo.show();
+            }).focus(function () {
+            });
+
+
+
+            $("#btnSearch").click(function () {
+                $("#txtAllSearch").val('');
+                ItemList("/InvoiceType/ListData")
+                allSearchWindow.open();
+                allSearchWindow.center();
+            });
+
+
+
+
+            $("#btnAllSearchByItem").click(function () {
+                var typeCode = $("#txtAllSearch").val();
+                ItemList("/InvoiceType/ListData", typeCode);
+                GridEventForSelected();
+                allSearchWindow.close();
+
+            });
+
+
+            //Handling Yes button click for grid row Selection
+            $('#btnListAllSearchWindowOK').click(function () {
+                GridEventForSelected();
+                allSearchWindow.close();
+            });
+
+
+            //Handling No button click for grid without Change(Close Window)
+            $('#btnListAllSearchWindowCancel').click(function () {
+                allSearchWindow.close();
+            });
+
+
+            // Enter Key Event For InfoFor Data grid
+            $("#ListAllSearchWindow").keypress(function (event) {
+                var keycode = (event.keyCode ? event.keyCode : event.which);
+                if (keycode == '13') {
+                    ItemList("/InvoiceType/ListData", $("#txtAllSearch").val());
+                    GridEventForSelected()
+                    allSearchWindow.close();
+                }
+                else if (keycode == '27') {// Close Window press Eacap Key in keyboard
+                    allSearchWindow.close();
+                }
+                event.stopPropagation();
+            });
+
+
+
+
+
+            //***************************************************************************************************************************************
+            function ItemList(RequestedURL, TypeCode) {
+                $.ajax({
+                    url: RequestedURL,
+                    type: 'GET',
+                    data: { "TypeCode": TypeCode },
+                    dataType: "JSON",
+                    success: function (data) {
+                        $("#ListAllSearchWindowGrid").data("kendoGrid").dataSource.data(data);
+                        if (data.length == 1) {
+                            GridEventForSelected();
+                            allSearchWindow.close();
+                        }
+                    }
+                });
+            }
+
+
+            var allSearchWindow = $('#ListAllSearchWindow').kendoWindow({
+                actions: ["Minimize", "Maximize", "Close"],
+                visible: false,
+                width: "500px",
+                height: "auto",
+                title: "List Item",
+                position: { top: 50, left: 5 },
+                modal: true,
+                draggable: true
+            }).data('kendoWindow');
+
+
+            //Handling double click for Selected InfoFor Kendo Grid(Search Popup)
+            $("#ListAllSearchWindow").dblclick(function () {
+
+                GridEventForSelected()
+                allSearchWindow.close();
+            })
+
+
+            //To Bring Data from List of Value Grid to Main Page
+
+            function GridEventForSelected() {
+                var gridData = $("#ListAllSearchWindowGrid").data("kendoGrid");
+                var selectedItem = (gridData.dataItem(gridData.select())); //Selected Row
+                $("#TypeCode").val(selectedItem.TypeCode);
+                $("#TypeName").val(selectedItem.TypeName);
+                $("#Remarks").val(selectedItem.Remarks);
+
+            }
+
+            $('#btnConfirmationYes').click(function () {
+                var typeCode = $('#TypeCode').val();
+
+                {
+                    $.ajax({
+                        type: 'POST',
+                        url: '@Url.Action("Delete", "InvoiceType")',
+                        dataType: 'JSON',
+                        data: JSON.stringify({ typeCode: typeCode }),
+                        contentType: 'application/json; charset=utf-8',
+                        success: function (data) {
+                            if (data.status == "Deletesuccess") {
+                                OperationMsg();
+                                LoadData();
+                                confirmDeleteWindow.close();
+                                Reset();
+                            }
+                            else if (response == "ORA-02292") {
+                                $("#MessageText").show(500).css("margin", "0 1px 20px 0").html("Failed To Delete!! Used Another Section.").delay(800).fadeOut(10000);
+                                confirmDeleteWindow.close();
+                            }
+                            else {
+
+                            }
+                        },
+                        error: function () {
+                            $("#MessageText").show(500).css("color", "red").attr("class", "ui-state-highlight").html("Error Occured.").delay(800).fadeOut(10000);
+                            confirmDeleteWindow.close();
+                            Reset();
+
+                        }
+                    });
+                }
+            });
+        });
+
+
+
+        //****** end document .ready*****//
+
+
+        // Delcare Two object(master & Detail), this two object will carry the value from UI to Controller(act as MVC model)
+        var invoiceTypeModel = { "TypeCode": "", "TypeName": "", "Remarks": "" , "CrudStatus": "" };
+
+
+        /*********Load Page Grid*******/
+        function LoadData() {
+            var loadData = $('#PageDetailGrid').data('kendoGrid');
+            loadData.dataSource.read();
+        }
+
+
+
+        /*********************** Reset Function********************/
+        function Reset() {
+            //$('#ddlCustomer').val('');
+            $('#TypeCode').val('');
+            $('#TypeName').val('');
+            $('#Remarks').val('');
+            $('#TypeCode').attr('disabled', true);
+            $$("#MessageText").hide();
+        }
+
+        /*************** Kendo Edit Event Handler*************/
+        function _EditEvent() {
+            var PageDetailGrid = $('#PageDetailGrid').data("kendoGrid");
+            dataItem = (PageDetailGrid.dataItem(PageDetailGrid.select()));
+
+            //$('#ddlCustomer').val(dataItem.CustomerCode);
+            $('#TypeCode').val(dataItem.TypeCode);
+            $('#TypeName').val(dataItem.TypeName);
+            $('#Remarks').val(dataItem.Remarks);
+            $('#TypeCode').attr('disabled', true);
+        }
+
+
+        /*************** Delete Window*******************/
+        var confirmDeleteWindow;
+        function CancelWindow() {
+            confirmDeleteWindow.close();
+        }
+
+        function DeleteWindow() {
+            if ($("#TypeCode").val() != "") {
+                confirmDeleteWindow = $('#DeleteConfirmWindow').kendoWindow({
+                    width: "300px",
+                    padding: "0px 0px 0px 100px",
+                    title: "Do You Want To Delete This Record?",
+                    visible: false,
+                    draggable: true,
+                    position: { top: 200, left: 400 }
+                }).data('kendoWindow');
+
+                confirmDeleteWindow.open();
+            }
+
+            else {
+                ValidationMsg();
+            }
+
+        }
+
+        /**********Save Update Data**********/
+        /////////////////////////////////////////////////////////////////////////////////
+
+        var saveStatus = 0;
+        function Save() {
+            saveStatus = 0;
+
+            if ($("#TypeName").val() != "") {
+                invoiceTypeModel.TypeCode = $('#TypeCode').val();
+                invoiceTypeModel.TypeName = $('#TypeName').val();
+                invoiceTypeModel.Remarks = $('#Remarks').val();
+                invoiceTypeModel.CrudStatus = $('#CrudStatus').val();
+                //alert('sun')
+                $.ajax({
+                    url: '/InvoiceType/Save',
+                    data: JSON.stringify(invoiceTypeModel),
+                    type: 'POST',
+                    contentType: 'application/json;',
+                    dataType: 'json',
+                    success: function (response) {
+                        if (response.status == "Savesuccess") {
+                            $("#TypeCode").val(response.maxID);
+                            OperationMsg();
+                            LoadData();
+                        }
+                        else {
+                            $("#MessageText").show(500).css("margin", "0 1px 20px 0").html(response.status).delay(800).fadeOut(10000);
+                            $("#MessageText").css("color", "Red");
+                        }
+                    }
+                }); //End of ajax call
+            }
+            else {
+                ValidationMsg();
+            }
+        }
+
+
+    </script>
+</head>
+<body id="FormBody">
+
+    <div id="FormHeader">
+        <fieldset id="FormHeaderFieldSet">
+
+            <div id="FormTitlePannel">
+                <div id="FormTitle">@ViewBag.Title</div>
+            </div>
+            <div id="MessageText">
+
+            </div>
+            <div id="ButtonPanel">
+                <input type="button" id="btnReset" class="Button" value="Reset" onclick="Reset()" />
+                <input type="button" id="btnDelete" class="Button" value="Delete" onclick="DeleteWindow()" />
+                <input type="button" id="btnSearch" class="Button" value="Search" />
+
+                @*<input type="button" id="btnTest" class="Button" value="Test" />*@
+                <input type="button" id="btnSubmit" class="Button" value="Save" onclick="Save()" />
+            </div>
+        </fieldset>
+    </div>
+
+  
+        @using (Html.BeginForm())
+        {
+            @Html.Hidden("hdnIsInsert", true)
+            <fieldset style="width:573px;margin-left:200px">
+
+                <div id="FormBodyLeft">
+                    <table id="FormBodyLeftTable">
+                        <tr>
+                            <td class="tdLabel" style="width: 150PX;">Type Code :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="TypeCode" class="ReadOnlyTextbox" name="TypeCode" tabindex="2" style="width:40%" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Type Name :<label class="RequiredSymbol">*</label></td>
+                            <td class="tdTextBox">
+                                <input type="text" id="TypeName" class="RequiredTextBox" name="TypeName" tabindex="3" style="width:40%;" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tdLabel">Remarks :</td>
+                            <td class="tdTextBox">
+                                <input type="text" id="Remarks" class="RequiredTextBox" name="Remarks" tabindex="3" style="width:40%;" />
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </fieldset>
+            <div style="width: 100%; float: left;">
+                <div style="width:600px;margin-left:200px;">
+                    <fieldset>
+                        <legend></legend>
+                        <table>
+                            <tr>
+                                <td>
+                                    <div id="PageDetailGrid" class="MainGrid" tabindex="5"></div>
+                                </td>
+                            </tr>
+                        </table>
+                    </fieldset>
+                </div>
+            </div>
+        }
+ 
+
+    <div id="DeleteConfirmWindow" style="display: none;">
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationYes" value="Yes" onclick="DeleteWindow()" />
+        <input type="button" class="TwoButtonWindow" id="btnConfirmationNo" value="No" />
+    </div>
+
+    <div id="ListAllSearchWindow" style="display: none;">
+        <div class="row" style="width: 500px;">
+            <label style="margin-left: 20px;">Item Name:</label>
+            <input type="text" id="txtAllSearch" placeholder="Searching by Type Name" style="width: 250px;" /><input type="button" id="btnAllSearchByItem" value="Search" style="margin-left: 2px; margin-top: 1px;" />
+        </div>
+        <div id="ListAllSearchWindowGrid" class="PopUpGrid"></div>
+        <input type="button" id="btnListAllSearchWindowCancel" class="PopUpButton" value="Cancel" style="float: right;" />
+        <input type="button" id="btnListAllSearchWindowOK" class="PopUpButton" value="OK" style="float: right; margin-right: -120px;" />
+    </div>
+</body>
+</html>
+
+

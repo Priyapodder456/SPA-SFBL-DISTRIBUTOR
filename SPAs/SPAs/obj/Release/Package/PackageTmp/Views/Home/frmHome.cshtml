@@ -1,0 +1,31 @@
+﻿
+@{
+  
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@*<link rel="stylesheet" href="~/AdminLTE/plugins/pace/pace.min.css">*@
+<link href="~/Content/CSS/InputText.css" rel="stylesheet" />
+<script src="~/AdminLTE/plugins/jQuery/jQuery-2.1.4.min.js"></script>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        toastr.success("Welcome to the SPA SFBL. Thanks for signing up. We're glad you're here.");
+        //    function disableBack() {
+        //        window.history.forward()
+        //    }
+        //    window.onload = disableBack();
+        //    window.onpageshow = function (evt) {
+        //        if (evt.persisted) disableBack()
+        //    }
+    });
+</script>
+
+
+<div class="box-header with-border">Welcome to the SPA [ @Session["Counter"] ]</div>
+<div class="box-body">
+
+</div>
+
+<div class="box-footer">@*Form Footer*@</div> 
+
